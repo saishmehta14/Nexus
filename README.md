@@ -13,6 +13,11 @@ or download `index.html` and double-click it.
 The first visit downloads Pika's "brain" once (shown with a progress bar).
 After that it starts in seconds and works offline.
 
+## Features
+
+- Colorful chat with its own mascot, saved chat history in a sidebar, and light and dark mode.
+- Copy button on every answer; Stop button while Pika is writing.
+
 ## Brains
 
 | Choice | Needs |
