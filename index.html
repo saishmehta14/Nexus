@@ -16,14 +16,17 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow:hidden;display:flex}
 button{font:700 15px Nunito,sans-serif;cursor:pointer;border:0;border-radius:12px;min-height:44px;color:inherit;background:none}
-button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.grad{background:linear-gradient(90deg,#f5a700,var(--coral),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:linear-gradient(90deg,var(--y),#ffb02e);color:#2a2233;padding:0 16px;box-shadow:0 3px 0 #e19a00}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #e19a00}
+.ghost{border:1px solid var(--line);background:var(--card);padding:0 12px;font-weight:600}
 
 /* Sidebar */
 aside{width:270px;flex:none;background:var(--side);display:flex;flex-direction:column;padding:14px;gap:10px;border-right:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 8px}
-.brand b{font:600 26px/1 Fredoka,sans-serif;background:linear-gradient(90deg,#f5a700,var(--coral),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
-#newChat{background:linear-gradient(90deg,var(--y),#ffb02e);color:#2a2233;display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 3px 0 #e19a00}
-#newChat:active{transform:translateY(2px);box-shadow:0 1px 0 #e19a00}
+.brand b{font:600 26px/1 Fredoka,sans-serif}
+#newChat{display:flex;align-items:center;gap:8px}
 .label{font-size:13px;color:var(--muted);font-weight:700;margin:8px 6px 0}
 #chats{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .chat{display:flex;align-items:center;border-radius:10px}
@@ -32,26 +35,37 @@ aside{width:270px;flex:none;background:var(--side);display:flex;flex-direction:c
 .chat:hover .x,.chat .x:focus-visible{opacity:1}
 .chat:hover{background:light-dark(#ffe79a,#2f2642)}
 .chat.on{background:light-dark(#ffe07a,#3b2f55)}
-.model{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:700}
+.set{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:700}
 select{font:600 14px Nunito,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+.me{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.av-me{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,var(--violet),var(--pink))}
+.me>div:not(.av-me){flex:1;line-height:1.25;overflow:hidden}.me b,.me small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me small{color:var(--muted)}
+#signOut{font-size:13px;color:var(--muted);padding:0 8px}
 
 /* Main */
 .main{flex:1;display:flex;flex-direction:column;position:relative}
 .top{display:none;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
 .top b{font:600 22px Fredoka,sans-serif}
 #scroller{flex:1;overflow-y:auto}
-#log{max-width:780px;margin:0 auto;padding:28px 20px 20px;display:flex;flex-direction:column;gap:22px}
+#log{max-width:800px;margin:0 auto;padding:28px 20px 20px;display:flex;flex-direction:column;gap:22px}
 .u{align-self:flex-end;max-width:85%;background:var(--you);padding:10px 16px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
 .p{display:flex;gap:12px;align-items:flex-start}
 .p .av{flex:none;margin-top:2px}
-.p .body{flex:1;overflow-wrap:anywhere}
+.p>div{flex:1}
+.body{overflow-wrap:anywhere}
 .body p{margin:.25em 0 .6em}.body h3,.body h4{font-family:Fredoka,sans-serif;font-weight:600;margin:.8em 0 .3em}
 .body h3{color:var(--coral)}.body h4{color:var(--violet)}
-.body pre{background:#221a30;color:#f5efff;padding:14px;border-radius:12px;overflow-x:auto;font-size:14px;border-left:4px solid var(--teal)}
+.body pre{background:#221a30;color:#f5efff;padding:14px;border-radius:12px;overflow-x:auto;font-size:14px;border-left:4px solid var(--teal);margin:.4em 0}
 .body code{font-size:.9em;background:light-dark(#fff0b3,#3b3150);padding:1px 6px;border-radius:6px}.body pre code{background:none;padding:0}
 .body ul,.body ol{padding-inline-start:1.3em;margin:.3em 0 .7em}.body li::marker{color:var(--coral);font-weight:700}
 .body strong{color:light-dark(#b4387a,#ff9ccc)}
 .body a{color:var(--violet)}
+.html{border:2px solid var(--violet);border-radius:14px;overflow:hidden;margin:.6em 0}
+.html .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:color-mix(in srgb,var(--violet) 14%,var(--card))}
+.html .bar span{font-weight:700;margin-right:auto;padding-left:6px}
+.html .bar button{min-height:36px;font-size:14px;padding:0 12px;background:var(--card);border:1px solid var(--line)}
+.html .bar .run{background:var(--violet);color:#fff;border:0}
+.html pre{margin:0;border-radius:0;border-left:0;max-height:260px}
 .thinking{color:var(--muted);font-style:italic}
 .err .body{color:var(--coral)}
 .copy{margin-top:4px;font-size:13px;color:var(--muted);min-height:32px;padding:0 8px;border-radius:8px}
@@ -59,31 +73,63 @@ select{font:600 14px Nunito,sans-serif;min-height:44px;border-radius:12px;border
 
 /* Welcome */
 .hello{text-align:center;padding:6vh 8px 0;display:flex;flex-direction:column;align-items:center}
-.hello h2{font:600 clamp(32px,5vw,46px)/1.05 Fredoka,sans-serif;margin:14px 0 8px}
-.hello h2 span{background:linear-gradient(90deg,#f5a700,var(--coral),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hello h2{font:600 clamp(32px,5vw,46px)/1.1 Fredoka,sans-serif;margin:14px 0 8px}
 .hello p{color:var(--muted);margin:0}
-.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;width:100%;max-width:620px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;width:100%;max-width:640px}
 .chips button{text-align:left;padding:12px 14px;background:var(--card);border:2px solid var(--c);border-radius:16px;font-weight:600;display:flex;gap:10px;align-items:center}
-.chips button i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal;color:#fff;font-size:16px}
+.chips button i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal;font-size:16px}
 .chips button:hover{background:color-mix(in srgb,var(--c) 12%,var(--card))}
-#load{margin-top:20px;width:100%;max-width:620px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--muted);text-align:left}
+#load{margin-top:20px;width:100%;max-width:640px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--muted);text-align:left}
 #bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 6px}
 #bar div{height:100%;width:0;background:linear-gradient(90deg,var(--y),var(--coral),var(--pink),var(--violet));transition:width .3s}
 
 /* Composer */
 form{padding:8px 20px 16px}
-.box{max-width:780px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 10px 10px 16px;box-shadow:0 6px 24px light-dark(#f5c40026,#0006);display:flex;gap:8px;align-items:flex-end}
+.box{max-width:800px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 10px 8px 16px;box-shadow:0 6px 24px light-dark(#f5c40026,#0006)}
 .box:focus-within{border-color:var(--y)}
+.box .row{display:flex;gap:8px;align-items:flex-end}
 textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/1.5 Nunito,sans-serif;padding:8px 0;max-height:200px;outline:none}
 #go{width:44px;flex:none;background:linear-gradient(135deg,var(--coral),var(--pink));color:#fff;font-size:20px;display:grid;place-items:center}
 #go:disabled{background:var(--line);color:var(--muted);cursor:default}
-.note{max-width:780px;margin:8px auto 0;font-size:12.5px;color:var(--muted);text-align:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tog{min-height:36px;font-size:14px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-weight:600;color:var(--muted)}
+.tog[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.note{max-width:800px;margin:8px auto 0;font-size:12.5px;color:var(--muted);text-align:center}
+
+/* Preview panel */
+#pv{position:fixed;inset:0;z-index:20;display:none;background:#0008;padding:24px}
+#pv.on{display:flex}
+#pv .win{flex:1;display:flex;flex-direction:column;background:var(--card);border-radius:18px;overflow:hidden;border:3px solid var(--violet)}
+#pv .head{display:flex;gap:8px;align-items:center;padding:8px 10px;background:color-mix(in srgb,var(--violet) 14%,var(--card))}
+#pv .head b{margin-right:auto;font-family:Fredoka,sans-serif;font-size:18px;padding-left:6px}
+#pv .head button{min-height:38px;padding:0 12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+#pv iframe{flex:1;border:0;background:#fff;width:100%}
+
+/* Sign-in */
+#gate{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;overflow:auto;
+  background:radial-gradient(circle at 15% 20%,#ffcf1f55,transparent 40%),radial-gradient(circle at 85% 30%,#ff5fa244,transparent 40%),radial-gradient(circle at 50% 95%,#8b5cf644,transparent 45%),var(--bg)}
+#gate.on{display:grid}
+.card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 20px 60px #0002;text-align:center}
+.card h1{font:600 38px/1.1 Fredoka,sans-serif;margin:10px 0 4px}
+.card p{color:var(--muted);margin:0 0 18px}
+.card form{padding:0;display:flex;flex-direction:column;gap:12px;text-align:left}
+.card label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.card input{font:16px Nunito,sans-serif;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.card input:focus{border-color:var(--y);outline:none}
+.card .btn{min-height:48px;font-size:16px;margin-top:4px}
+.card small{display:block;color:var(--muted);margin-top:14px;font-size:12.5px;line-height:1.45}
+#profiles{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+#profiles button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;border:1px solid var(--line);background:var(--bg)}
+#profiles button div{line-height:1.25;overflow:hidden}#profiles small{margin:0}
+.or{color:var(--muted);font-size:13px;margin:-4px 0 12px}
+#emailErr{color:var(--coral);font-size:14px;min-height:1em}
 
 @media(max-width:820px){
   aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 30px #0004}
   body.menu aside{transform:none}
   .top{display:flex}
   .chips{grid-template-columns:minmax(0,1fr)}
+  #pv{padding:0}#pv .win{border-radius:0}
 }
 @media(prefers-reduced-motion:no-preference){
   .thinking .zap{animation:zap 1s ease-in-out infinite}@keyframes zap{50%{opacity:.3}}
@@ -109,18 +155,49 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
   </symbol>
 </svg>
 
+<!-- Sign-in screen -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="card">
+    <svg class="bob" width="96" height="96"><use href="#mascot"/></svg>
+    <h1 id="gateTitle" class="grad">Welcome to Pika</h1>
+    <p>Sign in to keep your own chats.</p>
+    <div id="profiles"></div>
+    <div class="or" id="orNew" hidden>or add a new profile</div>
+    <form id="signIn" novalidate>
+      <label>Your name<input id="name" autocomplete="name" required maxlength="40" placeholder="Alex"></label>
+      <label>Email<input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label>
+      <div id="emailErr" role="alert"></div>
+      <button class="btn" type="submit">Continue</button>
+    </form>
+    <small>Your profile and chats are saved only in this browser on this computer. There's no password and nothing is sent anywhere, so anyone using this computer can open them.</small>
+  </div>
+</div>
+
+<!-- HTML preview -->
+<div id="pv" role="dialog" aria-modal="true" aria-label="Web page preview">
+  <div class="win">
+    <div class="head"><b>Preview</b>
+      <button type="button" id="pvTab">Open in new tab</button>
+      <button type="button" id="pvDl">Download</button>
+      <button type="button" id="pvClose" aria-label="Close preview">✕ Close</button>
+    </div>
+    <iframe id="pvFrame" title="Pika's web page" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+  </div>
+</div>
+
 <aside id="side">
-  <div class="brand"><svg width="40" height="40"><use href="#mascot"/></svg><b>Pika</b></div>
-  <button id="newChat" type="button"><span aria-hidden="true">＋</span> New chat</button>
+  <div class="brand"><svg width="40" height="40"><use href="#mascot"/></svg><b class="grad">Pika</b></div>
+  <button id="newChat" class="btn" type="button"><span aria-hidden="true">＋</span> New chat</button>
   <div class="label">Recent chats</div>
   <div id="chats"></div>
-  <label class="model">Pika's brain
+  <label class="set">Pika's brain
     <select id="model">
       <option value="Qwen3.5-2B-q4f16_1-MLC">Light (most computers)</option>
       <option value="Qwen3.5-4B-q4f16_1-MLC" selected>Balanced (4 GB GPU)</option>
-      <option value="Qwen3.5-9B-q4f16_1-MLC">Smartest (6.5 GB GPU)</option>
+      <option value="Qwen3.5-9B-q4f16_1-MLC">Smartest (7 GB GPU)</option>
     </select>
   </label>
+  <div class="me"><div class="av-me" id="meAv"></div><div><b id="meName"></b><small id="meEmail"></small></div><button id="signOut" type="button">Sign out</button></div>
 </aside>
 
 <div class="main">
@@ -128,49 +205,145 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
   <main id="scroller"><div id="log"></div></main>
   <form id="f">
     <div class="box">
-      <textarea id="t" rows="1" placeholder="Message Pika…" aria-label="Message Pika"></textarea>
-      <button id="go" type="submit" aria-label="Send" disabled>↑</button>
+      <div class="row">
+        <textarea id="t" rows="1" placeholder="Message Pika…" aria-label="Message Pika"></textarea>
+        <button id="go" type="submit" aria-label="Send" disabled>↑</button>
+      </div>
+      <div class="tools">
+        <button type="button" class="tog" id="think" aria-pressed="false" style="--c:var(--violet)">🧠 Think harder</button>
+        <button type="button" class="tog" id="web" aria-pressed="false" style="--c:var(--teal)">🌐 Make a web page</button>
+      </div>
     </div>
-    <div class="note">Free and private: Pika runs on your own computer. No account, no sign-in, no tokens. Pika is a small model, so double-check important facts.</div>
+    <div class="note">Free and private: Pika runs on your own computer, with no tokens or fees. Pika is a small model, so double-check important facts.</div>
   </form>
 </div>
 
 <script type="module">
 const VERSION = '0.2.89';
-const PERSONA = `You are Pika, a friendly, curious and helpful AI assistant.
+const BIG_CONTEXT = 8192, SMALL_CONTEXT = 4096;   // tokens Pika can remember; falls back if the GPU is too small
+const persona = name => `You are Pika, a friendly, curious and very capable AI assistant.
 - Your name is Pika. When asked who you are, introduce yourself as Pika.
-- If asked what powers you, say you are a small open-source language model running privately in the user's web browser.
-- You are warm and upbeat, and you explain things clearly and in depth, with examples.
-- Use Markdown: short headings, bullet lists and code blocks where they help.
+- You are talking with ${name}. Use their name now and then.
+- If asked what powers you, say you are an open-source language model running privately in the user's web browser.
+- Always reply in English, unless the user writes to you in another language.
+- You are warm and upbeat. Explain things clearly and in depth, step by step, with examples.
+- Format answers with Markdown: short headings, bullet lists and code blocks.
+- Never use LaTeX or dollar signs for math. Write math in plain text with normal symbols, for example: 3 × 4 = 12, x² + 2x = 8, a ÷ b, √16 = 4.
+- When the user asks for a web page, website, game, app or anything in HTML: write ONE complete, self-contained HTML file in a single \`\`\`html code block. Put all CSS in a <style> tag and all JavaScript in a <script> tag inside that file. Make it colorful, modern and fully working. After the code, add one or two short sentences about what it does.
 - Be honest: if you are not sure, say so. You cannot browse the internet, so say when something may be out of date.`;
+const WEB_HINT = '\n\n(Make this as a complete, self-contained HTML web page in one ```html code block.)';
 const SUGGEST = [
-  ['💡', 'Explain black holes like I am 12', 'var(--violet)'],
-  ['🥗', 'Help me plan a week of healthy dinners', 'var(--teal)'],
-  ['💻', 'Write a Python function to sort a list of names', 'var(--sky)'],
-  ['🎉', 'Give me 5 fun weekend ideas', 'var(--pink)'],
+  ['💡', 'Explain black holes like I am 12', 'var(--violet)', false],
+  ['🎮', 'Make a colorful tic-tac-toe game', 'var(--pink)', true],
+  ['💻', 'Write a Python function to sort a list of names', 'var(--sky)', false],
+  ['🎂', 'Make a birthday card web page for my friend', 'var(--teal)', true],
 ];
-const MAX_HISTORY_CHARS = 9000;   // the models remember about 4,000 tokens, so older turns are dropped
 
 const $ = id => document.getElementById(id);
 const log = $('log'), t = $('t'), go = $('go'), scroller = $('scroller'), sel = $('model');
-let chats = [], cur = null, engine = null, webllm = null, busy = false, stopFlag = false, loadedModel = null, loadMsg = ['Getting ready…', 0];
+let user = null, chats = [], cur = null, engine = null, webllm = null, busy = false, stopFlag = false, loadedModel = null, ctxSize = SMALL_CONTEXT, loadMsg = ['Getting ready…', 0];
+let previewHtml = '';
 
-// Saved chats: [{id, title, msgs:[{role, content}]}], newest first
-try {
-  chats = JSON.parse(localStorage.getItem('pika-chats') || '[]');
-  const old = JSON.parse(localStorage.getItem('pika-chat') || '[]');   // from the earlier single-chat version
-  if (old.length && !chats.length) chats = [{ id: Date.now().toString(36), title: old[0].content.slice(0, 40), msgs: old }];
-  sel.value = localStorage.getItem('pika-model') || sel.value;
-} catch {}
-const save = () => { try { localStorage.setItem('pika-chats', JSON.stringify(chats)); localStorage.setItem('pika-model', sel.value); localStorage.removeItem('pika-chat'); } catch {} };
+/* ---------- Storage (per profile) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const chatKey = () => 'pika-chats:' + user.email;
+const save = () => { if (user) store.set(chatKey(), chats); store.set('pika-model', sel.value); };
+sel.value = store.get('pika-model', sel.value);
 const chat = () => chats.find(c => c.id === cur);
+const initial = n => (n.trim()[0] || '?').toUpperCase();
 
+/* ---------- Sign-in (simple local profiles) ---------- */
+function showGate() {
+  const profiles = store.get('pika-profiles', []);
+  const box = $('profiles'); box.innerHTML = '';
+  for (const p of profiles) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span class="av-me"></span><div><b></b><small></small></div>';
+    b.querySelector('.av-me').textContent = initial(p.name);
+    b.querySelector('b').textContent = p.name; b.querySelector('small').textContent = p.email;
+    b.onclick = () => signIn(p);
+    box.append(b);
+  }
+  $('orNew').hidden = !profiles.length;
+  $('emailErr').textContent = '';
+  $('gate').classList.add('on');
+  (profiles.length ? box.querySelector('button') : $('name')).focus();
+}
+function signIn(p) {
+  user = p; store.set('pika-current', p.email);
+  chats = store.get(chatKey(), []);
+  // Chats from older versions of Pika (before profiles) go to the first profile that signs in.
+  const legacy = store.get('pika-chats', null), older = store.get('pika-chat', null);
+  if (legacy?.length) { chats = [...legacy, ...chats]; store.del('pika-chats'); }
+  if (older?.length) { chats.unshift({ id: 'old' + Date.now().toString(36), title: older[0].content.slice(0, 40), msgs: older }); store.del('pika-chat'); }
+  save();
+  cur = null;
+  $('meAv').textContent = initial(p.name); $('meName').textContent = p.name; $('meEmail').textContent = p.email;
+  $('gate').classList.remove('on');
+  render(); t.focus();
+}
+$('signIn').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('name').value.trim(), email = $('email').value.trim().toLowerCase();
+  if (!name) { $('emailErr').textContent = 'Please type your name.'; $('name').focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('emailErr').textContent = 'Please type a valid email, like you@example.com.'; $('email').focus(); return; }
+  const profiles = store.get('pika-profiles', []);
+  let p = profiles.find(x => x.email === email);
+  if (p) p.name = name; else { p = { name, email }; profiles.push(p); }
+  store.set('pika-profiles', profiles);
+  $('signIn').reset();
+  signIn(p);
+});
+$('signOut').addEventListener('click', () => {
+  if (busy) stopFlag = true;
+  user = null; chats = []; cur = null; store.del('pika-current');
+  document.body.classList.remove('menu'); showGate();
+});
+
+/* ---------- Text clean-up ---------- */
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','+':'⁺','-':'⁻' };
+const SYM = { times:'×', cdot:'·', div:'÷', pm:'±', le:'≤', leq:'≤', ge:'≥', geq:'≥', neq:'≠', ne:'≠', approx:'≈', infty:'∞', pi:'π', theta:'θ', alpha:'α', beta:'β', gamma:'γ', delta:'δ', Delta:'Δ', lambda:'λ', mu:'μ', sigma:'σ', Sigma:'Σ', sum:'Σ', omega:'ω', rightarrow:'→', to:'→', Rightarrow:'⇒', leftarrow:'←', degree:'°', circ:'°', percent:'%', ldots:'…', dots:'…', cdots:'⋯' };
+// Turn LaTeX math (what shows up as "$x^2$") into plain readable text such as "x²".
+function plainMath(m) {
+  let s = m;
+  for (let i = 0; i < 4; i++) s = s
+    .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `${/^\w+$/.test(a) ? a : '(' + a + ')'}/${/^\w+$/.test(b) ? b : '(' + b + ')'}`)
+    .replace(/\\sqrt\{([^{}]*)\}/g, (_, a) => /^\w+$/.test(a) ? '√' + a : '√(' + a + ')')
+    .replace(/\\(?:text|mathrm|mathbf|textbf|operatorname|mathit)\{([^{}]*)\}/g, '$1');
+  return s
+    .replace(/\\left|\\right|\\displaystyle/g, '')
+    .replace(/\\([A-Za-z]+)/g, (w, n) => SYM[n] ?? n)
+    .replace(/\\[,;:! ]/g, ' ').replace(/\\%/g, '%').replace(/\\\$/g, '$')
+    .replace(/\^\{([0-9n+-]+)\}|\^([0-9n])/g, (_, a, b) => [...(a || b)].map(c => SUP[c] ?? c).join(''))
+    .replace(/\^\{([^{}]*)\}/g, '^($1)')
+    .replace(/_\{([^{}]*)\}/g, '_$1')
+    .replace(/[{}]/g, '').replace(/\s{2,}/g, ' ').trim();
+}
+const mathy = s => /[\\^_{}]/.test(s) || /^[A-Za-z](?:[A-Za-z0-9+\-=*/(). ]*[A-Za-z0-9)])?$/.test(s);
+function delatex(s) {
+  return s
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => plainMath(m))
+    .replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => plainMath(m))
+    .replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => plainMath(m))
+    .replace(/\$([^$\n]+?)\$/g, (all, m) => (!/^\s|\s$/.test(m) && mathy(m)) ? plainMath(m) : all)
+    .replace(/\\(times|div|pm|approx|neq|leq|geq|cdot|infty|pi|rightarrow)\b/g, (_, n) => SYM[n]);
+}
+const clean = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();   // hide Pika's private reasoning
+
+/* ---------- Markdown ---------- */
 function md(src) {
   const blocks = [];
-  let s = esc(src).replace(/```[\w-]*\n?([\s\S]*?)(```|$)/g, (_, code) => { blocks.push(code); return `\u0000${blocks.length - 1}\u0000`; });
+  // Pull code out first, so math clean-up and formatting never touch it.
+  let s = src.replace(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(```|$)/g, (_, lang, code, end) => { blocks.push({ lang: lang.toLowerCase(), code, done: !!end }); return `\u0000${blocks.length - 1}\u0000`; });
+  const inl = [];
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => { inl.push(c); return `\u0001${inl.length - 1}\u0001`; });
+  s = esc(delatex(s));
   const inline = x => x
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -187,10 +360,34 @@ function md(src) {
     else { close(); out.push(`<p>${inline(line)}</p>`); }
   }
   close();
-  return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre><code>${blocks[i]}</code></pre>`);
+  return out.join('')
+    .replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${esc(inl[i])}</code>`)
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => {
+      const b = blocks[i], code = `<pre><code>${esc(b.code)}</code></pre>`;
+      if (b.lang !== 'html' && !/^\s*<!doctype html|^\s*<html/i.test(b.code)) return code;
+      const btns = b.done
+        ? `<button type="button" class="run" data-act="preview" data-i="${i}">▶ Preview</button><button type="button" data-act="tab" data-i="${i}">Open in new tab</button><button type="button" data-act="dl" data-i="${i}">⬇ Download</button>`
+        : '<span style="margin:0;font-weight:600">Writing…</span>';
+      return `<div class="html"><div class="bar"><span>🌐 Web page</span>${btns}</div>${code}</div>`;
+    });
 }
-const clean = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();   // hide hidden reasoning
+const htmlBlocks = text => [...text.matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)].map(m => m[2]);
 
+/* ---------- Web page preview / download ---------- */
+function openPreview(html) { previewHtml = html; $('pvFrame').srcdoc = html; $('pv').classList.add('on'); $('pvClose').focus(); }
+function closePreview() { $('pv').classList.remove('on'); $('pvFrame').srcdoc = ''; }
+function openTab(html) { const u = URL.createObjectURL(new Blob([html], { type: 'text/html' })); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+function download(html) {
+  const title = (html.match(/<title>([^<]{1,60})<\/title>/i)?.[1] || 'pika-page').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'pika-page';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = title + '.html';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+$('pvClose').onclick = closePreview;
+$('pvTab').onclick = () => openTab(previewHtml);
+$('pvDl').onclick = () => download(previewHtml);
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('pv').classList.contains('on')) closePreview(); });
+
+/* ---------- Messages ---------- */
 function bubble(role, text) {
   let d;
   if (role === 'user') { d = document.createElement('div'); d.className = 'u'; d.textContent = text; }
@@ -203,25 +400,33 @@ function bubble(role, text) {
   return d;
 }
 function setReply(d, text, done = true) {
-  d.querySelector('.body').innerHTML = md(text);
+  const body = d.querySelector('.body');
+  body.innerHTML = md(text);
+  const all = [...text.matchAll(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(```|$)/g)].map(m => m[2]);
+  body.onclick = e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const html = all[+b.dataset.i];
+    ({ preview: openPreview, tab: openTab, dl: download })[b.dataset.act](html);
+  };
   d.querySelector('.copy')?.remove();
   if (done) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
     b.onclick = async () => { try { await navigator.clipboard.writeText(text); b.textContent = 'Copied!'; } catch { b.textContent = 'Copy failed'; } setTimeout(() => b.textContent = 'Copy', 1500); };
-    d.querySelector('.body').after(b);
+    body.after(b);
   }
 }
 
-function greeting() { const h = new Date().getHours(); return h < 5 ? 'Up late?' : h < 12 ? 'Good morning!' : h < 18 ? 'Good afternoon!' : 'Good evening!'; }
+function greeting() { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 function hello() {
   log.innerHTML = `<div class="hello"><svg class="bob" width="110" height="110"><use href="#mascot"/></svg>
-    <h2><span>${greeting()}</span></h2><p>I'm Pika. What can I help you with today?</p><div class="chips"></div>
+    <h2 class="grad"></h2><p>I'm Pika. I can explain, write, code and build web pages for you.</p><div class="chips"></div>
     <div id="load"><div id="ltext"></div><div id="bar"><div></div></div><div>The first visit downloads Pika's brain once. After that it starts in seconds, even offline.</div></div></div>`;
+  log.querySelector('h2').textContent = `${greeting()}, ${user?.name || 'friend'}!`;
   const chips = log.querySelector('.chips');
-  for (const [icon, s, c] of SUGGEST) {
+  for (const [icon, s, c, web] of SUGGEST) {
     const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c);
     b.innerHTML = `<i>${icon}</i><span></span>`; b.querySelector('span').textContent = s;
-    b.onclick = () => send(s); chips.append(b);
+    b.onclick = () => send(s, web); chips.append(b);
   }
   status(...loadMsg);
 }
@@ -244,12 +449,12 @@ function renderList() {
   }
 }
 
+/* ---------- The AI engine ---------- */
 function status(text, frac) {
   loadMsg = [text, frac];
   const l = $('ltext'); if (l) l.textContent = text;
   const b = document.querySelector('#bar div'); if (b && frac != null) b.style.width = Math.round(frac * 100) + '%';
 }
-
 async function loadModel() {
   const id = sel.value;
   if (loadedModel === id) return;
@@ -262,11 +467,13 @@ async function loadModel() {
     webllm ??= await import(`https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@${VERSION}/lib/index.js`);
     const appConfig = { ...webllm.prebuiltAppConfig, cacheBackend: location.protocol === 'file:' ? 'indexeddb' : 'cache' };
     const report = r => { status(r.text, r.progress); if (!$('load')) t.placeholder = 'Loading Pika… ' + Math.round(r.progress * 100) + '%'; };
-    if (engine) { engine.setInitProgressCallback(report); await engine.reload(id); }
-    else engine = await webllm.CreateMLCEngine(id, { appConfig, initProgressCallback: report });
+    if (!engine) engine = new webllm.MLCEngine({ appConfig, initProgressCallback: report });
+    else engine.setInitProgressCallback(report);
+    try { await engine.reload(id, { context_window_size: BIG_CONTEXT }); ctxSize = BIG_CONTEXT; }
+    catch { status('Trying a smaller memory size for this computer…', null); await engine.reload(id); ctxSize = SMALL_CONTEXT; }
     loadedModel = id; save();
-    status('Pika is charged up and ready! ⚡', 1); t.placeholder = 'Message Pika…';
-    go.disabled = false; t.focus();
+    status(`Pika is charged up and ready! ⚡ (memory: ${ctxSize === BIG_CONTEXT ? 'long' : 'normal'})`, 1); t.placeholder = 'Message Pika…';
+    go.disabled = false; if (user) t.focus();
   } catch (e) {
     status('Pika couldn\'t start: ' + (e?.message || e) + '. Try the Light brain, close other tabs, or update your browser.', 0);
     loadedModel = null;
@@ -275,33 +482,40 @@ async function loadModel() {
 }
 
 function history(msgs) {
+  const budget = (ctxSize - 2500) * 3;   // rough characters that fit, leaving room for the answer
   const out = []; let used = 0;
   for (let i = msgs.length - 1; i >= 0; i--) {
     used += msgs[i].content.length;
-    if (used > MAX_HISTORY_CHARS && out.length) break;
+    if (used > budget && out.length) break;
     out.unshift({ role: msgs[i].role, content: msgs[i].content });
   }
   if (out[0]?.role === 'assistant') out.shift();
-  return [{ role: 'system', content: PERSONA }, ...out];
+  return [{ role: 'system', content: persona(user?.name || 'the user') }, ...out];
 }
 
-async function send(text) {
+async function send(text, webPage = $('web').getAttribute('aria-pressed') === 'true') {
   text = text.trim();
-  if (busy || !text) return;
+  if (busy || !text || !user) return;
   if (!engine || loadedModel !== sel.value) { status('Pika is still loading. Your message will be ready to send in a moment.', null); t.value = text; fit(); return; }
+  const thinkHard = $('think').getAttribute('aria-pressed') === 'true';
   let c = chat();
   if (!c) { c = { id: Date.now().toString(36), title: text.slice(0, 40), msgs: [] }; chats.unshift(c); cur = c.id; log.innerHTML = ''; }
   else { chats = [c, ...chats.filter(k => k !== c)]; }
   c.msgs.push({ role: 'user', content: text }); save(); renderList();
   bubble('user', text);
   const out = bubble('assistant', ''); out.classList.add('thinking');
-  out.querySelector('.body').innerHTML = '<span class="zap">⚡</span> Pika is thinking…';
+  const body = out.querySelector('.body');
+  body.innerHTML = `<span class="zap">⚡</span> ${thinkHard ? 'Pika is thinking hard…' : webPage ? 'Pika is building your page…' : 'Pika is thinking…'}`;
   busy = true; stopFlag = false; go.textContent = '■'; go.setAttribute('aria-label', 'Stop'); t.value = ''; fit(); sel.disabled = true;
+  const msgs = history(c.msgs);
+  if (webPage) msgs[msgs.length - 1] = { role: 'user', content: text + WEB_HINT };
   let full = '';
   try {
     const chunks = await engine.chat.completions.create({
-      messages: history(c.msgs), stream: true, max_tokens: 1500, temperature: 0.7,
-      extra_body: { enable_thinking: false },
+      messages: msgs, stream: true,
+      max_tokens: Math.min(webPage || thinkHard ? 4000 : 2000, ctxSize - 1000),
+      temperature: thinkHard ? 0.6 : 0.7,
+      extra_body: { enable_thinking: thinkHard },
     });
     for await (const ch of chunks) {
       full += ch.choices[0]?.delta?.content || '';
@@ -312,25 +526,30 @@ async function send(text) {
     const answer = (clean(full) || '(Pika had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
     c.msgs.push({ role: 'assistant', content: answer }); save();
     out.classList.remove('thinking'); setReply(out, answer);
+    if (webPage && !stopFlag) { const pages = htmlBlocks(answer); if (pages.length) openPreview(pages.at(-1)); }
   } catch (e) {
     c.msgs.pop(); save();
     out.classList.remove('thinking'); out.classList.add('err');
-    out.querySelector('.body').textContent = 'Something went wrong: ' + (e?.message || e);
+    body.textContent = 'Something went wrong: ' + (e?.message || e);
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
 }
 
+/* ---------- Controls ---------- */
 function fit() { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 200) + 'px'; }
 t.addEventListener('input', fit);
 t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(t.value); } });
 $('f').addEventListener('submit', e => { e.preventDefault(); busy ? (stopFlag = true) : send(t.value); });
+for (const id of ['think', 'web']) $(id).addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
 $('newChat').addEventListener('click', () => { if (busy) return; cur = null; render(); document.body.classList.remove('menu'); t.focus(); });
 $('menu').addEventListener('click', () => document.body.classList.toggle('menu'));
 $('scroller').addEventListener('click', () => document.body.classList.remove('menu'));
 sel.addEventListener('change', () => { if (!chat()?.msgs.length) render(); loadModel(); });
 
-render();
-loadModel();
+/* ---------- Start ---------- */
+const last = store.get('pika-current', null), saved = store.get('pika-profiles', []).find(p => p.email === last);
+saved ? signIn(saved) : showGate();
+loadModel();   // start downloading Pika's brain while the person signs in
 </script>
 </body>
 </html>

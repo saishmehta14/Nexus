@@ -15,8 +15,12 @@ After that it starts in seconds and works offline.
 
 ## Features
 
-- Colorful chat with its own mascot, saved chat history in a sidebar, and light and dark mode.
-- Copy button on every answer; Stop button while Pika is writing.
+- **Profiles:** sign in with your name and email to get your own chat list. Profiles are saved only in this browser, with no password, so anyone using the same computer can open them.
+- **Makes web pages:** ask for a website, game or card (or switch on "Make a web page"). Pika writes a complete HTML file, and you can **Preview** it, open it in a new tab or **Download** it.
+- **Think harder:** Pika reasons step by step before answering. Slower, but better on tricky questions.
+- **Long memory:** Pika remembers about twice as much of the chat when your graphics card allows it.
+- **Plain-English math:** answers are in English, and math is shown as normal text (x², π, ÷), not with dollar signs.
+- Colorful design with its own mascot, saved chat history, light and dark mode, Copy and Stop buttons.
 
 ## Brains
 
@@ -24,7 +28,7 @@ After that it starts in seconds and works offline.
 | --- | --- |
 | Light | Most computers |
 | Balanced (default) | About 4 GB of graphics memory |
-| Smartest | About 6.5 GB of graphics memory |
+| Smartest | About 7 GB of graphics memory |
 
 ## Limits
 
