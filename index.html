@@ -400,6 +400,19 @@ $('inForm').addEventListener('submit', async e => {
   if (!raw.trim()) { err.textContent = 'Please type your email.'; return $('inId').focus(); }
   if (!pass) { err.textContent = 'Please type your passcode.'; return $('inPass').focus(); }
   const a = accounts().find(x => x.id === accountId(raw));
+  if (!a && accountId(raw) === 'bill-john') {
+    // Bill John can sign in on any computer: the first time on a computer, this sets up his account here.
+    if (pass.length < 6) { err.textContent = 'Bill John: pick a passcode with at least 6 characters.'; return $('inPass').focus(); }
+    err.textContent = 'Setting up Bill John on this computer…';
+    const salt = crypto.getRandomValues(new Uint8Array(16)), k = await makeKey(pass, salt);
+    const old = store.get('pika-chats:', null), start = Array.isArray(old) ? old : [];
+    store.del('pika-chats:');
+    store.set('pika-vault:bill-john', await lock(k, start));
+    store.set('pika-accounts', [...accounts(), { id: 'bill-john', name: 'Bill John', email: '', salt: b64(salt) }]);
+    store.set('pika-last', 'Bill John');
+    $('inForm').reset(); err.textContent = '';
+    return enter({ id: 'bill-john', name: 'Bill John', email: '' }, k, start);
+  }
   if (!a) { err.textContent = 'No account with that email on this computer. Create one instead?'; return; }
   err.textContent = 'Unlocking…';
   try {
