@@ -213,6 +213,39 @@ body:not(.codeMode) #code{display:none}
 .bolt:hover{filter:drop-shadow(0 0 12px #ffcf1f) drop-shadow(0 0 22px #8b5cf6)}
 .bolt:active{transform:scale(.94)}
 
+/* Profile & usage */
+.meBtn{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:4px;border-radius:12px;min-width:0}
+.meBtn:hover{background:color-mix(in srgb,var(--violet) 12%,transparent)}
+.meTxt{flex:1;line-height:1.25;overflow:hidden}
+#prof{position:fixed;inset:0;z-index:25;display:none;background:#0008;padding:24px;overflow:auto}
+#prof.on{display:block}
+.pwin{max-width:860px}
+.av-me.big{width:56px;height:56px;font-size:24px}
+.psec{font:600 20px Fredoka,sans-serif;margin:22px 0 8px}
+.tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.tile b{display:block;font:600 30px/1.1 Fredoka,sans-serif}
+.tile span{font-size:13px;color:var(--muted);font-weight:700}
+.uchart{position:relative;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px}
+.uhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ubars{--bar:light-dark(#7c4ee4,#9d7bf7);height:160px;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));align-items:end;border-bottom:1px solid var(--line);position:relative}
+.ucol{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 1px;cursor:default}
+.ucol i{display:block;width:min(70%,26px);background:var(--bar);border-radius:4px 4px 0 0;min-height:0}
+.ucol.today i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--bar)}
+.ucol:hover i{filter:brightness(1.15)}
+.ucol small{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.uaxis{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+.utip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px #0002;border-radius:10px;padding:6px 10px;font-size:13px;white-space:nowrap;z-index:2}
+.utable{margin-top:8px;font-size:13px}.utable summary{cursor:pointer;color:var(--muted);font-weight:700}
+.utable table{border-collapse:collapse;width:100%;margin-top:6px}.utable th,.utable td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.pfield{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;margin-bottom:8px}
+.pfield textarea,.pcode,.pinput{font:15px/1.4 Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 10px}
+.pfield textarea{min-height:76px;resize:vertical}
+.pfield textarea:focus,.pinput:focus{border-color:var(--y);outline:none}
+.pcode{width:100%;min-height:70px;margin-top:8px;font:12px/1.4 ui-monospace,monospace;word-break:break-all}
+.pinput{flex:1;min-width:200px;min-height:44px}
+
 /* Nyx Max unlock */
 #lockDlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:#000b}
 #lockDlg.on{display:grid}
@@ -369,6 +402,39 @@ body:not(.codeMode) #code{display:none}
   </div>
 </div>
 
+<!-- Profile & usage -->
+<div id="prof" role="dialog" aria-modal="true" aria-labelledby="profTitle">
+  <div class="mwin pwin">
+    <div class="mhead"><span class="av-me big" id="profAv"></span><div style="flex:1;min-width:0"><h2 id="profTitle" class="grad"></h2><div class="msub" id="profSub" style="margin:0"></div></div><button type="button" id="profClose" class="ghost">✕ Close</button></div>
+
+    <h3 class="psec">📊 Your usage</h3>
+    <div class="tiles4" id="uTiles"></div>
+    <div class="uchart">
+      <div class="uhead"><b>Messages per day</b><span class="msub" id="uRange" style="margin:0">Last 14 days</span></div>
+      <div class="ubars" id="uBars" role="img"></div>
+      <div class="uaxis" id="uAxis"></div>
+      <div class="utip" id="uTip" hidden></div>
+      <details class="utable"><summary>Show as a table</summary><table><thead><tr><th>Day</th><th>Messages</th><th>Web pages</th><th>Code runs</th><th>Code help</th></tr></thead><tbody id="uRows"></tbody></table></details>
+    </div>
+
+    <h3 class="psec">🙂 About you</h3>
+    <p class="msub">Nexus reads this in every chat so its answers fit you. Keep it short.</p>
+    <div class="pgrid">
+      <label class="pfield">👍 I like…<textarea id="pfLikes" maxlength="400" placeholder="For example: Pokémon, space, drawing, short answers with examples"></textarea></label>
+      <label class="pfield">👎 I don't like…<textarea id="pfDislikes" maxlength="400" placeholder="For example: long paragraphs, scary stories, too many emojis"></textarea></label>
+    </div>
+    <label class="pfield">📝 About me (optional)<textarea id="pfAbout" maxlength="400" placeholder="For example: I'm 12, I'm learning Python, and I use a Chromebook"></textarea></label>
+    <div class="msub" id="pfSaved" aria-live="polite"></div>
+
+    <h3 class="psec">💻 Use your profile on another computer</h3>
+    <p class="msub">Nexus has no server, so it can't sync by itself. Copy your profile code here, then paste it on the other computer (Profile → Paste a profile code). It carries your likes, dislikes, about-me and settings, but not your chats.</p>
+    <div class="pact"><button type="button" class="btn" id="pfCopy">📋 Copy my profile code</button></div>
+    <textarea id="pfCode" class="pcode" readonly hidden aria-label="Your profile code"></textarea>
+    <div class="pact" style="margin-top:10px"><input id="pfPaste" class="pinput" placeholder="Paste a profile code from another computer" aria-label="Profile code from another computer"><button type="button" class="ghost" id="pfApply">Use this code</button></div>
+    <div class="msub" id="pfMsg" aria-live="polite"></div>
+  </div>
+</div>
+
 <!-- Nyx Max unlock -->
 <div id="lockDlg" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <form class="lockCard" id="lockForm" novalidate>
@@ -413,7 +479,7 @@ body:not(.codeMode) #code{display:none}
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
   </label>
-  <div class="me"><div class="av-me" id="meAv"></div><div><b id="meName"></b><small id="meSub"></small></div><button id="acct" type="button">Sign out</button></div>
+  <div class="me"><button type="button" id="meBtn" class="meBtn" aria-label="Open your profile and usage"><span class="av-me" id="meAv"></span><span class="meTxt"><b id="meName"></b><small id="meSub"></small></span></button><button id="acct" type="button">Sign out</button></div>
 </aside>
 
 <div class="main">
@@ -481,7 +547,8 @@ body:not(.codeMode) #code{display:none}
 const VERSION = '0.2.89';
 const GUEST_LIMIT = 5;
 const BIG_CONTEXT = 8192, SMALL_CONTEXT = 4096;   // tokens Nexus can remember; falls back if the GPU is too small
-const persona = name => `You are Nexus, a friendly, curious and very capable AI assistant.
+const aboutUser = (max = 1200) => { if (!prof) return ''; let o = ''; if (prof.about.trim()) o += `\nAbout the user: ${prof.about.trim()}`; if (prof.likes.trim()) o += `\nThe user likes: ${prof.likes.trim()}`; if (prof.dislikes.trim()) o += `\nThe user does not like: ${prof.dislikes.trim()}`; return o ? ('\n\nUse this to fit your answers to the user (do not list it back to them):' + o).slice(0, max) : ''; };
+const personaBase = name => `You are Nexus, a friendly, curious and very capable AI assistant.
 - Your name is Nexus. When asked who you are, introduce yourself as Nexus.
 - You are talking with ${name}. Use their name now and then.
 - If asked what powers you, say you run on a Nyx model: an open-source language model running privately in the user's web browser.
@@ -492,6 +559,7 @@ const persona = name => `You are Nexus, a friendly, curious and very capable AI 
 - When the user asks for a web page, website, game, app or anything in HTML: write ONE complete, self-contained HTML file in a single \`\`\`html code block. Put all CSS in a <style> tag and all JavaScript in a <script> tag inside that file. Make it colorful, modern and fully working. After the code, add one or two short sentences about what it does.
 - The user can attach files. Their text appears after "The user attached these files". Read them carefully and answer about them. You cannot see pictures.
 - Be honest: if you are not sure, say so. You cannot browse the internet, so say when something may be out of date.`;
+const persona = name => personaBase(name) + aboutUser();
 const WEB_HINT = '\n\n(Make this as a complete, self-contained HTML web page in one ```html code block.)';
 // What Nexus can build: each tile sends its prompt in "web page" mode.
 const BUILD = [
@@ -544,7 +612,7 @@ const store = {
 };
 sel.addEventListener('change', () => store.set('pika-model', sel.value));
 const chat = () => chats.find(c => c.id === cur);
-let projects = [], activeProject = null, view = 'chat';   // view: 'chat' or 'project'
+let projects = [], activeProject = null, view = 'chat', prof = null, usage = { days: {}, models: {} };   // view: 'chat' or 'project'
 const project = id => projects.find(p => p.id === id);
 const initial = n => (n.trim()[0] || '?').toUpperCase();
 const guestUsed = () => store.get('pika-guest-used', 0);
@@ -573,7 +641,7 @@ const accounts = () => store.get('pika-accounts', []);
 let saving = Promise.resolve();
 function save() {
   if (!user || user.guest || !key) return;
-  const u = user, k = key, snapshot = JSON.parse(JSON.stringify({ chats, code: codeState, projects }));
+  const u = user, k = key, snapshot = JSON.parse(JSON.stringify({ chats, code: codeState, projects, profile: prof, usage }));
   saving = saving.then(async () => store.set('pika-vault:' + u.id, await lock(k, snapshot))).catch(() => {});
 }
 
@@ -581,6 +649,7 @@ function enter(u, k, list) {
   const v = Array.isArray(list) ? { chats: list } : (list || {});   // older vaults hold just the chat list
   user = u; key = k; chats = v.chats || []; cur = null;
   projects = v.projects || []; activeProject = null; view = 'chat';
+  prof = { likes: '', dislikes: '', about: '', ...(v.profile || {}) }; usage = v.usage || { days: {}, models: {} };
   codeState = v.code || { lang: 'html', text: STARTER.html }; loadCode();
   $('gate').classList.remove('on');
   $('meAv').textContent = u.guest ? '?' : initial(u.name);
@@ -1221,7 +1290,7 @@ function secretUnlocked() {
 
 /* ---------- Quick replies: less to read and write, so slow computers answer sooner ---------- */
 let quickOn = store.get('pika-quick', LOW_END);
-const COMPACT = name => `You are Nexus, a friendly AI helper talking with ${name}. Reply in English, clearly and briefly, using Markdown. Never use LaTeX or dollar signs for math. For a web page, write one complete HTML file in a single \`\`\`html code block.`;
+const COMPACT = name => `You are Nexus, a friendly AI helper talking with ${name}. Reply in English, clearly and briefly, using Markdown. Never use LaTeX or dollar signs for math. For a web page, write one complete HTML file in a single \`\`\`html code block.${aboutUser(450)}`;
 function drawQuick() { $('quickBtn').setAttribute('aria-pressed', quickOn); $('quickBtn').textContent = quickOn ? '⚡ Quick replies: on' : '⚡ Quick replies'; }
 $('quickBtn').onclick = () => { quickOn = !quickOn; store.set('pika-quick', quickOn); drawQuick(); t.focus(); };
 drawQuick();
@@ -1292,6 +1361,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     }
     const answer = (clean(full) || '(Nexus had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
     c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0;
+    track('msgs'); if (htmlBlocks(answer).length) track('pages');
     out.classList.remove('thinking'); setReply(out, answer);
     {   // speed readout: which model answered and how fast
       const secs = (performance.now() - t0) / 1000, words = clean(full).split(/\s+/).filter(Boolean).length;
@@ -1491,10 +1561,10 @@ function runPython() {
     pyWorker.onerror = () => stopPython("Python couldn't start. Check your internet connection for the first run, then press Run again.");
   }
   if (!pyReady) { consoleLine('info', 'Starting Python… (the first time it downloads about 10 MB, then it is quick)'); $('console').lastChild.classList.add('loading'); }
-  pyRunning = true; drawRunBtn();
+  pyRunning = true; drawRunBtn(); track('runs');
   pyWorker.postMessage({ code: ed.value, stdin: $('stdin').value, base: PYODIDE });
 }
-$('runBtn').onclick = () => { refreshOutput(true); };
+$('runBtn').onclick = () => { if (langSel.value === 'javascript') track('runs'); refreshOutput(true); };
 langSel.addEventListener('change', () => { if (pyRunning) stopPython('Stopped.'); drawRunBtn(); });
 addEventListener('message', e => {
   if (e.source !== $('out').contentWindow || !e.data?.pika) return;
@@ -1563,6 +1633,7 @@ async function askHelp(task, auto = false) {
   const box = $('helpOut');
   box.innerHTML = `<p class="thinking"><span class="zap">⚡</span> ${auto ? 'Nexus is checking your code…' : 'Nexus is looking at your code…'}</p>`;
   lastChecked = ed.value;
+  if (!auto) track('help');
   try {
     const answer = await runModel(codeMessages(task, auto), auto ? 500 : 2500, txt => { if (txt) showHelp(txt, false); },
       r => { box.innerHTML = `<div class="wake"><span class="zap">⚡</span> NexusLink is connecting…<div class="prog"><div style="width:${Math.round((r?.progress || 0) * 100)}%"></div></div><small></small></div>`; box.querySelector('small').textContent = r?.progress ? `${Math.round(r.progress * 100)}% connected` : 'The first time takes a while.'; });
@@ -1582,6 +1653,87 @@ function autoCheck() {
 document.querySelectorAll('[data-help]').forEach(b => b.onclick = () => askHelp(HELP[b.dataset.help]));
 $('helpAsk').addEventListener('submit', e => { e.preventDefault(); const q = $('helpQ').value.trim(); if (!q) return; $('helpQ').value = ''; askHelp(q); });
 layoutCode();
+
+/* ---------- Usage tracking + Profile window ---------- */
+const dayKey = d => d.toLocaleDateString('en-CA');   // local date, like 2026-12-21
+function track(kind, n = 1) {
+  if (!usage) return;
+  const k = dayKey(new Date()), d = usage.days[k] ||= { msgs: 0, pages: 0, runs: 0, help: 0 };
+  d[kind] = (d[kind] || 0) + n;
+  if (kind === 'msgs') { const m = modelInfo(sel.value)?.name || 'Nexus'; usage.models[m] = (usage.models[m] || 0) + 1; }
+  // keep about a year of days
+  const keys = Object.keys(usage.days).sort(); while (keys.length > 370) delete usage.days[keys.shift()];
+  save();
+}
+function openProfile() {
+  if (!user) return;
+  $('profAv').textContent = user.guest ? '?' : initial(user.name);
+  $('profTitle').textContent = user.guest ? 'Guest' : user.name;
+  $('profSub').textContent = user.guest ? 'Guest profiles and usage are not saved. Sign up to keep them.' : (user.email || 'No email needed');
+  $('pfLikes').value = prof.likes; $('pfDislikes').value = prof.dislikes; $('pfAbout').value = prof.about;
+  $('pfCode').hidden = true; $('pfMsg').textContent = ''; $('pfSaved').textContent = ''; $('pfPaste').value = '';
+  drawUsage(); $('prof').classList.add('on'); $('profClose').focus();
+}
+function closeProfile() { $('prof').classList.remove('on'); }
+function drawUsage() {
+  const days = [], today = new Date();
+  for (let i = 13; i >= 0; i--) { const d = new Date(today); d.setDate(today.getDate() - i); days.push(d); }
+  const rows = days.map(d => ({ d, ...({ msgs: 0, pages: 0, runs: 0, help: 0 }), ...(usage.days[dayKey(d)] || {}) }));
+  const all = Object.values(usage.days), sum = k => all.reduce((a, x) => a + (x[k] || 0), 0);
+  const top = Object.entries(usage.models).sort((a, b) => b[1] - a[1])[0];
+  const tiles = [[sum('msgs'), 'Messages sent'], [rows.at(-1).msgs, 'Messages today'], [sum('pages'), 'Web pages made'], [sum('runs') + sum('help'), 'Code runs & help'], [top ? top[0] : '–', 'Most used model']];
+  $('uTiles').innerHTML = '';
+  for (const [v, l] of tiles) { const t2 = document.createElement('div'); t2.className = 'tile'; t2.innerHTML = '<b></b><span></span>'; t2.querySelector('b').textContent = v; t2.querySelector('span').textContent = l; if (typeof v === 'string' && v.length > 6) t2.querySelector('b').style.fontSize = '20px'; $('uTiles').append(t2); }
+  const max = Math.max(1, ...rows.map(r => r.msgs));
+  const bars = $('uBars'), axis = $('uAxis'), tip = $('uTip'); bars.innerHTML = ''; axis.innerHTML = '';
+  bars.setAttribute('aria-label', 'Messages per day for the last 14 days: ' + rows.map(r => `${r.d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ${r.msgs}`).join(', '));
+  const fmt = d => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  rows.forEach((r, i) => {
+    const col = document.createElement('div'); col.className = 'ucol' + (i === 13 ? ' today' : '');
+    const bar = document.createElement('i'); bar.style.height = (r.msgs ? Math.max(4, r.msgs / max * 100) : 0) + '%';
+    if (r.msgs === max && r.msgs > 0) { const lab = document.createElement('small'); lab.textContent = r.msgs; col.append(lab); }   // label only the busiest day
+    col.append(bar); bars.append(col);
+    col.onmouseenter = () => { tip.hidden = false; tip.textContent = `${fmt(r.d)}: ${r.msgs} message${r.msgs === 1 ? '' : 's'}` + (r.pages ? ` · ${r.pages} page${r.pages === 1 ? '' : 's'}` : '') + (r.runs ? ` · ${r.runs} run${r.runs === 1 ? '' : 's'}` : '');
+      const box = $('uBars').parentElement.getBoundingClientRect(), c = col.getBoundingClientRect();
+      tip.style.left = Math.min(box.width - tip.offsetWidth - 6, Math.max(6, c.left - box.left + c.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = '34px'; };
+    col.onmouseleave = () => { tip.hidden = true; };
+    const a = document.createElement('span'); a.textContent = i % 2 === 1 || i === 13 ? (i === 13 ? 'Today' : r.d.getDate()) : ''; axis.append(a);
+  });
+  $('uRows').innerHTML = '';
+  for (const r of [...rows].reverse()) { const tr = document.createElement('tr'); for (const v of [fmt(r.d), r.msgs, r.pages, r.runs, r.help]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } $('uRows').append(tr); }
+}
+for (const [id, k] of [['pfLikes', 'likes'], ['pfDislikes', 'dislikes'], ['pfAbout', 'about']]) $(id).addEventListener('input', () => {
+  prof[k] = $(id).value; clearTimeout(openProfile.t);
+  openProfile.t = setTimeout(() => { save(); $('pfSaved').textContent = user?.guest ? 'Used in this visit (guests are not saved).' : '✓ Saved. Nexus will use this in your chats.'; }, 500);
+});
+// Profile code: likes, dislikes, about-me and settings, packed into one copyable line.
+const b64u = str => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
+const unb64u = str => new TextDecoder().decode(Uint8Array.from(atob(str), c => c.charCodeAt(0)));
+$('pfCopy').onclick = async () => {
+  const data = { v: 1, name: user.name, profile: prof, settings: { bg: store.get('pika-bg', 'sunshine'), model: sel.value === MAX_ID ? 'Qwen3.5-4B-q4f16_1-MLC' : sel.value, quick: quickOn, help: helpOn } };
+  const code = 'NEXUS1-' + b64u(JSON.stringify(data));
+  $('pfCode').hidden = false; $('pfCode').value = code; $('pfCode').select();
+  try { await navigator.clipboard.writeText(code); $('pfMsg').textContent = '✓ Copied! Paste it in Profile on your other computer.'; }
+  catch { $('pfMsg').textContent = 'Select the code above and copy it (Ctrl+C).'; }
+};
+$('pfApply').onclick = () => {
+  const raw = $('pfPaste').value.trim();
+  try {
+    if (!raw.startsWith('NEXUS1-')) throw 0;
+    const data = JSON.parse(unb64u(raw.slice(7)));
+    for (const k of ['likes', 'dislikes', 'about']) prof[k] = String(data.profile?.[k] || '').slice(0, 400);
+    const st = data.settings || {};
+    if (BGS.some(b => b[0] === st.bg)) setBg(st.bg);
+    if (typeof st.quick === 'boolean') { quickOn = st.quick; store.set('pika-quick', quickOn); drawQuick(); }
+    if (typeof st.help === 'boolean') { helpOn = st.help; store.set('pika-help', helpOn); layoutCode(); }
+    if (modelInfo(st.model) && st.model !== MAX_ID && (!LOW_END || SMALL_IDS.includes(st.model))) chooseModel(st.model);
+    save(); openProfile(); $('pfMsg').textContent = '✓ Profile loaded: your likes, dislikes and settings are here now.';
+  } catch { $('pfMsg').textContent = "That doesn't look like a Nexus profile code. It starts with NEXUS1-."; }
+};
+$('meBtn').onclick = openProfile;
+$('profClose').onclick = closeProfile;
+$('prof').addEventListener('click', e => { if (e.target.id === 'prof') closeProfile(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('prof').classList.contains('on')) closeProfile(); });
 
 /* ---------- Controls ---------- */
 function fit() { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 200) + 'px'; }
