@@ -154,6 +154,11 @@ body.drag .main::after{content:"Drop files for Nexus to read";position:absolute;
 #out{flex:1;border:0;background:#fff;min-height:180px;width:100%}
 #console{font:13px/1.4 ui-monospace,Menlo,monospace;max-height:130px;overflow:auto;padding:6px 10px;background:#221a30;color:#bff5c1;white-space:pre-wrap;margin:0}
 #console:empty{display:none}
+.py #console{max-height:none;flex:1;min-height:160px;display:block}
+.py #console:empty::before{content:"Press ▶ Run to run your Python. What it prints shows here.";color:#8b7fa3}
+#pyIn{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+#pyIn textarea{width:100%;margin-top:4px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 8px;resize:vertical}
+#console .i{color:#8b7fa3}
 #console .e{color:#ff9c8a}
 #noRun{padding:14px;color:var(--muted);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
@@ -452,6 +457,7 @@ body:not(.codeMode) #code{display:none}
         <div class="panel" id="outPanel">
           <h4>▶ Output <small id="outNote"></small></h4>
           <iframe id="out" title="Output of your code" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+          <div id="pyIn" hidden><label for="stdin">Input for <code>input()</code>: one line per call</label><textarea id="stdin" rows="2" spellcheck="false" placeholder="For example:&#10;Sam&#10;12"></textarea></div>
           <pre id="console" aria-live="polite"></pre>
           <div id="noRun" hidden></div>
         </div>
@@ -1333,9 +1339,9 @@ const STARTER = {
   html: '<!DOCTYPE html>\n<html>\n<head>\n  <title>My page</title>\n  <style>\n    body { font-family: sans-serif; background: linear-gradient(135deg, #ffcf1f, #ff5fa2); min-height: 100vh; margin: 0; display: grid; place-items: center; }\n    h1 { color: white; font-size: 48px; }\n  </style>\n</head>\n<body>\n  <h1>Hello from Nexus! ⚡</h1>\n</body>\n</html>\n',
   css: 'h1 {\n  color: #8b5cf6;\n}\n\nbutton {\n  background: #ffcf1f;\n  border: none;\n  border-radius: 12px;\n  padding: 10px 18px;\n}\n',
   javascript: '// Press Run to see the output below\nfunction greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("Nexus"));\n',
-  python: '# Nexus can explain, check and improve Python code.\ndef greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("Nexus"))\n',
+  python: '# Press Run! Type answers for input() in the Input box first.\nname = input("What is your name? ")\nprint(f"Hello, {name}! ⚡")\n\nfor i in range(1, 6):\n    print(i, "squared is", i * i)\n',
 };
-const RUNNABLE = new Set(['html', 'css', 'javascript']);
+const RUNNABLE = new Set(['html', 'css', 'javascript', 'python']);
 const langName = id => LANGS.find(l => l[0] === id)?.[1] || id;
 const ed = $('ed'), gut = $('gut'), langSel = $('lang');
 for (const [id, name] of LANGS) langSel.add(new Option(name, id));
@@ -1394,10 +1400,12 @@ const CSS_DEMO = '<h1>Heading</h1><p>A paragraph with a <a href="#">link</a>.</p
 function layoutCode() {
   const runnable = RUNNABLE.has(langSel.value);
   $('runBtn').disabled = !runnable;
-  $('out').hidden = !runnable; $('console').hidden = !runnable;
+  const py = langSel.value === 'python';
+  $('outPanel').classList.toggle('py', py);
+  $('out').hidden = !runnable || py; $('console').hidden = !runnable; $('pyIn').hidden = !py;
   $('noRun').hidden = runnable;
-  $('noRun').textContent = `${langName(langSel.value)} can't run inside the browser, but Nexus can still explain it, find bugs and improve it. Download it with ⬇ to run it on your computer.`;
-  $('outNote').textContent = langSel.value === 'javascript' ? 'Press Run' : runnable ? 'Updates as you type' : '';
+  $('noRun').textContent = `${langName(langSel.value)} can't run inside the browser (only HTML, CSS, JavaScript and Python can), but Nexus can still explain it, find bugs and improve it. Download it with ⬇ to run it on your computer.`;
+  $('outNote').textContent = langSel.value === 'javascript' || py ? 'Press Run' : runnable ? 'Updates as you type' : '';
   $('outPanel').hidden = !runnable && !helpOn;
   $('helpPanel').hidden = !helpOn;
   $('cside').hidden = !runnable && !helpOn;
@@ -1408,13 +1416,86 @@ function layoutCode() {
 function refreshOutput(run = false) {
   const lang = langSel.value, out = $('out');
   if (!RUNNABLE.has(lang)) return;
+  if (lang === 'python') { if (run) runPython(); return; }
   if (lang === 'html') out.srcdoc = consoleShim + ed.value;
   else if (lang === 'css') out.srcdoc = `<style>body{font-family:sans-serif;padding:16px}</style><style>${ed.value.replace(/<\/style/gi, '<\\/style')}</style>${CSS_DEMO}`;
   else if (run) { $('console').textContent = ''; out.srcdoc = consoleShim + '<body style="font-family:sans-serif"><script>' + ed.value.replace(/<\/script/gi, '<\\/script') + '<\/script></body>'; }
   else out.srcdoc = '<body style="font-family:sans-serif;color:#786c86;padding:12px">Press ▶ Run to run your JavaScript. What it prints with console.log shows below.</body>';
   if (lang !== 'javascript') $('console').textContent = '';
 }
+function consoleOut(text) {   // raw program output: keeps partial lines (like an input() question) together
+  const c = $('console'); const parts = text.split('\n');
+  parts.forEach((part, n) => {
+    let last = c.lastElementChild;
+    if (n > 0 || !last || !last.classList.contains('o') || last.dataset.done) { if (n > 0 && last?.classList.contains('o')) last.dataset.done = '1'; last = document.createElement('div'); last.className = 'o'; c.append(last); }
+    last.textContent += part;
+  });
+  if (c.lastElementChild?.classList.contains('o') && !c.lastElementChild.textContent) c.lastElementChild.remove();
+  c.scrollTop = 1e9;
+}
+function consoleLine(kind, text) {
+  const line = document.createElement('div'); if (kind !== 'log') line.className = kind === 'error' ? 'e' : 'i';
+  line.textContent = (kind === 'error' ? '⚠ ' : kind === 'info' ? '' : '') + text; $('console').append(line); $('console').scrollTop = 1e9;
+}
+
+/* ---------- Python: real Python (Pyodide) running on a background thread ---------- */
+const PYODIDE = self.NEXUS_PYODIDE || 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/';   // NEXUS_PYODIDE: lets tests load Python from elsewhere
+const PY_WORKER = `let py = null;
+self.onmessage = async e => {
+  const { code, stdin, base } = e.data;
+  try {
+    if (!py) { const { loadPyodide } = await import(base + 'pyodide.mjs'); py = await loadPyodide({ indexURL: base }); postMessage({ k: 'ready' }); }
+    const lines = stdin.replace(/\\r/g, '').split('\\n'); if (lines.at(-1) === '') lines.pop(); let i = 0;
+    const dec = new TextDecoder();
+    py.setStdin({ stdin: () => { if (i >= lines.length) return null; postMessage({ k: 'out', t: lines[i] + '\\n' }); return lines[i++]; } });   // echo answers like a terminal
+    py.setStdout({ write: buf => { postMessage({ k: 'out', t: dec.decode(buf) }); return buf.length; } });
+    py.setStderr({ batched: t => postMessage({ k: 'error', t }) });
+    const g = py.globals.get('dict')();   // a fresh, empty program each run
+    try { await py.runPythonAsync(code, { globals: g }); } finally { g.destroy(); }
+  } catch (err) { postMessage({ k: 'error', t: String(err && err.message || err) }); }
+  postMessage({ k: 'done' });
+};`;
+let pyWorker = null, pyRunning = false, pyReady = false;
+function tidyTraceback(t) {   // hide Pyodide's own internal lines, keep the parts about the user's code
+  if (!/Traceback/.test(t)) return t;
+  const keep = []; let skip = false;
+  for (const ln of t.split('\n')) {
+    if (/^\s*File "\/lib\/python|_pyodide|pyodide\/|^\s*File "<frozen/.test(ln)) { skip = true; continue; }
+    if (skip && /^\s{4,}/.test(ln)) continue;
+    skip = false; keep.push(ln.replace('File "<exec>"', 'Your code'));
+  }
+  return keep.join('\n').trim();
+}
+function stopPython(msg) {
+  pyWorker?.terminate(); pyWorker = null; pyReady = false; pyRunning = false;
+  if (msg) consoleLine('info', msg);
+  drawRunBtn();
+}
+function drawRunBtn() {
+  const py = langSel.value === 'python';
+  $('runBtn').textContent = py && pyRunning ? '■ Stop' : '▶ Run';
+}
+function runPython() {
+  if (pyRunning) return stopPython('Stopped.');
+  $('console').textContent = '';
+  if (!pyWorker) {
+    pyWorker = new Worker(URL.createObjectURL(new Blob([PY_WORKER], { type: 'text/javascript' })), { type: 'module' });
+    pyWorker.onmessage = e => {
+      const { k, t } = e.data;
+      if (k === 'ready') { pyReady = true; $('console').querySelector('.i.loading')?.remove(); }
+      else if (k === 'log') consoleLine('log', t);
+      else if (k === 'out') consoleOut(t);
+      else if (k === 'error') consoleLine('error', tidyTraceback(t));
+      else if (k === 'done') { pyRunning = false; if (!pyReady) { pyWorker?.terminate(); pyWorker = null; } drawRunBtn(); if (!$('console').textContent.trim()) consoleLine('info', '(Your program finished without printing anything.)'); }
+    };
+    pyWorker.onerror = () => stopPython("Python couldn't start. Check your internet connection for the first run, then press Run again.");
+  }
+  if (!pyReady) { consoleLine('info', 'Starting Python… (the first time it downloads about 10 MB, then it is quick)'); $('console').lastChild.classList.add('loading'); }
+  pyRunning = true; drawRunBtn();
+  pyWorker.postMessage({ code: ed.value, stdin: $('stdin').value, base: PYODIDE });
+}
 $('runBtn').onclick = () => { refreshOutput(true); };
+langSel.addEventListener('change', () => { if (pyRunning) stopPython('Stopped.'); drawRunBtn(); });
 addEventListener('message', e => {
   if (e.source !== $('out').contentWindow || !e.data?.pika) return;
   const line = document.createElement('div'); if (e.data.k === 'error') line.className = 'e';
