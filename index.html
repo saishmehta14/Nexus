@@ -79,6 +79,11 @@ select{font:600 14px Nunito,sans-serif;min-height:44px;border-radius:12px;border
 .html .bar button{min-height:36px;font-size:14px;padding:0 12px;background:var(--card);border:1px solid var(--line)}
 .html .bar .run{background:var(--violet);color:#fff;border:0}
 .html pre{margin:0;border-radius:0;border-left:0;max-height:260px}
+.html .live{display:block;width:100%;height:440px;border:0;background:#fff}
+.html details{border-top:1px solid var(--line)}
+.html summary{cursor:pointer;padding:8px 12px;font-size:14px;color:var(--muted,#888);user-select:none}
+.html .building{padding:28px 16px;text-align:center;font-weight:600}
+.html .building small{display:block;font-weight:400;opacity:.7;margin-top:4px}
 .thinking{color:var(--muted);font-style:italic}
 .err .body{color:var(--coral)}
 .copy{margin-top:4px;font-size:13px;color:var(--muted);min-height:32px;padding:0 8px;border-radius:8px}
@@ -792,7 +797,14 @@ function delatex(s) {
 const clean = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();   // hide Nexus's private reasoning
 
 /* ---------- Markdown ---------- */
+function fenceHtml(t) {
+  if (/```/.test(t)) return t;
+  const i = t.search(/<!doctype html|<html[\s>]/i); if (i < 0) return t;
+  const j = t.search(/<\/html>/i), end = j < 0 ? t.length : j + 7;
+  return t.slice(0, i) + '```html\n' + t.slice(i, end) + (j < 0 ? '' : '\n```') + t.slice(end);
+}
 function md(src) {
+  src = fenceHtml(src);
   const blocks = [];
   // Pull code out first, so math clean-up and formatting never touch it.
   let s = src.replace(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(```|$)/g, (_, lang, code, end) => { blocks.push({ lang: lang.toLowerCase(), code, done: !!end }); return `\u0000${blocks.length - 1}\u0000`; });
@@ -821,13 +833,13 @@ function md(src) {
     .replace(/\u0000(\d+)\u0000/g, (_, i) => {
       const b = blocks[i], code = `<pre><code>${esc(b.code)}</code></pre>`;
       if (b.lang !== 'html' && !/^\s*<!doctype html|^\s*<html/i.test(b.code)) return code;
-      const btns = b.done
-        ? `<button type="button" class="run" data-act="preview" data-i="${i}">▶ Preview</button><button type="button" data-act="tab" data-i="${i}">Open in new tab</button><button type="button" data-act="dl" data-i="${i}">⬇ Download</button><button type="button" data-act="edit" data-i="${i}">✏️ Edit code</button>`
-        : '<span style="margin:0;font-weight:600">Writing…</span>';
-      return `<div class="html"><div class="bar"><span>🌐 Web page</span>${btns}</div>${code}</div>`;
+      if (!b.done) { const n = b.code.split('\n').length; return `<div class="html"><div class="building">⚡ Nexus is building your page…<small>${n} lines written</small></div></div>`; }
+      const title = esc((b.code.match(/<title>([^<]{1,60})<\/title>/i)?.[1] || 'Web page').trim());
+      const btns = `<button type="button" class="run" data-act="preview" data-i="${i}">⛶ Full screen</button><button type="button" data-act="tab" data-i="${i}">Open in new tab</button><button type="button" data-act="dl" data-i="${i}">⬇ Download</button><button type="button" data-act="edit" data-i="${i}">✏️ Edit</button>`;
+      return `<div class="html"><div class="bar"><span>🌐 ${title}</span>${btns}</div><iframe class="live" data-i="${i}" title="${title}" sandbox="allow-scripts allow-modals allow-forms"></iframe><details><summary>Show code</summary>${code}</details></div>`;
     });
 }
-const htmlBlocks = text => [...text.matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)].map(m => m[2]);
+const htmlBlocks = text => [...fenceHtml(text).matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)].map(m => m[2]);
 
 /* ---------- Web page preview / download ---------- */
 function openPreview(html) { previewHtml = html; $('pvFrame').srcdoc = html; $('pv').classList.add('on'); $('pvClose').focus(); }
@@ -863,12 +875,14 @@ function bubble(role, text, files = []) {
 }
 function setReply(d, text, done = true) {
   const body = d.querySelector('.body');
+  text = fenceHtml(text);
   body.innerHTML = md(text);
   const all = [...text.matchAll(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(```|$)/g)].map(m => m[2]);
   body.onclick = e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     ({ preview: openPreview, tab: openTab, dl: download, edit: h => openInCode(h, 'html') })[b.dataset.act](all[+b.dataset.i]);
   };
+  body.querySelectorAll('iframe.live').forEach(f => { f.srcdoc = all[+f.dataset.i]; });
   d.querySelector('.copy')?.remove();
   if (done) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
@@ -1431,7 +1445,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v10)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v11)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
@@ -1682,7 +1696,7 @@ async function askHelp(task, auto = false) {
     showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v10)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v11)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
