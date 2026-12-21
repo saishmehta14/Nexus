@@ -1,6 +1,6 @@
-# Pika
+# Nexus
 
-Pika is a free AI chat assistant that runs entirely in your web browser.
+Nexus is a free AI chat assistant that runs entirely in your web browser.
 No account, no sign-in, no API keys or tokens: it runs a small open-source
 model (Qwen 3.5, via [WebLLM](https://github.com/mlc-ai/web-llm)) on your own
 computer's graphics card, so chats stay private.
@@ -10,18 +10,18 @@ computer's graphics card, so chats stay private.
 Open the GitHub Pages site for this repository in **Chrome or Edge on a computer**,
 or download `index.html` and double-click it.
 
-The first visit downloads Pika's "brain" once (shown with a progress bar).
+The first time you chat, NexusLink connects (shown with a progress bar).
 After that it starts in seconds and works offline.
 
 ## Features
 
 - **Accounts with a passcode:** create an account with your name, email and a passcode, then sign in with them. Your chats are saved and **encrypted with your passcode** (AES-256), so other people using the same computer can't read them. The name "Bill John" needs no email, and can sign in on any computer: the first sign-in on a new computer sets up his account there (chats stay on each computer).
-- **Guest mode:** try Pika with 5 free questions, no account needed. After that Pika asks you to sign up, and your guest chats move into the new account.
-- **Uploads:** attach text, code, CSV, JSON or PDF files with 📎 (or drag them in) and ask Pika about them. Pika can't see pictures. Long files are cut to what fits in Pika's memory.
-- **Code mode:** switch to 💻 Code in the sidebar, pick your type of code (HTML, CSS, JavaScript, Python, Java, C++ and more) and write in the editor. Pika helps with **Explain**, **Find bugs**, **Improve**, **Finish my code**, or your own question, and checks your code when you pause typing. Turn **Pika help** off for a plain editor. HTML and CSS show live as you type; JavaScript runs with ▶ Run. Open and download code files.
-- **Builds web pages:** pick an idea (game, birthday card, calculator, quiz, personal site, timer) or switch on "Make a web page". Pika writes a complete HTML file you can **Preview**, open in a new tab, **Download**, or **Edit code** in the live editor.
-- **Nothing downloads until you chat:** Pika only fetches its brain when you send your first message, with a progress bar. After the first time it starts in seconds.
-- **Colorful backgrounds:** choose Sunshine, Candy, Ocean, Sunset, Rainbow or Galaxy in the sidebar. Pika remembers your choice.
+- **Guest mode:** try Nexus with 5 free questions, no account needed. After that Nexus asks you to sign up, and your guest chats move into the new account.
+- **Uploads:** attach text, code, CSV, JSON or PDF files with 📎 (or drag them in) and ask Nexus about them. Nexus can't see pictures. Long files are cut to what fits in Nexus's memory.
+- **Code mode:** switch to 💻 Code in the sidebar, pick your type of code (HTML, CSS, JavaScript, Python, Java, C++ and more) and write in the editor. Nexus helps with **Explain**, **Find bugs**, **Improve**, **Finish my code**, or your own question, and checks your code when you pause typing. Turn **Nexus help** off for a plain editor. HTML and CSS show live as you type; JavaScript runs with ▶ Run. Open and download code files.
+- **Builds web pages:** pick an idea (game, birthday card, calculator, quiz, personal site, timer) or switch on "Make a web page". Nexus writes a complete HTML file you can **Preview**, open in a new tab, **Download**, or **Edit code** in the live editor.
+- **Nothing downloads until you chat:** Nexus only fetches its brain when you send your first message, with a progress bar. After the first time it starts in seconds.
+- **Colorful backgrounds:** choose Sunshine, Candy, Ocean, Sunset, Rainbow or Galaxy in the sidebar. Nexus remembers your choice.
 - **Think harder** mode, long chat memory, plain-English math (x², π, ÷ instead of dollar signs), light and dark mode, Copy and Stop buttons.
 
 **Limits:** accounts and chats live only in the browser where you made them. They don't sync between devices, and a forgotten passcode can't be reset.
@@ -36,7 +36,7 @@ After that it starts in seconds and works offline.
 | Balanced (default) | About 4 GB of graphics memory |
 | Smartest | About 7 GB of graphics memory |
 
-Pika picks what works by itself: on graphics cards without 16-bit support it uses compatible builds, after a
+Nexus picks what works by itself: on graphics cards without 16-bit support it uses compatible builds, after a
 graphics-card error it retries smaller, and if the graphics card can't run it at all (or the browser has no
 WebGPU) it switches to the "Any computer" brain and remembers that for next time.
 
@@ -47,4 +47,4 @@ WebGPU) it switches to the "Any computer" brain and remembers that for next time
 
 ## Customise
 
-Edit the `PERSONA` text near the top of the script in `index.html` to change Pika's personality.
+Edit the `PERSONA` text near the top of the script in `index.html` to change Nexus's personality.

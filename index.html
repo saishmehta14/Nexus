@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pika</title>
+<title>Nexus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -126,7 +126,7 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
 .fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fchip button{min-height:26px;width:26px;border-radius:50%;font-size:12px;color:var(--muted)}
 .u .fchip{background:#fff6;margin:0 4px 4px 0;padding:3px 10px}
-body.drag .main::after{content:"Drop files for Pika to read";position:absolute;inset:10px;border:3px dashed var(--violet);border-radius:22px;display:grid;place-items:center;font:600 24px Fredoka,sans-serif;color:var(--violet);background:color-mix(in srgb,var(--card) 80%,transparent);z-index:4;pointer-events:none}
+body.drag .main::after{content:"Drop files for Nexus to read";position:absolute;inset:10px;border:3px dashed var(--violet);border-radius:22px;display:grid;place-items:center;font:600 24px Fredoka,sans-serif;color:var(--violet);background:color-mix(in srgb,var(--card) 80%,transparent);z-index:4;pointer-events:none}
 
 /* Mode switch */
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line)}
@@ -215,7 +215,7 @@ body:not(.codeMode) #code{display:none}
 </style>
 </head>
 <body>
-<!-- Pika's mascot: an original round "spark" creature. Reused below via <use href="#mascot">. -->
+<!-- Nexus's mascot: an original round "spark" creature. Reused below via <use href="#mascot">. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mascot" viewBox="0 0 100 100">
     <path d="M52 4 40 22h9l-6 12 15-17h-9z" fill="#ffcf1f" stroke="#2a2233" stroke-width="3" stroke-linejoin="round"/>
@@ -236,7 +236,7 @@ body:not(.codeMode) #code{display:none}
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="card">
     <svg class="bob" width="88" height="88"><use href="#mascot"/></svg>
-    <h1 id="gateTitle" class="grad">Welcome to Pika</h1>
+    <h1 id="gateTitle" class="grad">Welcome to Nexus</h1>
     <p>Your free AI that builds web pages, explains, writes and codes.</p>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tabIn" aria-selected="true" aria-controls="inForm">Sign in</button>
@@ -272,12 +272,12 @@ body:not(.codeMode) #code{display:none}
       <button type="button" id="pvDl">Download</button>
       <button type="button" id="pvClose" aria-label="Close preview">✕ Close</button>
     </div>
-    <iframe id="pvFrame" title="Pika's web page" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+    <iframe id="pvFrame" title="Nexus's web page" sandbox="allow-scripts allow-modals allow-forms"></iframe>
   </div>
 </div>
 
 <aside id="side">
-  <div class="brand"><svg width="40" height="40"><use href="#mascot"/></svg><b class="grad">Pika</b></div>
+  <div class="brand"><svg width="40" height="40"><use href="#mascot"/></svg><b class="grad">Nexus</b></div>
   <div class="modes" role="group" aria-label="Mode">
     <button type="button" id="modeChat" aria-pressed="true">💬 Chat</button>
     <button type="button" id="modeCode" aria-pressed="false">💻 Code</button>
@@ -286,7 +286,7 @@ body:not(.codeMode) #code{display:none}
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
   <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div></div>
-  <label class="set">Pika's brain
+  <label class="set">Nexus's brain
     <select id="model">
       <option value="cpu">Any computer (no graphics card, slower)</option>
       <option value="Qwen3.5-0.8B-q4f16_1-MLC">Tiny (older computers)</option>
@@ -299,13 +299,13 @@ body:not(.codeMode) #code{display:none}
 </aside>
 
 <div class="main">
-  <div class="top"><button id="menu" type="button" aria-label="Open chats" style="width:44px;font-size:22px">☰</button><svg width="32" height="32"><use href="#mascot"/></svg><b>Pika</b></div>
+  <div class="top"><button id="menu" type="button" aria-label="Open chats" style="width:44px;font-size:22px">☰</button><svg width="32" height="32"><use href="#mascot"/></svg><b>Nexus</b></div>
   <main id="scroller"><div id="log"></div></main>
   <form id="f">
     <div class="box">
       <div id="files"></div>
       <div class="row">
-        <textarea id="t" rows="1" placeholder="Message Pika…" aria-label="Message Pika"></textarea>
+        <textarea id="t" rows="1" placeholder="Message Nexus…" aria-label="Message Nexus"></textarea>
         <button id="go" type="submit" aria-label="Send">↑</button>
       </div>
       <div class="tools">
@@ -316,15 +316,15 @@ body:not(.codeMode) #code{display:none}
         <span id="left" hidden></span>
       </div>
     </div>
-    <div class="note">Free and private: Pika runs on your own computer, with no tokens or fees. Pika is a small model, so double-check important facts.</div>
+    <div class="note">Free and private: Nexus runs on your own computer, with no tokens or fees. Nexus is a small model, so double-check important facts.</div>
   </form>
 
   <!-- Code mode -->
-  <section id="code" aria-label="Code with Pika">
+  <section id="code" aria-label="Code with Nexus">
     <div class="ctool">
       <h2 class="grad">Code</h2>
       <select id="lang" aria-label="Your type of code"></select>
-      <button type="button" class="tog" id="helpTog" aria-pressed="true" style="--c:var(--violet)">🤖 Pika help: on</button>
+      <button type="button" class="tog" id="helpTog" aria-pressed="true" style="--c:var(--violet)">🤖 Nexus help: on</button>
       <button type="button" class="run" id="runBtn">▶ Run</button>
       <button type="button" class="ghost" id="openFile">📂 Open file</button>
       <input type="file" id="codeFile" hidden>
@@ -341,15 +341,15 @@ body:not(.codeMode) #code{display:none}
           <div id="noRun" hidden></div>
         </div>
         <div class="panel help" id="helpPanel">
-          <h4>🤖 Pika's help <small id="autoNote">Checks your code when you pause typing</small></h4>
+          <h4>🤖 Nexus's help <small id="autoNote">Checks your code when you pause typing</small></h4>
           <div class="acts">
             <button type="button" data-help="explain">💡 Explain</button>
             <button type="button" data-help="bugs">🐞 Find bugs</button>
             <button type="button" data-help="improve">✨ Improve</button>
             <button type="button" data-help="finish">🧩 Finish my code</button>
           </div>
-          <div id="helpOut" aria-live="polite"><p class="tip">Write some code, then pick a button above or ask a question below. Turn help off any time with the "Pika help" switch.</p></div>
-          <form class="helpAsk" id="helpAsk"><input id="helpQ" placeholder="Ask about your code…" aria-label="Ask Pika about your code"><button type="submit">Ask</button></form>
+          <div id="helpOut" aria-live="polite"><p class="tip">Write some code, then pick a button above or ask a question below. Turn help off any time with the "Nexus help" switch.</p></div>
+          <form class="helpAsk" id="helpAsk"><input id="helpQ" placeholder="Ask about your code…" aria-label="Ask Nexus about your code"><button type="submit">Ask</button></form>
         </div>
       </div>
     </div>
@@ -359,9 +359,9 @@ body:not(.codeMode) #code{display:none}
 <script type="module">
 const VERSION = '0.2.89';
 const GUEST_LIMIT = 5;
-const BIG_CONTEXT = 8192, SMALL_CONTEXT = 4096;   // tokens Pika can remember; falls back if the GPU is too small
-const persona = name => `You are Pika, a friendly, curious and very capable AI assistant.
-- Your name is Pika. When asked who you are, introduce yourself as Pika.
+const BIG_CONTEXT = 8192, SMALL_CONTEXT = 4096;   // tokens Nexus can remember; falls back if the GPU is too small
+const persona = name => `You are Nexus, a friendly, curious and very capable AI assistant.
+- Your name is Nexus. When asked who you are, introduce yourself as Nexus.
 - You are talking with ${name}. Use their name now and then.
 - If asked what powers you, say you are an open-source language model running privately in the user's web browser.
 - Always reply in English, unless the user writes to you in another language.
@@ -372,7 +372,7 @@ const persona = name => `You are Pika, a friendly, curious and very capable AI a
 - The user can attach files. Their text appears after "The user attached these files". Read them carefully and answer about them. You cannot see pictures.
 - Be honest: if you are not sure, say so. You cannot browse the internet, so say when something may be out of date.`;
 const WEB_HINT = '\n\n(Make this as a complete, self-contained HTML web page in one ```html code block.)';
-// What Pika can build: each tile sends its prompt in "web page" mode.
+// What Nexus can build: each tile sends its prompt in "web page" mode.
 const BUILD = [
   ['🎮', 'Game', 'Make a colorful tic-tac-toe game with a score counter', 'var(--pink)'],
   ['🎂', 'Birthday card', 'Make an animated birthday card web page with confetti', 'var(--y)'],
@@ -532,7 +532,7 @@ $('upForm').addEventListener('submit', async e => {
   if (list.some(x => x.id === id)) { err.textContent = 'That account already exists on this computer. Sign in instead.'; return; }
   err.textContent = 'Creating your account…';
   const salt = crypto.getRandomValues(new Uint8Array(16)), k = await makeKey(pass, salt);
-  // Bring along chats from older Pika versions and from guest mode.
+  // Bring along chats from older Nexus versions and from guest mode.
   let start = [];
   const oldKey = 'pika-chats:' + (bill ? '' : email), old = store.get(oldKey, null);
   if (Array.isArray(old)) { start = old; store.del(oldKey); }
@@ -584,7 +584,7 @@ function delatex(s) {
     .replace(/\$([^$\n]+?)\$/g, (all, m) => (!/^\s|\s$/.test(m) && mathy(m)) ? plainMath(m) : all)
     .replace(/\\(times|div|pm|approx|neq|leq|geq|cdot|infty|pi|rightarrow)\b/g, (_, n) => SYM[n]);
 }
-const clean = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();   // hide Pika's private reasoning
+const clean = s => s.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim();   // hide Nexus's private reasoning
 
 /* ---------- Markdown ---------- */
 function md(src) {
@@ -629,7 +629,7 @@ function openPreview(html) { previewHtml = html; $('pvFrame').srcdoc = html; $('
 function closePreview() { $('pv').classList.remove('on'); $('pvFrame').srcdoc = ''; }
 function openTab(html) { const u = URL.createObjectURL(new Blob([html], { type: 'text/html' })); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 function download(html) {
-  const title = (html.match(/<title>([^<]{1,60})<\/title>/i)?.[1] || 'pika-page').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'pika-page';
+  const title = (html.match(/<title>([^<]{1,60})<\/title>/i)?.[1] || 'nexus-page').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nexus-page';
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = title + '.html';
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
@@ -675,16 +675,16 @@ function setReply(d, text, done = true) {
 function greeting() { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 function hello() {
   log.innerHTML = `<div class="hello"><svg class="bob" width="100" height="100"><use href="#mascot"/></svg>
-    <h2 class="grad"></h2><p>I'm Pika. Pick something to build, or ask me anything.</p>
+    <h2 class="grad"></h2><p>I'm Nexus. Pick something to build, or ask me anything.</p>
     <div class="sec build"><h3>🌐 Build a web page</h3><p>I write the whole page in HTML. Then you can preview it, open it in a new tab or download it.</p><div class="tiles"></div></div>
     <div class="sec"><h3>✨ Or ask me anything</h3><p>Explanations, writing, code, plans and ideas.</p><div class="chips"></div></div>
-    <div class="sec"><h3>💻 Code with Pika</h3><p>Pick your type of code, write it in the editor and get help: explain, find bugs, improve or finish it. Web pages show live as you type.</p><button type="button" class="btn" id="goCode">Open Code mode</button></div>
-    <div class="sec"><h3>📎 Upload files</h3><p>Attach text, code, CSV, JSON or PDF files (or drop them here) and ask Pika about them.</p></div>
+    <div class="sec"><h3>💻 Code with Nexus</h3><p>Pick your type of code, write it in the editor and get help: explain, find bugs, improve or finish it. Web pages show live as you type.</p><button type="button" class="btn" id="goCode">Open Code mode</button></div>
+    <div class="sec"><h3>📎 Upload files</h3><p>Attach text, code, CSV, JSON or PDF files (or drop them here) and ask Nexus about them.</p></div>
     <div class="hint"></div></div>`;
   log.querySelector('#goCode').onclick = () => setMode(true);
   log.querySelector('h2').textContent = user?.guest ? `${greeting()}!` : `${greeting()}, ${user?.name || 'friend'}!`;
-  log.querySelector('.hint').textContent = loadedModel ? 'Pika is awake and ready. ⚡'
-    : 'Pika wakes up when you send your first message. The very first time, it fetches its brain once (with a progress bar). After that it starts in seconds.';
+  log.querySelector('.hint').textContent = loadedModel ? 'Nexus is awake and ready. ⚡'
+    : 'Nexus wakes up when you send your first message. The first time, NexusLink connects (with a progress bar). After that it starts in seconds.';
   const tiles = log.querySelector('.tiles');
   for (const [icon, title, prompt, c] of BUILD) {
     const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c);
@@ -720,7 +720,7 @@ function renderList() {
 /* ---------- The AI engine: loaded only when the first message is sent ---------- */
 // "f32" builds work on graphics cards that lack (or mishandle) 16-bit float support.
 const realId = () => sel.value === 'cpu' ? 'cpu' : useF32 ? sel.value.replace('q4f16_1', 'q4f32_1') : sel.value;
-// Backup brain that runs on the processor (CPU) with wllama, for computers whose graphics card can't run Pika.
+// Backup brain that runs on the processor (CPU) with wllama, for computers whose graphics card can't run Nexus.
 const WLLAMA = '4.1.0';
 const CPU_MODELS = [   // tried in order until one downloads
   { repo: 'unsloth/Qwen3.5-0.8B-GGUF', quant: 'Q4_K_M' },
@@ -735,7 +735,7 @@ async function makeCpuEngine(report) {
     try {
       await wl.loadModelFromHF(m, {
         n_ctx: SMALL_CONTEXT, n_gpu_layers: 0,   // 0 = never touch the graphics card
-        progressCallback: ({ loaded, total }) => report({ progress: total ? loaded / total : 0, text: `Fetching Pika's backup brain… ${Math.round(loaded / 1048576)} of ${Math.round(total / 1048576)} MB` }),
+        progressCallback: ({ loaded, total }) => report({ progress: total ? loaded / total : 0, text: `NexusLink is connecting… ${Math.round(loaded / 1048576)} of ${Math.round(total / 1048576)} MB` }),
       });
       lastErr = null; break;
     } catch (e) { lastErr = e; }
@@ -793,9 +793,9 @@ function history(msgs) {
   return [{ role: 'system', content: persona(user?.guest ? 'a guest' : user?.name || 'the user') }, ...out];
 }
 
-/* ---------- Uploads: Pika reads text, code, CSV/JSON and PDF files ---------- */
+/* ---------- Uploads: Nexus reads text, code, CSV/JSON and PDF files ---------- */
 let pending = [];   // [{ name, text, cut }]
-const FILE_BUDGET = 6000;   // characters of files sent with one message (Pika's memory is small)
+const FILE_BUDGET = 6000;   // characters of files sent with one message (Nexus's memory is small)
 const TEXT_EXT = /\.(txt|md|markdown|html?|css|js|mjs|jsx|ts|tsx|json|csv|tsv|xml|ya?ml|toml|ini|py|java|c|h|cpp|hpp|cc|cs|go|rb|php|rs|swift|kt|kts|sql|sh|bat|ps1|lua|r|dart|scala|vue|svelte|log)$/i;
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/';
 let pdfjs = null;
@@ -817,12 +817,12 @@ async function pdfText(file) {
   return out.trim();
 }
 async function readUpload(file) {
-  if (file.type.startsWith('image/')) throw new Error("Pika can't see pictures yet, only text, code and PDF files");
+  if (file.type.startsWith('image/')) throw new Error("Nexus can't see pictures yet, only text, code and PDF files");
   if (file.size > 20e6) throw new Error('that file is too big (over 20 MB)');
   if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return pdfText(file);
   if (TEXT_EXT.test(file.name) || file.type.startsWith('text/') || /json|xml|javascript/.test(file.type)) return file.text();
   const txt = await file.text();
-  if (/\u0000/.test(txt.slice(0, 2000))) throw new Error("Pika can only read text-based files (like .txt, .csv, code or PDF)");
+  if (/\u0000/.test(txt.slice(0, 2000))) throw new Error("Nexus can only read text-based files (like .txt, .csv, code or PDF)");
   return txt;
 }
 async function addUploads(list) {
@@ -869,7 +869,7 @@ $('file').addEventListener('change', e => { addUploads([...e.target.files]); e.t
 async function send(text, webPage = $('web').getAttribute('aria-pressed') === 'true') {
   text = text.trim();
   if (busy || !user) return;
-  if (pending.some(f => f.loading)) return status2('Wait a moment, Pika is still reading your file.');
+  if (pending.some(f => f.loading)) return status2('Wait a moment, Nexus is still reading your file.');
   if (!text && pending.length) text = 'Please read the attached file and tell me what is in it.';
   if (!text) return;
   if (user.guest && guestUsed() >= GUEST_LIMIT) {
@@ -891,16 +891,16 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
   let full = '';
   try {
     if (loadedModel !== realId()) {
-      body.innerHTML = '<div class="wake"><span class="zap">⚡</span> Waking Pika up…<div class="prog"><div></div></div><small>The first time, Pika fetches its brain once. Next time it starts in seconds.</small></div>';
+      body.innerHTML = '<div class="wake"><span class="zap">⚡</span> NexusLink is connecting…<div class="prog"><div></div></div><small>The first time takes a while. Next time NexusLink connects in seconds.</small></div>';
       onProgress = r => {
         const bar = body.querySelector('.prog div'); if (bar) bar.style.width = Math.round((r.progress || 0) * 100) + '%';
-        const s = body.querySelector('small'); if (s && r.text) s.textContent = r.text;
+        const s = body.querySelector('small'); if (s) s.textContent = /smaller memory/.test(r.text || '') ? r.text : `${Math.round((r.progress || 0) * 100)}% connected`;
       };
       await ensureModel();
       onProgress = null;
       if (stopFlag) throw Object.assign(new Error('stopped'), { stopped: true });
     }
-    body.innerHTML = `<span class="zap">⚡</span> ${thinkHard ? 'Pika is thinking hard…' : webPage ? 'Pika is building your page…' : 'Pika is thinking…'}`;
+    body.innerHTML = `<span class="zap">⚡</span> ${thinkHard ? 'Nexus is thinking hard…' : webPage ? 'Nexus is building your page…' : 'Nexus is thinking…'}`;
     const msgs = history(c.msgs);
     if (webPage) msgs[msgs.length - 1] = { role: 'user', content: msgs[msgs.length - 1].content + WEB_HINT };
     const chunks = await engine.chat.completions.create({
@@ -915,7 +915,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       if (shown) { out.classList.remove('thinking'); setReply(out, shown, false); scroller.scrollTop = scroller.scrollHeight; }
       if (stopFlag) { engine.interruptGenerate(); break; }
     }
-    const answer = (clean(full) || '(Pika had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
+    const answer = (clean(full) || '(Nexus had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
     c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0;
     out.classList.remove('thinking'); setReply(out, answer);
     if (webPage && !stopFlag) { const pages = htmlBlocks(answer); if (pages.length) openPreview(pages.at(-1)); }
@@ -938,13 +938,13 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Pika couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Any computer" as Pika\'s brain in the sidebar. (Pika v7)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Any computer" as Nexus\'s brain in the sidebar. (Nexus v7)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
 }
 
-/* ---------- Code mode: write code, run it, and get Pika's help ---------- */
+/* ---------- Code mode: write code, run it, and get Nexus's help ---------- */
 const LANGS = [
   ['html', 'HTML (web page)', 'html'], ['css', 'CSS', 'css'], ['javascript', 'JavaScript', 'js'], ['typescript', 'TypeScript', 'ts'],
   ['python', 'Python', 'py'], ['java', 'Java', 'java'], ['c', 'C', 'c'], ['cpp', 'C++', 'cpp'], ['csharp', 'C#', 'cs'],
@@ -954,10 +954,10 @@ const LANGS = [
 const EXT = { htm: 'html', mjs: 'javascript', jsx: 'javascript', tsx: 'typescript', h: 'c', hpp: 'cpp', cc: 'cpp', kts: 'kotlin', bash: 'bash', md: 'other' };
 for (const [id, , ext] of LANGS) EXT[ext] ??= id;
 const STARTER = {
-  html: '<!DOCTYPE html>\n<html>\n<head>\n  <title>My page</title>\n  <style>\n    body { font-family: sans-serif; background: linear-gradient(135deg, #ffcf1f, #ff5fa2); min-height: 100vh; margin: 0; display: grid; place-items: center; }\n    h1 { color: white; font-size: 48px; }\n  </style>\n</head>\n<body>\n  <h1>Hello from Pika! ⚡</h1>\n</body>\n</html>\n',
+  html: '<!DOCTYPE html>\n<html>\n<head>\n  <title>My page</title>\n  <style>\n    body { font-family: sans-serif; background: linear-gradient(135deg, #ffcf1f, #ff5fa2); min-height: 100vh; margin: 0; display: grid; place-items: center; }\n    h1 { color: white; font-size: 48px; }\n  </style>\n</head>\n<body>\n  <h1>Hello from Nexus! ⚡</h1>\n</body>\n</html>\n',
   css: 'h1 {\n  color: #8b5cf6;\n}\n\nbutton {\n  background: #ffcf1f;\n  border: none;\n  border-radius: 12px;\n  padding: 10px 18px;\n}\n',
-  javascript: '// Press Run to see the output below\nfunction greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("Pika"));\n',
-  python: '# Pika can explain, check and improve Python code.\ndef greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("Pika"))\n',
+  javascript: '// Press Run to see the output below\nfunction greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("Nexus"));\n',
+  python: '# Nexus can explain, check and improve Python code.\ndef greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("Nexus"))\n',
 };
 const RUNNABLE = new Set(['html', 'css', 'javascript']);
 const langName = id => LANGS.find(l => l[0] === id)?.[1] || id;
@@ -988,7 +988,7 @@ $('openFile').onclick = () => $('codeFile').click();
 $('codeFile').addEventListener('change', e => { if (e.target.files[0]) openCodeFile(e.target.files[0]); e.target.value = ''; });
 $('saveFile').onclick = () => {
   const ext = LANGS.find(l => l[0] === langSel.value)?.[2] || 'txt';
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ed.value], { type: 'text/plain' })); a.download = 'pika-code.' + ext;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ed.value], { type: 'text/plain' })); a.download = 'nexus-code.' + ext;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
 $('clearCode').onclick = () => { if (ed.value.trim() && ed.value !== STARTER[langSel.value] && !window.confirm?.('Start new? Your current code will be cleared.')) return; ed.value = STARTER[langSel.value] || ''; storeCode(); drawGutter(); refreshOutput(); ed.focus(); };
@@ -1020,14 +1020,14 @@ function layoutCode() {
   $('runBtn').disabled = !runnable;
   $('out').hidden = !runnable; $('console').hidden = !runnable;
   $('noRun').hidden = runnable;
-  $('noRun').textContent = `${langName(langSel.value)} can't run inside the browser, but Pika can still explain it, find bugs and improve it. Download it with ⬇ to run it on your computer.`;
+  $('noRun').textContent = `${langName(langSel.value)} can't run inside the browser, but Nexus can still explain it, find bugs and improve it. Download it with ⬇ to run it on your computer.`;
   $('outNote').textContent = langSel.value === 'javascript' ? 'Press Run' : runnable ? 'Updates as you type' : '';
   $('outPanel').hidden = !runnable && !helpOn;
   $('helpPanel').hidden = !helpOn;
   $('cside').hidden = !runnable && !helpOn;
   $('cbody').classList.toggle('single', $('cside').hidden);
   $('helpTog').setAttribute('aria-pressed', helpOn);
-  $('helpTog').textContent = helpOn ? '🤖 Pika help: on' : '🤖 Pika help: off';
+  $('helpTog').textContent = helpOn ? '🤖 Nexus help: on' : '🤖 Nexus help: off';
 }
 function refreshOutput(run = false) {
   const lang = langSel.value, out = $('out');
@@ -1046,7 +1046,7 @@ addEventListener('message', e => {
 });
 $('helpTog').onclick = () => { helpOn = !helpOn; store.set('pika-help', helpOn); clearTimeout(autoTimer); layoutCode(); };
 
-// Pika's help
+// Nexus's help
 const HELP = {
   explain: 'Explain what this code does, step by step, in simple words.',
   bugs: 'Find bugs or mistakes in this code. For each one, give the line, what is wrong and how to fix it. Then show the fixed code. If there are no bugs, say so.',
@@ -1058,7 +1058,7 @@ function codeMessages(task, short = false) {
   const codeText = ed.value.length > budget ? ed.value.slice(0, budget) + '\n… (the rest was cut off)' : ed.value;
   const fence = (LANGS.find(l => l[0] === langSel.value)?.[2] || '');
   return [
-    { role: 'system', content: persona(user?.guest ? 'a guest' : user?.name || 'the user') + `\n- Right now you are Pika's coding helper for ${lang}. Be clear and practical. When you show code, put it in a \`\`\`${fence} code block.` + (short ? '\n- Keep this answer very short: at most 3 bullet points.' : '') },
+    { role: 'system', content: persona(user?.guest ? 'a guest' : user?.name || 'the user') + `\n- Right now you are Nexus's coding helper for ${lang}. Be clear and practical. When you show code, put it in a \`\`\`${fence} code block.` + (short ? '\n- Keep this answer very short: at most 3 bullet points.' : '') },
     { role: 'user', content: `${task}\n\nMy ${lang} code:\n\`\`\`${fence}\n${codeText}\n\`\`\`` },
   ];
 }
@@ -1104,15 +1104,15 @@ async function askHelp(task, auto = false) {
   busy = true; helpBusy = true; stopFlag = false; sel.disabled = true;
   const acts = document.querySelectorAll('[data-help], #helpAsk button'); acts.forEach(b => b.disabled = true);
   const box = $('helpOut');
-  box.innerHTML = `<p class="thinking"><span class="zap">⚡</span> ${auto ? 'Pika is checking your code…' : 'Pika is looking at your code…'}</p>`;
+  box.innerHTML = `<p class="thinking"><span class="zap">⚡</span> ${auto ? 'Nexus is checking your code…' : 'Nexus is looking at your code…'}</p>`;
   lastChecked = ed.value;
   try {
     const answer = await runModel(codeMessages(task, auto), auto ? 500 : 2500, txt => { if (txt) showHelp(txt, false); },
-      r => { box.innerHTML = `<div class="wake"><span class="zap">⚡</span> Waking Pika up…<div class="prog"><div style="width:${Math.round((r?.progress || 0) * 100)}%"></div></div><small></small></div>`; box.querySelector('small').textContent = r?.text || 'The first time, Pika fetches its brain once.'; });
-    showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Pika had nothing to add.'), true);
+      r => { box.innerHTML = `<div class="wake"><span class="zap">⚡</span> NexusLink is connecting…<div class="prog"><div style="width:${Math.round((r?.progress || 0) * 100)}%"></div></div><small></small></div>`; box.querySelector('small').textContent = r?.progress ? `${Math.round(r.progress * 100)}% connected` : 'The first time takes a while.'; });
+    showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Pika couldn't help: " + (e?.message || e) + ' (Pika v7)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v7)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
