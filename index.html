@@ -175,6 +175,31 @@ body:not(.codeMode) #code{display:none}
 :root[data-umbra] .box{border-color:#8b5cf6;box-shadow:0 0 28px #8b5cf666}
 .secret{border:2px solid #8b5cf6;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#1a1230,#2a1650);color:#f5efff;box-shadow:0 0 24px #8b5cf655}
 
+/* Projects */
+.lrow{display:flex;align-items:center;justify-content:space-between}
+.mini{min-height:30px;font-size:12.5px;padding:0 8px;border-radius:8px;color:var(--violet);background:color-mix(in srgb,var(--violet) 12%,transparent)}
+#projs{display:flex;flex-direction:column;gap:2px;max-height:30vh;overflow-y:auto}
+#projs:empty{display:none}
+.chat .pe{margin-right:6px}
+.projbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--pc,#8b5cf6) 16%,var(--card));border:1px solid color-mix(in srgb,var(--pc,#8b5cf6) 45%,transparent);font-weight:700;font-size:14px}
+.projbar button{margin-left:auto;min-height:32px;font-size:13px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.proj{display:flex;flex-direction:column;gap:16px}
+.phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pemoji{font-size:34px;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 22%,var(--card));border:2px solid var(--pc)}
+.pname{flex:1;min-width:200px;font:600 30px/1.2 Fredoka,sans-serif;border:0;border-bottom:2px dashed transparent;background:none;color:var(--ink);padding:4px 0}
+.pname:hover,.pname:focus{border-bottom-color:var(--line);outline:none}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.pcard h3{font:600 18px Fredoka,sans-serif;margin:0 0 4px}
+.pcard>p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.pcard textarea{width:100%;min-height:110px;resize:vertical;font:15px/1.5 Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px}
+.pcard textarea:focus{border-color:var(--y);outline:none}
+.pfiles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pchats{display:flex;flex-direction:column;gap:6px}
+.pchats button{text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--bg);font-weight:600;border-radius:12px}
+.pchats button:hover{border-color:var(--pc)}
+.pact{display:flex;gap:8px;flex-wrap:wrap}
+.danger{color:var(--coral)}
+
 /* Secret: the logo is a button */
 .bolt{padding:0;min-height:0;border-radius:50%;line-height:0;transition:filter .2s,transform .2s}
 .bolt:hover{filter:drop-shadow(0 0 12px #ffcf1f) drop-shadow(0 0 22px #8b5cf6)}
@@ -371,6 +396,8 @@ body:not(.codeMode) #code{display:none}
     <button type="button" id="modeCode" aria-pressed="false">💻 Code</button>
   </div>
   <button id="newChat" class="btn" type="button"><span aria-hidden="true">＋</span> New chat</button>
+  <div class="label lrow">Projects <button type="button" id="newProj" class="mini">＋ New project</button></div>
+  <div id="projs"></div>
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
   <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
@@ -507,6 +534,8 @@ const store = {
 };
 sel.addEventListener('change', () => store.set('pika-model', sel.value));
 const chat = () => chats.find(c => c.id === cur);
+let projects = [], activeProject = null, view = 'chat';   // view: 'chat' or 'project'
+const project = id => projects.find(p => p.id === id);
 const initial = n => (n.trim()[0] || '?').toUpperCase();
 const guestUsed = () => store.get('pika-guest-used', 0);
 
@@ -534,13 +563,14 @@ const accounts = () => store.get('pika-accounts', []);
 let saving = Promise.resolve();
 function save() {
   if (!user || user.guest || !key) return;
-  const u = user, k = key, snapshot = JSON.parse(JSON.stringify({ chats, code: codeState }));
+  const u = user, k = key, snapshot = JSON.parse(JSON.stringify({ chats, code: codeState, projects }));
   saving = saving.then(async () => store.set('pika-vault:' + u.id, await lock(k, snapshot))).catch(() => {});
 }
 
 function enter(u, k, list) {
   const v = Array.isArray(list) ? { chats: list } : (list || {});   // older vaults hold just the chat list
   user = u; key = k; chats = v.chats || []; cur = null;
+  projects = v.projects || []; activeProject = null; view = 'chat';
   codeState = v.code || { lang: 'html', text: STARTER.html }; loadCode();
   $('gate').classList.remove('on');
   $('meAv').textContent = u.guest ? '?' : initial(u.name);
@@ -782,23 +812,115 @@ function hello() {
   }
 }
 function render() {
+  if (view === 'project' && project(activeProject)) { drawProject(project(activeProject)); renderList(); return; }
+  view = 'chat';
   const c = chat();
   if (!c || !c.msgs.length) hello();
   else { log.innerHTML = ''; c.msgs.forEach(m => bubble(m.role, m.shown ?? m.content, m.files || [])); }
+  const pj = project(activeProject);
+  if (pj) {   // a bar showing which project this chat belongs to
+    const bar = document.createElement('div'); bar.className = 'projbar'; bar.style.setProperty('--pc', pj.color);
+    bar.innerHTML = '<span></span><button type="button">Open project</button>';
+    bar.firstChild.textContent = `${pj.emoji} Project: ${pj.name}` + (pj.instructions.trim() || pj.files.length ? ' · Nexus is using its instructions and files' : '');
+    bar.lastChild.onclick = () => openProject(pj.id);
+    log.prepend(bar);
+  }
   renderList();
 }
 function renderList() {
+  const pbox = $('projs'); pbox.innerHTML = '';
+  for (const pj of projects) {
+    const row = document.createElement('div'); row.className = 'chat' + (pj.id === activeProject ? ' on' : '');
+    const open = document.createElement('button'); open.type = 'button';
+    const em = document.createElement('span'); em.className = 'pe'; em.textContent = pj.emoji;
+    open.append(em, pj.name + ` (${chats.filter(c => c.projectId === pj.id).length})`);
+    open.onclick = () => { if (!busy) openProject(pj.id); };
+    row.append(open); pbox.append(row);
+  }
   const box = $('chats'); box.innerHTML = '';
-  if (!chats.length) { box.innerHTML = '<div class="label" style="font-weight:600">No chats yet</div>'; return; }
-  for (const c of chats) {
+  const loose = chats.filter(c => !project(c.projectId));
+  if (!loose.length) { box.innerHTML = '<div class="label" style="font-weight:600">No chats yet</div>'; return; }
+  for (const c of loose) {
     const row = document.createElement('div'); row.className = 'chat' + (c.id === cur ? ' on' : '');
     const open = document.createElement('button'); open.type = 'button'; open.textContent = c.title;
-    open.onclick = () => { if (busy) return; cur = c.id; render(); setMode(false); };
+    open.onclick = () => { if (busy) return; cur = c.id; activeProject = null; view = 'chat'; render(); setMode(false); };
     const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Delete chat: ' + c.title);
     x.onclick = () => { if (busy && c.id === cur) return; chats = chats.filter(k => k.id !== c.id); if (cur === c.id) cur = null; save(); render(); };
     row.append(open, x); box.append(row);
   }
 }
+
+/* ---------- Projects: workspaces with their own chats, instructions and files ---------- */
+const P_EMOJI = ['🚀', '🎮', '📚', '🎨', '🧪', '💼', '🌍', '🎵', '🏆', '🛠️', '🌱', '🧠'];
+const P_COLOR = ['#8b5cf6', '#ff5fa2', '#14b8a6', '#f5a700', '#38bdf8', '#ff6b4a', '#84cc16'];
+function newProject() {
+  if (busy) return;
+  const n = projects.length;
+  const pj = { id: 'p' + Date.now().toString(36), name: 'New project ' + (n + 1), emoji: P_EMOJI[n % P_EMOJI.length], color: P_COLOR[n % P_COLOR.length], instructions: '', files: [] };
+  projects.unshift(pj); save(); openProject(pj.id);
+  setTimeout(() => { const i = log.querySelector('.pname'); i?.focus(); i?.select(); }, 0);
+}
+function openProject(id) { activeProject = id; view = 'project'; cur = null; setMode(false); render(); }
+function drawProject(pj) {
+  const pc = chats.filter(c => c.projectId === pj.id);
+  log.innerHTML = `<div class="proj" style="--pc:${pj.color}">
+    <div class="phead"><button type="button" class="pemoji" title="Change icon"></button><input class="pname" aria-label="Project name" maxlength="60"></div>
+    <div class="pact"><button type="button" class="btn" data-a="chat">💬 New chat in this project</button><button type="button" class="ghost" data-a="code">💻 Open Code mode</button></div>
+    <div class="pcard"><h3>📝 Instructions</h3><p>Tell Nexus what this project is about and how to help. It reads this in every chat in the project.</p>
+      <textarea class="pins" placeholder="For example: This is my science fair project about volcanoes. Explain things simply and suggest experiments."></textarea></div>
+    <div class="pcard"><h3>📎 Project files</h3><p>Files Nexus can use in every chat here: text, code, CSV, JSON or PDF. Nexus's memory is small, so it reads about the first 3,000 characters in total.</p>
+      <div class="pfiles"></div><button type="button" class="ghost" data-a="add">📎 Add files</button><input type="file" class="pfile" multiple hidden></div>
+    <div class="pcard"><h3>💬 Chats in this project</h3><div class="pchats"></div></div>
+    <div><button type="button" class="ghost danger" data-a="del">🗑 Delete project</button></div></div>`;
+  const q = sel => log.querySelector(sel);
+  q('.pemoji').textContent = pj.emoji;
+  q('.pemoji').onclick = () => { pj.emoji = P_EMOJI[(P_EMOJI.indexOf(pj.emoji) + 1) % P_EMOJI.length]; q('.pemoji').textContent = pj.emoji; save(); renderList(); };
+  q('.pname').value = pj.name;
+  q('.pname').oninput = () => { pj.name = q('.pname').value.trim() || 'Untitled project'; clearTimeout(drawProject.t); drawProject.t = setTimeout(() => { save(); renderList(); }, 500); };
+  q('.pins').value = pj.instructions;
+  q('.pins').oninput = () => { pj.instructions = q('.pins').value; clearTimeout(drawProject.t2); drawProject.t2 = setTimeout(save, 600); };
+  const drawFilesP = () => {
+    const box = q('.pfiles'); box.innerHTML = pj.files.length ? '' : '<span class="tip" style="color:var(--muted);font-size:14px">No files yet.</span>';
+    for (const f of pj.files) {
+      const c = document.createElement('span'); c.className = 'fchip'; c.innerHTML = '<span></span><button type="button">✕</button>';
+      c.firstChild.textContent = (f.loading ? '⏳ ' : '📄 ') + f.name; c.lastChild.setAttribute('aria-label', 'Remove ' + f.name);
+      c.lastChild.onclick = () => { pj.files = pj.files.filter(x => x !== f); save(); drawFilesP(); };
+      box.append(c);
+    }
+  };
+  drawFilesP();
+  q('[data-a=add]').onclick = () => q('.pfile').click();
+  q('.pfile').onchange = async e => {
+    for (const f of [...e.target.files]) {
+      const item = { name: f.name, text: '', loading: true }; pj.files.push(item); drawFilesP();
+      try { item.text = (await readUpload(f)).trim().slice(0, 50000); if (!item.text) throw new Error('no text found in it'); delete item.loading; }
+      catch (err) { pj.files = pj.files.filter(x => x !== item); alertP(`Couldn't read ${f.name}: ${err.message || err}`); }
+      drawFilesP();
+    }
+    e.target.value = ''; save();
+  };
+  const list = q('.pchats');
+  if (!pc.length) list.innerHTML = '<span style="color:var(--muted);font-size:14px">No chats yet. Start one with "New chat in this project".</span>';
+  for (const c of pc) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '💬 ' + c.title; b.onclick = () => { if (busy) return; cur = c.id; view = 'chat'; render(); }; list.append(b); }
+  q('[data-a=chat]').onclick = () => { view = 'chat'; cur = null; render(); t.focus(); };
+  q('[data-a=code]').onclick = () => setMode(true);
+  q('[data-a=del]').onclick = () => {
+    if (window.confirm && !window.confirm(`Delete "${pj.name}" and its ${pc.length} chat(s)? This can't be undone.`)) return;
+    projects = projects.filter(x => x !== pj); chats = chats.filter(c => c.projectId !== pj.id);
+    activeProject = null; view = 'chat'; cur = null; save(); render();
+  };
+}
+function alertP(msg) { const n = document.createElement('div'); n.className = 'projbar'; n.style.setProperty('--pc', '#ff6b4a'); n.textContent = '⚠️ ' + msg; log.querySelector('.proj')?.prepend(n); setTimeout(() => n.remove(), 6000); }
+// Project context added to Nexus's instructions in project chats (kept small: the model's memory is small).
+function projectContext(pj) {
+  if (!pj) return '';
+  let out = `\n\nYou are working inside the user's project "${pj.name}".`;
+  if (pj.instructions.trim()) out += `\nProject instructions from the user:\n${pj.instructions.trim().slice(0, 1500)}`;
+  let room = 3000;
+  for (const f of pj.files) { if (room <= 0) break; const part = f.text.slice(0, room); room -= part.length; out += `\n\n--- Project file: ${f.name}${part.length < f.text.length ? ' (beginning only)' : ''} ---\n${part}`; }
+  return out;
+}
+$('newProj').onclick = newProject;
 
 /* ---------- The AI engine: loaded only when the first message is sent ---------- */
 /* ---------- Model lineup: smartest to smallest ---------- */
@@ -957,8 +1079,9 @@ async function ensureModelCpu(report) {
   ctxSize = SMALL_CONTEXT; loadedModel = 'cpu';
 }
 
-function history(msgs) {
-  const budget = (ctxSize - 2500) * 3;   // rough characters that fit, leaving room for the answer
+function history(msgs, pj = null) {
+  const extra = projectContext(pj);
+  const budget = Math.max(1500, (ctxSize - 2500) * 3 - extra.length);   // rough characters that fit, leaving room for the answer
   const out = []; let used = 0;
   for (let i = msgs.length - 1; i >= 0; i--) {
     used += msgs[i].content.length;
@@ -966,7 +1089,7 @@ function history(msgs) {
     out.unshift({ role: msgs[i].role, content: msgs[i].content });
   }
   if (out[0]?.role === 'assistant') out.shift();
-  return [{ role: 'system', content: persona(user?.guest ? 'a guest' : user?.name || 'the user') }, ...out];
+  return [{ role: 'system', content: persona(user?.guest ? 'a guest' : user?.name || 'the user') + extra }, ...out];
 }
 
 /* ---------- Uploads: Nexus reads text, code, CSV/JSON and PDF files ---------- */
@@ -1078,7 +1201,8 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
   }
   const thinkHard = $('think').getAttribute('aria-pressed') === 'true';
   let c = chat();
-  if (!c) { c = { id: Date.now().toString(36), title: text.slice(0, 40), msgs: [] }; chats.unshift(c); cur = c.id; log.innerHTML = ''; }
+  if (view === 'project') { view = 'chat'; cur = null; }
+  if (!c || view !== 'chat') { c = { id: Date.now().toString(36), title: text.slice(0, 40), msgs: [], ...(activeProject ? { projectId: activeProject } : {}) }; chats.unshift(c); cur = c.id; render(); log.querySelectorAll(':scope > :not(.projbar)').forEach(n => n.remove()); }
   else { chats = [c, ...chats.filter(k => k !== c)]; }
   const files = pending; pending = []; drawFiles();
   c.msgs.push({ role: 'user', content: withFiles(text, files), shown: text, files: files.map(f => f.name) }); save(); renderList();
@@ -1100,7 +1224,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       if (stopFlag) throw Object.assign(new Error('stopped'), { stopped: true });
     }
     body.innerHTML = `<span class="zap">${umbraActive() ? '🌙' : '⚡'}</span> ${umbraActive() ? 'Umbra mode…' : thinkHard ? 'Nexus is thinking hard…' : webPage ? 'Nexus is building your page…' : 'Nexus is thinking…'}`;
-    let msgs = history(c.msgs);
+    let msgs = history(c.msgs, project(c.projectId));
     const fast = umbraActive();
     if (fast) {   // Umbra: shorter history and a speed instruction
       msgs = [msgs[0], ...msgs.slice(1).slice(-3)];
@@ -1337,7 +1461,7 @@ t.addEventListener('input', fit);
 t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(t.value); } });
 $('f').addEventListener('submit', e => { e.preventDefault(); busy ? (stopFlag = true) : send(t.value); });
 for (const id of ['think', 'web']) $(id).addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
-$('newChat').addEventListener('click', () => { if (busy) return; cur = null; render(); setMode(false); });
+$('newChat').addEventListener('click', () => { if (busy) return; cur = null; activeProject = null; view = 'chat'; render(); setMode(false); });
 $('menu').addEventListener('click', () => document.body.classList.toggle('menu'));
 $('scroller').addEventListener('click', () => document.body.classList.remove('menu'));
 
