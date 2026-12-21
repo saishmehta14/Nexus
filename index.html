@@ -169,6 +169,22 @@ body.drag .main::after{content:"Drop files for Nexus to read";position:absolute;
 body.codeMode #scroller,body.codeMode #f{display:none}
 body:not(.codeMode) #code{display:none}
 
+/* Nyx Max unlock */
+#lockDlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:#000b}
+#lockDlg.on{display:grid}
+.lockCard{width:min(380px,100%);background:#12101d;color:#f5efff;border-radius:22px;padding:24px;text-align:center;border:2px solid #8b5cf6;box-shadow:0 0 40px #8b5cf655}
+.lockIcon{font-size:44px}
+.lockCard h2{font:600 28px/1.1 Fredoka,sans-serif;margin:6px 0}
+.lockCard p{color:#b6a9c9;margin:0 0 14px}
+.lockCard input{width:100%;font:18px Nunito,sans-serif;letter-spacing:2px;text-align:center;min-height:48px;border-radius:12px;border:2px solid #3b3150;background:#030208;color:#fff;padding:0 12px}
+.lockCard input:focus{border-color:#ffcf1f;outline:none}
+.lockCard .ferr{margin:8px 0;color:#ff8a7a}
+.lockBtns{display:flex;gap:8px;justify-content:center}.lockBtns button{min-height:44px;padding:0 18px}
+.lockCard .ghost{background:#1d1729;border-color:#3b3150;color:#f5efff}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lockCard.bad{animation:shake .3s}
+.mcard .lock{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--muted)}
+
 /* Model lineup */
 #mdl{position:fixed;inset:0;z-index:25;display:none;background:#0008;padding:24px;overflow:auto}
 #mdl.on{display:block}
@@ -307,6 +323,18 @@ body:not(.codeMode) #code{display:none}
     </div>
     <iframe id="pvFrame" title="Nexus's web page" sandbox="allow-scripts allow-modals allow-forms"></iframe>
   </div>
+</div>
+
+<!-- Nyx Max unlock -->
+<div id="lockDlg" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="lockCard" id="lockForm" novalidate>
+    <div class="lockIcon" aria-hidden="true">🔒</div>
+    <h2 id="lockTitle" class="grad">Unlock Nyx Max</h2>
+    <p>Nyx Max is locked. Enter the special code to use it.</p>
+    <input id="lockCode" type="password" autocomplete="off" aria-label="Special code" placeholder="Special code">
+    <div class="ferr" id="lockErr" role="alert"></div>
+    <div class="lockBtns"><button type="button" class="ghost" id="lockCancel">Cancel</button><button type="submit" class="btn">Unlock</button></div>
+  </form>
 </div>
 
 <!-- Model lineup -->
@@ -776,10 +804,42 @@ const modelInfo = id => MODELS.find(m => m.id === id);
 const MAX_ID = 'Qwen3.5-9B-q4f16_1-MLC';
 function applyMax() { const on = sel.value === MAX_ID; if (on) document.documentElement.dataset.max = ''; else delete document.documentElement.dataset.max; $('maxNote').hidden = !on; }
 sel.addEventListener('change', applyMax);
+// Nyx Max is locked behind a special code. Only a SHA-256 fingerprint of the code is in this page, not the code itself.
+// (This is a site without a server, so the lock keeps most people out but is not real security.)
+const MAX_CODE_HASH = '9cdc207a55907b520b57a948f5c100aff19cd539bd3cdf85a48623357e1f3f55';
+let maxUnlocked = (() => { try { return JSON.parse(localStorage.getItem('pika-max-unlocked')) === true; } catch { return false; } })();
+let lastSel = null;
+function labelModels() {
+  for (const o of sel.options) { const m = modelInfo(o.value); o.textContent = (m.id === MAX_ID && !maxUnlocked ? '🔒 ' : '') + m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''); }
+}
+async function sha256(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
+function openLock() { $('lockErr').textContent = ''; $('lockCode').value = ''; $('lockDlg').classList.add('on'); $('lockCode').focus(); }
+function closeLock() { $('lockDlg').classList.remove('on'); }
+function chooseModel(id) {   // the one way to switch models from the UI: respects the Nyx Max lock
+  if (id === MAX_ID && !maxUnlocked) { openLock(); return false; }
+  sel.value = id; lastSel = id; sel.dispatchEvent(new Event('change')); return true;
+}
+// The menu: if someone picks locked Nyx Max, put the old choice back before anything else sees it, and ask for the code.
+sel.addEventListener('input', () => { if (sel.value === MAX_ID && !maxUnlocked) { sel.value = lastSel || 'Qwen3.5-4B-q4f16_1-MLC'; openLock(); } else lastSel = sel.value; });
+$('lockCancel').onclick = closeLock;
+$('lockDlg').addEventListener('click', e => { if (e.target.id === 'lockDlg') closeLock(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('lockDlg').classList.contains('on')) closeLock(); });
+$('lockForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $('lockCode').value.trim();
+  if (!code) { $('lockErr').textContent = 'Type the special code.'; return; }
+  if (await sha256(code) !== MAX_CODE_HASH) {
+    $('lockErr').textContent = "That code isn't right."; $('lockCode').select();
+    const c = $('lockForm'); c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad'); return;
+  }
+  maxUnlocked = true; try { localStorage.setItem('pika-max-unlocked', 'true'); } catch {}
+  closeLock(); labelModels(); chooseModel(MAX_ID); closeModels();
+});
 const isQwen = () => sel.value === 'cpu' || /^Qwen/.test(sel.value);   // only Qwen models understand the thinking switch
 for (const m of MODELS) sel.add(new Option(m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''), m.id));
 const savedModel = (() => { try { return JSON.parse(localStorage.getItem('pika-model')); } catch { return null; } })();
-sel.value = modelInfo(savedModel) ? savedModel : 'Qwen3.5-4B-q4f16_1-MLC';
+sel.value = modelInfo(savedModel) && !(savedModel === MAX_ID && !maxUnlocked) ? savedModel : 'Qwen3.5-4B-q4f16_1-MLC';
+lastSel = sel.value; labelModels();
 applyMax();
 let mFilter = 'all';
 const bars = (n, max = 5) => Array.from({ length: max }, (_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('');
@@ -790,10 +850,10 @@ function drawModels() {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mcard'; b.style.setProperty('--c', m.c);
     b.setAttribute('aria-pressed', sel.value === m.id);
     b.innerHTML = `<span class="tier"></span><b></b><span class="base"></span><span class="best"></span>
-      <span class="meter">Smarts<i>${bars(m.smart)}</i>Speed<i>${bars(m.speed)}</i></span><span class="mem"></span>${sel.value === m.id ? '<span class="now">✓ In use</span>' : ''}`;
+      <span class="meter">Smarts<i>${bars(m.smart)}</i>Speed<i>${bars(m.speed)}</i></span><span class="mem"></span>${sel.value === m.id ? '<span class="now">✓ In use</span>' : m.id === MAX_ID && !maxUnlocked ? '<span class="lock">🔒 Locked</span>' : ''}`;
     b.querySelector('.tier').textContent = m.tier; b.querySelector('b').textContent = m.name;
     b.querySelector('.base').textContent = m.base; b.querySelector('.best').textContent = m.best; b.querySelector('.mem').textContent = '💾 ' + m.mem;
-    b.onclick = () => { if (busy) return; sel.value = m.id; sel.dispatchEvent(new Event('change')); closeModels(); };
+    b.onclick = () => { if (busy) return; if (chooseModel(m.id)) closeModels(); };
     g.append(b);
   }
 }
