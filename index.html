@@ -169,6 +169,9 @@ body.drag .main::after{content:"Drop files for Nexus to read";position:absolute;
 body.codeMode #scroller,body.codeMode #f{display:none}
 body:not(.codeMode) #code{display:none}
 
+.speed{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
+#quickBtn[aria-pressed=true]{color:#2a2233}
+
 /* Umbra mode (secret) */
 .tog.umbra{border-color:#8b5cf6;color:#c4b5fd;background:#1a1230}
 .tog.umbra[aria-pressed=true]{background:linear-gradient(135deg,#1a1230,#6d28d9);color:#fff;box-shadow:0 0 14px #8b5cf6aa}
@@ -421,6 +424,7 @@ body:not(.codeMode) #code{display:none}
       <div class="tools">
         <button type="button" class="tog" id="web" aria-pressed="false" style="--c:var(--violet)">🌐 Make a web page</button>
         <button type="button" class="tog" id="think" aria-pressed="false" style="--c:var(--teal)">🧠 Think harder</button>
+        <button type="button" class="tog" id="quickBtn" aria-pressed="false" style="--c:var(--y)">⚡ Quick replies</button>
         <button type="button" class="tog umbra" id="umbraBtn" aria-pressed="false" hidden>🌙 Umbra mode</button>
         <button type="button" class="tog" id="attach" style="--c:var(--sky)">📎 Upload</button>
         <input type="file" id="file" multiple hidden>
@@ -1204,6 +1208,13 @@ function secretUnlocked() {
   body.innerHTML = '<div class="secret"><b>🌙 Secret unlocked: Umbra mode</b><br>Nyx Max now answers at top speed: no extra thinking, short and direct. Switch it on or off with the 🌙 button under the message box.</div>';
 }
 
+/* ---------- Quick replies: less to read and write, so slow computers answer sooner ---------- */
+let quickOn = store.get('pika-quick', LOW_END);
+const COMPACT = name => `You are Nexus, a friendly AI helper talking with ${name}. Reply in English, clearly and briefly, using Markdown. Never use LaTeX or dollar signs for math. For a web page, write one complete HTML file in a single \`\`\`html code block.`;
+function drawQuick() { $('quickBtn').setAttribute('aria-pressed', quickOn); $('quickBtn').textContent = quickOn ? '⚡ Quick replies: on' : '⚡ Quick replies'; }
+$('quickBtn').onclick = () => { quickOn = !quickOn; store.set('pika-quick', quickOn); drawQuick(); t.focus(); };
+drawQuick();
+
 async function send(text, webPage = $('web').getAttribute('aria-pressed') === 'true') {
   if (/^\s*umbreon\s*v\s*star\s*$/i.test(text) && sel.value === MAX_ID && !busy && user) return secretUnlocked();
   text = text.trim();
@@ -1242,7 +1253,12 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     }
     body.innerHTML = `<span class="zap">${umbraActive() ? '🌙' : '⚡'}</span> ${umbraActive() ? 'Umbra mode…' : thinkHard ? 'Nexus is thinking hard…' : webPage ? 'Nexus is building your page…' : 'Nexus is thinking…'}`;
     let msgs = history(c.msgs, project(c.projectId));
-    const fast = umbraActive();
+    const fast = umbraActive(), quick = !fast && quickOn;
+    if (quick) {   // Quick replies: short instructions, last few messages, short answers
+      const pj = project(c.projectId);
+      msgs = [{ role: 'system', content: COMPACT(user?.guest ? 'a guest' : user?.name || 'the user') + (pj ? projectContext(pj).slice(0, 1800) : '') }, ...msgs.slice(1).slice(-4)];
+      if (msgs[1]?.role === 'assistant') msgs.splice(1, 1);
+    }
     if (fast) {   // Umbra: shorter history and a speed instruction
       msgs = [msgs[0], ...msgs.slice(1).slice(-3)];
       if (msgs[1]?.role === 'assistant') msgs.splice(1, 1);
@@ -1251,19 +1267,28 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     if (webPage) msgs[msgs.length - 1] = { role: 'user', content: msgs[msgs.length - 1].content + WEB_HINT };
     const chunks = await engine.chat.completions.create({
       messages: msgs, stream: true,
-      max_tokens: Math.min(fast ? (webPage ? 3500 : 700) : webPage || thinkHard ? 4000 : 2000, ctxSize - 1000),
-      temperature: fast ? 0.5 : thinkHard ? 0.6 : 0.7,
-      ...(isQwen() ? { extra_body: { enable_thinking: thinkHard && !fast } } : {}),
+      max_tokens: Math.min(quick ? (webPage ? 2500 : 450) : fast ? (webPage ? 3500 : 700) : webPage || thinkHard ? 4000 : 2000, ctxSize - 1000),
+      temperature: fast || quick ? 0.5 : thinkHard ? 0.6 : 0.7,
+      ...(isQwen() ? { extra_body: { enable_thinking: thinkHard && !fast && !quick } } : {}),
     });
+    const t0 = performance.now(); let tFirst = 0;
     for await (const ch of chunks) {
       full += ch.choices[0]?.delta?.content || '';
       const shown = clean(full);
+      if (shown && !tFirst) tFirst = performance.now();
       if (shown) { out.classList.remove('thinking'); setReply(out, shown, false); scroller.scrollTop = scroller.scrollHeight; }
       if (stopFlag) { engine.interruptGenerate(); break; }
     }
     const answer = (clean(full) || '(Nexus had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
     c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0;
     out.classList.remove('thinking'); setReply(out, answer);
+    {   // speed readout: which model answered and how fast
+      const secs = (performance.now() - t0) / 1000, words = clean(full).split(/\s+/).filter(Boolean).length;
+      const gen = tFirst ? (performance.now() - tFirst) / 1000 : secs;
+      const sp = document.createElement('div'); sp.className = 'speed';
+      sp.textContent = `${modelInfo(sel.value)?.name || 'Nexus'} · ${secs.toFixed(1)} s · ${gen > 0.2 ? Math.round(words / gen) : words} words/s${quick ? ' · Quick' : fast ? ' · Umbra' : ''}`;
+      out.querySelector('.body').after(sp);
+    }
     if (webPage && !stopFlag) { const pages = htmlBlocks(answer); if (pages.length) openPreview(pages.at(-1)); }
   } catch (e) {
     onProgress = null;
