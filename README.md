@@ -7,6 +7,8 @@ computer's graphics card, so chats stay private.
 
 ## Use it
 
+**Open Nexus: https://saishmehta14.github.io/Nexus/**
+
 Open the GitHub Pages site for this repository in **Chrome or Edge on a computer**,
 or download `index.html` and double-click it.
 
