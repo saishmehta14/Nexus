@@ -944,7 +944,7 @@ const MAX_CODE_HASH = '9cdc207a55907b520b57a948f5c100aff19cd539bd3cdf85a48623357
 let maxUnlocked = (() => { try { return JSON.parse(localStorage.getItem('pika-max-unlocked')) === true; } catch { return false; } })();
 let lastSel = null;
 function labelModels() {
-  for (const o of sel.options) { const m = modelInfo(o.value); o.textContent = (m.id === MAX_ID && !maxUnlocked ? '🔒 ' : '') + m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''); }
+  for (const o of sel.options) { const m = modelInfo(o.value); o.textContent = (m.id === MAX_ID && !maxUnlocked ? '🔒 ' : '') + m.name + (m.id === (LOW_END ? SAFE_ID : 'Qwen3.5-4B-q4f16_1-MLC') ? (LOW_END ? ' (best for this computer)' : ' (recommended)') : ''); }
 }
 async function sha256(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
 let lockMode = 'max';   // 'max': unlock Nyx Max. 'secret': the hidden box behind the logo.
@@ -958,12 +958,28 @@ function openLock(mode = 'max') {
 // Clicking a lightning-bolt logo opens the secret box (the welcome logo is redrawn, so listen on the page).
 document.addEventListener('click', e => { if (e.target.closest('[data-bolt]') && !busy) openLock('secret'); });
 function closeLock() { $('lockDlg').classList.remove('on'); }
+// Chromebooks and low-memory computers: big models can use up all memory and freeze the whole machine.
+const LOW_END = /CrOS/.test(navigator.userAgent) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
+const SAFE_ID = 'Qwen3.5-0.8B-q4f16_1-MLC';
+if (LOW_END) forceSmall = true;   // normal-size memory only
+const okBig = id => store.get('pika-big-ok:' + id, false);
+function riskyOk(id) {   // ask before loading a model that may crash this computer
+  if (!LOW_END || id === SAFE_ID || id === 'cpu' || okBig(id)) return true;
+  const yes = !window.confirm || window.confirm(`${modelInfo(id).name} needs ${modelInfo(id).mem.replace('≈ ', 'about ')}. On this computer (it looks like a Chromebook or has little memory) it may freeze or crash the whole computer.\n\nTry it anyway?`);
+  if (yes) store.set('pika-big-ok:' + id, true);
+  return yes;
+}
 function chooseModel(id) {   // the one way to switch models from the UI: respects the Nyx Max lock
+  if (!riskyOk(id)) return false;
   if (id === MAX_ID && !maxUnlocked) { openLock(); return false; }
   sel.value = id; lastSel = id; sel.dispatchEvent(new Event('change')); return true;
 }
 // The menu: if someone picks locked Nyx Max, put the old choice back before anything else sees it, and ask for the code.
-sel.addEventListener('input', () => { if (sel.value === MAX_ID && !maxUnlocked) { sel.value = lastSel || 'Qwen3.5-4B-q4f16_1-MLC'; openLock(); } else lastSel = sel.value; });
+sel.addEventListener('input', () => {
+  if (sel.value === MAX_ID && !maxUnlocked) { sel.value = lastSel || 'Qwen3.5-4B-q4f16_1-MLC'; openLock(); }
+  else if (!riskyOk(sel.value)) sel.value = lastSel || SAFE_ID;
+  else lastSel = sel.value;
+});
 $('lockCancel').onclick = closeLock;
 $('lockDlg').addEventListener('click', e => { if (e.target.id === 'lockDlg') closeLock(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('lockDlg').classList.contains('on')) closeLock(); });
@@ -986,7 +1002,8 @@ $('lockForm').addEventListener('submit', async e => {
 const isQwen = () => sel.value === 'cpu' || /^Qwen/.test(sel.value);   // only Qwen models understand the thinking switch
 for (const m of MODELS) sel.add(new Option(m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''), m.id));
 const savedModel = (() => { try { return JSON.parse(localStorage.getItem('pika-model')); } catch { return null; } })();
-sel.value = modelInfo(savedModel) && !(savedModel === MAX_ID && !maxUnlocked) ? savedModel : 'Qwen3.5-4B-q4f16_1-MLC';
+const DEFAULT_ID = LOW_END ? SAFE_ID : 'Qwen3.5-4B-q4f16_1-MLC';
+sel.value = modelInfo(savedModel) && !(savedModel === MAX_ID && !maxUnlocked) && !(LOW_END && savedModel !== SAFE_ID && savedModel !== 'cpu' && !okBig(savedModel)) ? savedModel : DEFAULT_ID;
 lastSel = sel.value; labelModels();
 applyMax();
 let mFilter = 'all';
