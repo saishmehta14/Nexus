@@ -175,6 +175,11 @@ body:not(.codeMode) #code{display:none}
 :root[data-umbra] .box{border-color:#8b5cf6;box-shadow:0 0 28px #8b5cf666}
 .secret{border:2px solid #8b5cf6;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#1a1230,#2a1650);color:#f5efff;box-shadow:0 0 24px #8b5cf655}
 
+/* Secret: the logo is a button */
+.bolt{padding:0;min-height:0;border-radius:50%;line-height:0;transition:filter .2s,transform .2s}
+.bolt:hover{filter:drop-shadow(0 0 12px #ffcf1f) drop-shadow(0 0 22px #8b5cf6)}
+.bolt:active{transform:scale(.94)}
+
 /* Nyx Max unlock */
 #lockDlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:#000b}
 #lockDlg.on{display:grid}
@@ -336,7 +341,7 @@ body:not(.codeMode) #code{display:none}
   <form class="lockCard" id="lockForm" novalidate>
     <div class="lockIcon" aria-hidden="true">🔒</div>
     <h2 id="lockTitle" class="grad">Unlock Nyx Max</h2>
-    <p>Nyx Max is locked. Enter the special code to use it.</p>
+    <p id="lockText">Nyx Max is locked. Enter the special code to use it.</p>
     <input id="lockCode" type="password" autocomplete="off" aria-label="Special code" placeholder="Special code">
     <div class="ferr" id="lockErr" role="alert"></div>
     <div class="lockBtns"><button type="button" class="ghost" id="lockCancel">Cancel</button><button type="submit" class="btn">Unlock</button></div>
@@ -360,7 +365,7 @@ body:not(.codeMode) #code{display:none}
 </div>
 
 <aside id="side">
-  <div class="brand"><svg width="40" height="40"><use href="#mascot"/></svg><b class="grad">Nexus</b></div>
+  <div class="brand"><button type="button" class="bolt" data-bolt aria-label="Nexus logo"><svg width="40" height="40"><use href="#mascot"/></svg></button><b class="grad">Nexus</b></div>
   <div class="modes" role="group" aria-label="Mode">
     <button type="button" id="modeChat" aria-pressed="true">💬 Chat</button>
     <button type="button" id="modeCode" aria-pressed="false">💻 Code</button>
@@ -752,7 +757,7 @@ function setReply(d, text, done = true) {
 
 function greeting() { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 function hello() {
-  log.innerHTML = `<div class="hello"><svg class="bob" width="100" height="100"><use href="#mascot"/></svg>
+  log.innerHTML = `<div class="hello"><button type="button" class="bolt" data-bolt aria-label="Nexus logo"><svg class="bob" width="100" height="100"><use href="#mascot"/></svg></button>
     <h2 class="grad"></h2><p>I'm Nexus. Pick something to build, or ask me anything.</p>
     <div class="sec build"><h3>🌐 Build a web page</h3><p>I write the whole page in HTML. Then you can preview it, open it in a new tab or download it.</p><div class="tiles"></div></div>
     <div class="sec"><h3>✨ Or ask me anything</h3><p>Explanations, writing, code, plans and ideas.</p><div class="chips"></div></div>
@@ -820,7 +825,16 @@ function labelModels() {
   for (const o of sel.options) { const m = modelInfo(o.value); o.textContent = (m.id === MAX_ID && !maxUnlocked ? '🔒 ' : '') + m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''); }
 }
 async function sha256(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
-function openLock() { $('lockErr').textContent = ''; $('lockCode').value = ''; $('lockDlg').classList.add('on'); $('lockCode').focus(); }
+let lockMode = 'max';   // 'max': unlock Nyx Max. 'secret': the hidden box behind the logo.
+function openLock(mode = 'max') {
+  lockMode = mode;
+  $('lockTitle').textContent = mode === 'secret' ? '⚡ Secret code' : 'Unlock Nyx Max';
+  $('lockText').textContent = mode === 'secret' ? 'Enter a secret code.' : 'Nyx Max is locked. Enter the special code to use it.';
+  $('lockCode').placeholder = mode === 'secret' ? 'Secret code' : 'Special code';
+  $('lockErr').textContent = ''; $('lockCode').value = ''; $('lockDlg').classList.add('on'); $('lockCode').focus();
+}
+// Clicking a lightning-bolt logo opens the secret box (the welcome logo is redrawn, so listen on the page).
+document.addEventListener('click', e => { if (e.target.closest('[data-bolt]') && !busy) openLock('secret'); });
 function closeLock() { $('lockDlg').classList.remove('on'); }
 function chooseModel(id) {   // the one way to switch models from the UI: respects the Nyx Max lock
   if (id === MAX_ID && !maxUnlocked) { openLock(); return false; }
@@ -835,7 +849,12 @@ $('lockForm').addEventListener('submit', async e => {
   e.preventDefault();
   const code = $('lockCode').value.trim();
   if (!code) { $('lockErr').textContent = 'Type the special code.'; return; }
-  if (await sha256(code) !== MAX_CODE_HASH) {
+  const isMaxCode = await sha256(code) === MAX_CODE_HASH;
+  if (lockMode === 'secret' && !isMaxCode && /^umbreon\s*v\s*star$/i.test(code)) {
+    if (!maxUnlocked) { $('lockErr').textContent = 'Umbra needs Nyx Max. Enter the Nyx Max code here first.'; $('lockCode').select(); return; }
+    closeLock(); closeModels(); chooseModel(MAX_ID); setMode(false); secretUnlocked(); return;
+  }
+  if (!isMaxCode) {
     $('lockErr').textContent = "That code isn't right."; $('lockCode').select();
     const c = $('lockForm'); c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad'); return;
   }
