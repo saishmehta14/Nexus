@@ -191,6 +191,17 @@ body:not(.codeMode) #code{display:none}
 .mcard .mem{font-size:12.5px;color:var(--muted);font-weight:700}
 .mcard .now{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;color:var(--c)}
 
+/* Nyx Max: black sky with stars */
+:root[data-max]{color-scheme:dark;--bg:#030208;--side:#0b0914;--card:#12101d;--line:#272140;--you:#231c3a;--wall:radial-gradient(ellipse at 80% 10%,#3b1d6e33,transparent 50%),radial-gradient(ellipse at 10% 90%,#0e3b5e33,transparent 50%)}
+:root[data-max] body::before,:root[data-max] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+:root[data-max] body::before{background-image:radial-gradient(1px 1px at 23px 41px,#fff,transparent),radial-gradient(1px 1px at 87px 133px,#fff,transparent),radial-gradient(1px 1px at 151px 19px,#fff,transparent),radial-gradient(1px 1px at 199px 171px,#fff,transparent),radial-gradient(1px 1px at 61px 211px,#fff,transparent),radial-gradient(1px 1px at 241px 83px,#fff,transparent),radial-gradient(1px 1px at 127px 251px,#fff,transparent),radial-gradient(1px 1px at 9px 163px,#fff,transparent),radial-gradient(1px 1px at 181px 227px,#fff,transparent),radial-gradient(1px 1px at 271px 13px,#fff,transparent),radial-gradient(1px 1px at 213px 121px,#fff,transparent),radial-gradient(1px 1px at 43px 277px,#fff,transparent),radial-gradient(1.6px 1.6px at 57px 89px,#fff,transparent),radial-gradient(1.6px 1.6px at 301px 47px,#cfe3ff,transparent),radial-gradient(1.6px 1.6px at 173px 331px,#fff,transparent),radial-gradient(1.6px 1.6px at 389px 201px,#ffe9c4,transparent),radial-gradient(1.6px 1.6px at 241px 371px,#fff,transparent),radial-gradient(1.6px 1.6px at 109px 253px,#e5d4ff,transparent);background-size:280px 280px,460px 460px}
+:root[data-max] body::after{background-image:radial-gradient(2.4px 2.4px at 131px 97px,#fff,transparent),radial-gradient(2.4px 2.4px at 463px 281px,#bfe0ff,transparent),radial-gradient(2.4px 2.4px at 311px 433px,#fff,transparent),radial-gradient(2.4px 2.4px at 37px 389px,#ffd9f0,transparent);background-size:520px 520px}
+:root[data-max] aside,:root[data-max] .main{position:relative;z-index:1}
+:root[data-max] aside{background:#0b0914cc}
+:root[data-max] #gate{background-color:#030208;background-image:radial-gradient(1px 1px at 23px 41px,#fff,transparent),radial-gradient(1px 1px at 87px 133px,#fff,transparent),radial-gradient(1px 1px at 151px 19px,#fff,transparent),radial-gradient(1px 1px at 199px 171px,#fff,transparent),radial-gradient(1px 1px at 61px 211px,#fff,transparent),radial-gradient(1px 1px at 241px 83px,#fff,transparent),radial-gradient(1px 1px at 127px 251px,#fff,transparent),radial-gradient(1px 1px at 9px 163px,#fff,transparent),radial-gradient(1px 1px at 181px 227px,#fff,transparent),radial-gradient(1px 1px at 271px 13px,#fff,transparent),radial-gradient(1px 1px at 213px 121px,#fff,transparent),radial-gradient(1px 1px at 43px 277px,#fff,transparent),radial-gradient(1.6px 1.6px at 57px 89px,#fff,transparent),radial-gradient(1.6px 1.6px at 301px 47px,#cfe3ff,transparent),radial-gradient(1.6px 1.6px at 173px 331px,#fff,transparent),radial-gradient(1.6px 1.6px at 389px 201px,#ffe9c4,transparent),radial-gradient(1.6px 1.6px at 241px 371px,#fff,transparent),radial-gradient(1.6px 1.6px at 109px 253px,#e5d4ff,transparent),radial-gradient(2.4px 2.4px at 131px 97px,#fff,transparent),radial-gradient(2.4px 2.4px at 463px 281px,#bfe0ff,transparent),radial-gradient(2.4px 2.4px at 311px 433px,#fff,transparent),radial-gradient(2.4px 2.4px at 37px 389px,#ffd9f0,transparent);background-size:280px 280px,460px 460px,520px 520px}
+@media(prefers-reduced-motion:no-preference){:root[data-max] body::after{animation:twinkle 3.5s ease-in-out infinite alternate}@keyframes twinkle{from{opacity:.35}to{opacity:1}}}
+.maxnote{font-size:12px;color:var(--muted);font-weight:600}
+
 /* Preview panel */
 #pv{position:fixed;inset:0;z-index:20;display:none;background:#0008;padding:24px}
 #pv.on{display:flex}
@@ -323,7 +334,7 @@ body:not(.codeMode) #code{display:none}
   <button id="newChat" class="btn" type="button"><span aria-hidden="true">＋</span> New chat</button>
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
-  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div></div>
+  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
   <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
@@ -762,10 +773,14 @@ const MODELS = [
   { id: 'cpu', name: 'Nyx Anywhere', base: 'Small Qwen · runs on the processor', tier: 'Any computer', use: 'small', c: '#84cc16', smart: 1, speed: 1, mem: 'No graphics card needed', best: 'When nothing else works: runs on any computer, but slowly.' },
 ];
 const modelInfo = id => MODELS.find(m => m.id === id);
+const MAX_ID = 'Qwen3.5-9B-q4f16_1-MLC';
+function applyMax() { const on = sel.value === MAX_ID; if (on) document.documentElement.dataset.max = ''; else delete document.documentElement.dataset.max; $('maxNote').hidden = !on; }
+sel.addEventListener('change', applyMax);
 const isQwen = () => sel.value === 'cpu' || /^Qwen/.test(sel.value);   // only Qwen models understand the thinking switch
 for (const m of MODELS) sel.add(new Option(m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''), m.id));
 const savedModel = (() => { try { return JSON.parse(localStorage.getItem('pika-model')); } catch { return null; } })();
 sel.value = modelInfo(savedModel) ? savedModel : 'Qwen3.5-4B-q4f16_1-MLC';
+applyMax();
 let mFilter = 'all';
 const bars = (n, max = 5) => Array.from({ length: max }, (_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('');
 function drawModels() {
@@ -829,6 +844,7 @@ async function makeCpuEngine(report) {
   };
 }
 function ensureModel() {
+  applyMax();
   const id = realId();
   if (loadedModel === id) return Promise.resolve();
   if (loading) return loading;
