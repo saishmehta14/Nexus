@@ -1403,7 +1403,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       if (stopFlag) { engine.interruptGenerate(); break; }
     }
     const answer = (clean(full) || '(Nexus had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
-    c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0; send.restarted = false;
+    c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0; send.restarted = 0;
     track('msgs'); if (htmlBlocks(answer).length) track('pages');
     out.classList.remove('thinking'); setReply(out, answer);
     {   // speed readout: which model answered and how fast
@@ -1420,9 +1420,9 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     if (files.length && !pending.length) { pending = files; drawFiles(); }
     if (user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }   // failed questions don't count
     // Graphics-card errors (out of GPU memory, lost device): restart the engine smaller and try again by itself.
-    const disposed = /disposed/i.test(String(e?.message || e));
-    if (disposed && !e?.stopped && !send.restarted) {   // the engine broke: start a fresh one and try again once
-      send.restarted = true;
+    const disposed = /disposed|already deleted|deleted object|instance (was )?deleted|tokenizer/i.test(String(e?.message || e));
+    if (disposed && !e?.stopped && (send.restarted || 0) < 2) {   // the engine broke: start a fresh one and try again once
+      send.restarted = (send.restarted || 0) + 1;
       try { await engine?.unload(); } catch {}
       engine = null; loadedModel = null; forceSmall = true;
       out.previousElementSibling?.remove(); out.remove();
@@ -1442,7 +1442,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v12)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v13)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
@@ -1666,9 +1666,9 @@ async function runModel(msgs, max_tokens, onText, onWake) {
       gpuRetries = 0; return clean(full);
     } catch (e) {
       onProgress = null;
-      const gpuErr = /GPU|mapAsync|device (was )?lost|out of memory|OOM|buffer|disposed/i.test(String(e?.message || e));
+      const gpuErr = /GPU|mapAsync|device (was )?lost|out of memory|OOM|buffer|disposed|deleted|tokenizer/i.test(String(e?.message || e));
       if (!gpuErr || attempt >= 3 || sel.value === 'cpu') throw e;
-      if (/disposed/i.test(String(e?.message || e)) && attempt === 0) { try { await engine?.unload(); } catch {} engine = null; loadedModel = null; forceSmall = true; continue; }
+      if (/disposed|already deleted|deleted object|instance (was )?deleted|tokenizer/i.test(String(e?.message || e)) && attempt === 0) { try { await engine?.unload(); } catch {} engine = null; loadedModel = null; forceSmall = true; continue; }
       try { await engine?.unload(); } catch {}
       engine = null; loadedModel = null; forceSmall = true; useF32 = true;
       if (attempt === 1) sel.value = 'Qwen3.5-0.8B-q4f16_1-MLC';
@@ -1693,7 +1693,7 @@ async function askHelp(task, auto = false) {
     showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v12)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v13)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
