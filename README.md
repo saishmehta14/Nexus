@@ -40,6 +40,7 @@ Nexus runs on the Nyx family of models. Open **🔍 Compare models** in the side
 | Nyx Medium | Meta Llama 3.2, 3B | Small projects, writing and chat | ≈ 2.5 GB |
 | Nyx Low | Qwen 3.5, 2B | Small projects, quick answers | ≈ 2.5 GB |
 | Nyx Very Low | Qwen 3.5, 0.8B | Tiny tasks, older computers | ≈ 1.6 GB |
+| Nyx Flash | Qwen 3, 0.6B | Fastest replies on Chromebooks and slow computers (default there) | ≈ 1.4 GB |
 | Nyx Anywhere | Small Qwen on the processor | Any computer, slowly | No graphics card |
 
 Nexus picks what works by itself: on graphics cards without 16-bit support it uses compatible builds, after a

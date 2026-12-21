@@ -936,6 +936,7 @@ const MODELS = [
   { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', name: 'Nyx Medium', base: 'Meta Llama 3.2 · 3B', tier: 'Medium · Writing', use: 'small', c: '#ff6b4a', smart: 3, speed: 4, mem: '≈ 2.5 GB graphics memory', best: 'Small projects: friendly chat, stories, emails and summaries.' },
   { id: 'Qwen3.5-2B-q4f16_1-MLC', name: 'Nyx Low', base: 'Qwen 3.5 · 2B', tier: 'Low · Fast', use: 'small', c: '#f5a700', smart: 3, speed: 4, mem: '≈ 2.5 GB graphics memory', best: 'Small projects and quick answers on most computers.' },
   { id: 'Qwen3.5-0.8B-q4f16_1-MLC', name: 'Nyx Very Low', base: 'Qwen 3.5 · 0.8B', tier: 'Very Low · Tiny', use: 'small', c: '#38bdf8', smart: 2, speed: 5, mem: '≈ 1.6 GB graphics memory', best: 'Tiny tasks: short questions and simple edits on older computers.' },
+  { id: 'Qwen3-0.6B-q4f16_1-MLC', name: 'Nyx Flash', base: 'Qwen 3 · 0.6B', tier: 'Flash · Fastest', use: 'small', c: '#eab308', smart: 2, speed: 5, mem: '≈ 1.4 GB graphics memory', best: 'Fastest replies on Chromebooks and slow computers. Answers are a bit simpler.' },
   { id: 'cpu', name: 'Nyx Anywhere', base: 'Small Qwen · runs on the processor', tier: 'Any computer', use: 'small', c: '#84cc16', smart: 1, speed: 1, mem: 'No graphics card needed', best: 'When nothing else works: runs on any computer, but slowly.' },
 ];
 const modelInfo = id => MODELS.find(m => m.id === id);
@@ -964,11 +965,12 @@ document.addEventListener('click', e => { if (e.target.closest('[data-bolt]') &&
 function closeLock() { $('lockDlg').classList.remove('on'); }
 // Chromebooks and low-memory computers: big models can use up all memory and freeze the whole machine.
 const LOW_END = /CrOS/.test(navigator.userAgent) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
-const SAFE_ID = 'Qwen3.5-0.8B-q4f16_1-MLC';
+const SAFE_ID = 'Qwen3-0.6B-q4f16_1-MLC';   // Nyx Flash
+const SMALL_IDS = [SAFE_ID, 'Qwen3.5-0.8B-q4f16_1-MLC', 'cpu'];
 if (LOW_END) forceSmall = true;   // normal-size memory only
 const okBig = id => store.get('pika-big-ok:' + id, false);
 function riskyOk(id) {   // ask before loading a model that may crash this computer
-  if (!LOW_END || id === SAFE_ID || id === 'cpu' || okBig(id)) return true;
+  if (!LOW_END || SMALL_IDS.includes(id) || okBig(id)) return true;
   const yes = !window.confirm || window.confirm(`${modelInfo(id).name} needs ${modelInfo(id).mem.replace('≈ ', 'about ')}. On this computer (it looks like a Chromebook or has little memory) it may freeze or crash the whole computer.\n\nTry it anyway?`);
   if (yes) store.set('pika-big-ok:' + id, true);
   return yes;
@@ -1007,7 +1009,10 @@ const isQwen = () => sel.value === 'cpu' || /^Qwen/.test(sel.value);   // only Q
 for (const m of MODELS) sel.add(new Option(m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''), m.id));
 const savedModel = (() => { try { return JSON.parse(localStorage.getItem('pika-model')); } catch { return null; } })();
 const DEFAULT_ID = LOW_END ? SAFE_ID : 'Qwen3.5-4B-q4f16_1-MLC';
-sel.value = modelInfo(savedModel) && !(savedModel === MAX_ID && !maxUnlocked) && !(LOW_END && savedModel !== SAFE_ID && savedModel !== 'cpu' && !okBig(savedModel)) ? savedModel : DEFAULT_ID;
+sel.value = modelInfo(savedModel) && !(savedModel === MAX_ID && !maxUnlocked) && !(LOW_END && !SMALL_IDS.includes(savedModel) && !okBig(savedModel)) ? savedModel : DEFAULT_ID;
+// Chromebooks that were on Nyx Very Low move to the faster Nyx Flash once.
+if (LOW_END && sel.value === 'Qwen3.5-0.8B-q4f16_1-MLC' && !store.get('pika-flash-moved', false)) { sel.value = SAFE_ID; store.set('pika-model', SAFE_ID); }
+store.set('pika-flash-moved', true);
 lastSel = sel.value; labelModels();
 applyMax();
 let mFilter = 'all';
