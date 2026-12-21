@@ -28,13 +28,19 @@ After that it starts in seconds and works offline.
 
 | Choice | Needs |
 | --- | --- |
+| Any computer | No graphics card needed. Runs on the processor: slower, smaller brain |
+| Tiny | Older computers |
 | Light | Most computers |
 | Balanced (default) | About 4 GB of graphics memory |
 | Smartest | About 7 GB of graphics memory |
 
+Pika picks what works by itself: on graphics cards without 16-bit support it uses compatible builds, after a
+graphics-card error it retries smaller, and if the graphics card can't run it at all (or the browser has no
+WebGPU) it switches to the "Any computer" brain and remembers that for next time.
+
 ## Limits
 
-- Needs a browser with WebGPU (recent Chrome or Edge). Most phones can't run it.
+- Works best in a recent Chrome or Edge. Without a usable graphics card it runs on the processor, which is slower.
 - Less capable than large cloud AIs, and it can't search the web: double-check important facts.
 
 ## Customise

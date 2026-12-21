@@ -234,6 +234,7 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
   <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div></div>
   <label class="set">Pika's brain
     <select id="model">
+      <option value="cpu">Any computer (no graphics card, slower)</option>
       <option value="Qwen3.5-0.8B-q4f16_1-MLC">Tiny (older computers)</option>
       <option value="Qwen3.5-2B-q4f16_1-MLC">Light (fastest start)</option>
       <option value="Qwen3.5-4B-q4f16_1-MLC" selected>Balanced (4 GB GPU)</option>
@@ -600,17 +601,53 @@ function renderList() {
 
 /* ---------- The AI engine: loaded only when the first message is sent ---------- */
 // "f32" builds work on graphics cards that lack (or mishandle) 16-bit float support.
-const realId = () => useF32 ? sel.value.replace('q4f16_1', 'q4f32_1') : sel.value;
+const realId = () => sel.value === 'cpu' ? 'cpu' : useF32 ? sel.value.replace('q4f16_1', 'q4f32_1') : sel.value;
+// Backup brain that runs on the processor (CPU) with wllama, for computers whose graphics card can't run Pika.
+const WLLAMA = '4.1.0';
+const CPU_MODELS = [   // tried in order until one downloads
+  { repo: 'unsloth/Qwen3.5-0.8B-GGUF', quant: 'Q4_K_M' },
+  { repo: 'Qwen/Qwen3-0.6B-GGUF', quant: 'Q8_0' },
+  { repo: 'unsloth/Qwen3-1.7B-GGUF', quant: 'Q4_K_M' },
+];
+async function makeCpuEngine(report) {
+  const { Wllama } = await import(`https://cdn.jsdelivr.net/npm/@wllama/wllama@${WLLAMA}/esm/index.js`);
+  const wl = new Wllama({ default: `https://cdn.jsdelivr.net/npm/@wllama/wllama@${WLLAMA}/esm/wasm/wllama.wasm` });
+  let lastErr;
+  for (const m of CPU_MODELS) {
+    try {
+      await wl.loadModelFromHF(m, {
+        n_ctx: SMALL_CONTEXT, n_gpu_layers: 0,   // 0 = never touch the graphics card
+        progressCallback: ({ loaded, total }) => report({ progress: total ? loaded / total : 0, text: `Fetching Pika's backup brain… ${Math.round(loaded / 1048576)} of ${Math.round(total / 1048576)} MB` }),
+      });
+      lastErr = null; break;
+    } catch (e) { lastErr = e; }
+  }
+  if (lastErr) throw lastErr;
+  let ctrl = null;
+  return {
+    cpu: true,
+    chat: { completions: { create: async o => {
+      ctrl = new AbortController();
+      const msgs = o.messages.map(m => ({ ...m }));
+      if (!o.extra_body?.enable_thinking) msgs[msgs.length - 1].content += ' /no_think';   // Qwen: skip slow hidden reasoning
+      return wl.createChatCompletion({ messages: msgs, stream: true, max_tokens: o.max_tokens, temperature: o.temperature, abortSignal: ctrl.signal });
+    } } },
+    interruptGenerate() { ctrl?.abort(); },
+    async unload() { await wl.exit(); },
+  };
+}
 function ensureModel() {
   const id = realId();
   if (loadedModel === id) return Promise.resolve();
   if (loading) return loading;
   loading = (async () => {
-    if (!navigator.gpu) throw new Error("this browser can't run Pika. It needs WebGPU: open Pika in a recent Chrome or Edge on a computer");
+    const report = r => onProgress?.(r);
+    if (!navigator.gpu && id !== 'cpu') { sel.value = 'cpu'; store.set('pika-model', 'cpu'); return void await ensureModelCpu(report); }
+    if (id === 'cpu') return void await ensureModelCpu(report);
+    if (engine?.cpu) { try { await engine.unload(); } catch {} engine = null; }
     if (!useF32) { try { const ad = await navigator.gpu.requestAdapter(); if (ad && !ad.features.has('shader-f16')) useF32 = true; } catch {} }
     webllm ??= await import(`https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@${VERSION}/lib/index.js`);
     const appConfig = { ...webllm.prebuiltAppConfig, cacheBackend: location.protocol === 'file:' ? 'indexeddb' : 'cache' };
-    const report = r => onProgress?.(r);
     if (!engine) engine = new webllm.MLCEngine({ appConfig, initProgressCallback: report });
     if (forceSmall) { await engine.reload(id); ctxSize = SMALL_CONTEXT; }
     else try { await engine.reload(id, { context_window_size: BIG_CONTEXT }); ctxSize = BIG_CONTEXT; }
@@ -618,6 +655,12 @@ function ensureModel() {
     loadedModel = id;
   })().finally(() => { loading = null; });
   return loading;
+}
+
+async function ensureModelCpu(report) {
+  if (engine) { try { await engine.unload(); } catch {} engine = null; }
+  engine = await makeCpuEngine(report);
+  ctxSize = SMALL_CONTEXT; loadedModel = 'cpu';
 }
 
 function history(msgs) {
@@ -687,18 +730,19 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     if (user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }   // failed questions don't count
     // Graphics-card errors (out of GPU memory, lost device): restart the engine smaller and try again by itself.
     const gpuErr = /GPU|mapAsync|device (was )?lost|out of memory|OOM|buffer/i.test(String(e?.message || e));
-    if (gpuErr && !e?.stopped && gpuRetries < 2) {
+    if (gpuErr && !e?.stopped && gpuRetries < 3 && sel.value !== 'cpu') {
       gpuRetries++;
       try { await engine?.unload(); } catch {}
       engine = null; loadedModel = null; forceSmall = true; useF32 = true;
       store.set('pika-small', true); store.set('pika-f32', true);   // remember what works on this computer
       if (gpuRetries === 2) { sel.value = 'Qwen3.5-0.8B-q4f16_1-MLC'; store.set('pika-model', sel.value); }
+      if (gpuRetries === 3) { sel.value = 'cpu'; store.set('pika-model', 'cpu'); }   // graphics card can't do it: use the processor
       out.previousElementSibling?.remove(); out.remove();
       busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false;
       return send(text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Pika couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick the Tiny brain in the sidebar, close other tabs and update your browser. (Pika v5)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Pika couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Any computer" as Pika\'s brain in the sidebar. (Pika v6)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
