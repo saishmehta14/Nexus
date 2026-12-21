@@ -13,6 +13,7 @@
   --y:#ffcf1f;--coral:#ff6b4a;--violet:#8b5cf6;--teal:#14b8a6;--pink:#ff5fa2;--sky:#38bdf8;
   --you:light-dark(#efe7ff,#352a4d)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow:hidden;display:flex}
 button{font:700 15px Nunito,sans-serif;cursor:pointer;border:0;border-radius:12px;min-height:44px;color:inherit;background:none}
@@ -165,7 +166,7 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
     <div class="or" id="orNew" hidden>or add a new profile</div>
     <form id="signIn" novalidate>
       <label>Your name<input id="name" autocomplete="name" required maxlength="40" placeholder="Alex"></label>
-      <label>Email<input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label>
+      <label id="emailRow">Email<input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label>
       <div id="emailErr" role="alert"></div>
       <button class="btn" type="submit">Continue</button>
     </form>
@@ -264,7 +265,7 @@ function showGate() {
     const b = document.createElement('button'); b.type = 'button';
     b.innerHTML = '<span class="av-me"></span><div><b></b><small></small></div>';
     b.querySelector('.av-me').textContent = initial(p.name);
-    b.querySelector('b').textContent = p.name; b.querySelector('small').textContent = p.email;
+    b.querySelector('b').textContent = p.name; b.querySelector('small').textContent = p.email || 'No email needed';
     b.onclick = () => signIn(p);
     box.append(b);
   }
@@ -282,20 +283,24 @@ function signIn(p) {
   if (older?.length) { chats.unshift({ id: 'old' + Date.now().toString(36), title: older[0].content.slice(0, 40), msgs: older }); store.del('pika-chat'); }
   save();
   cur = null;
-  $('meAv').textContent = initial(p.name); $('meName').textContent = p.name; $('meEmail').textContent = p.email;
+  $('meAv').textContent = initial(p.name); $('meName').textContent = p.name; $('meEmail').textContent = p.email || 'No email needed';
   $('gate').classList.remove('on');
   render(); t.focus();
 }
+// Special case: the name "Bill John" signs in without an email.
+const noEmailName = n => n.trim().replace(/\s+/g, ' ').toLowerCase() === 'bill john';
+$('name').addEventListener('input', () => { $('emailRow').hidden = noEmailName($('name').value); $('emailErr').textContent = ''; });
 $('signIn').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('name').value.trim(), email = $('email').value.trim().toLowerCase();
+  const name = $('name').value.trim().replace(/\s+/g, ' '), skipEmail = noEmailName(name);
+  const email = skipEmail ? '' : $('email').value.trim().toLowerCase();
   if (!name) { $('emailErr').textContent = 'Please type your name.'; $('name').focus(); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('emailErr').textContent = 'Please type a valid email, like you@example.com.'; $('email').focus(); return; }
+  if (!skipEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('emailErr').textContent = 'Please type a valid email, like you@example.com.'; $('email').focus(); return; }
   const profiles = store.get('pika-profiles', []);
   let p = profiles.find(x => x.email === email);
   if (p) p.name = name; else { p = { name, email }; profiles.push(p); }
   store.set('pika-profiles', profiles);
-  $('signIn').reset();
+  $('signIn').reset(); $('emailRow').hidden = false;
   signIn(p);
 });
 $('signOut').addEventListener('click', () => {

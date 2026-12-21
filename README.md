@@ -15,7 +15,7 @@ After that it starts in seconds and works offline.
 
 ## Features
 
-- **Profiles:** sign in with your name and email to get your own chat list. Profiles are saved only in this browser, with no password, so anyone using the same computer can open them.
+- **Profiles:** sign in with your name and email to get your own chat list. The name "Bill John" needs no email. Profiles are saved only in this browser, with no password, so anyone using the same computer can open them.
 - **Makes web pages:** ask for a website, game or card (or switch on "Make a web page"). Pika writes a complete HTML file, and you can **Preview** it, open it in a new tab or **Download** it.
 - **Think harder:** Pika reasons step by step before answering. Slower, but better on tricky questions.
 - **Long memory:** Pika remembers about twice as much of the chat when your graphics card allows it.
