@@ -260,6 +260,9 @@ body:not(.codeMode) #code{display:none}
 .lockCard .ghost{background:#1d1729;border-color:#3b3150;color:#f5efff}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .lockCard.bad{animation:shake .3s}
+
+.relock{align-self:flex-start;margin-top:4px;font-size:13px;font-weight:700;color:var(--violet);border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--card);cursor:pointer}
+.relock:hover{border-color:var(--violet)}
 .mcard .lock{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--muted)}
 
 /* Model lineup */
@@ -581,6 +584,16 @@ const store0 = k => { try { return JSON.parse(localStorage.getItem(k)) === true;
 const $ = id => document.getElementById(id);
 const log = $('log'), t = $('t'), go = $('go'), scroller = $('scroller'), sel = $('model');
 let codeState = null, user = null, key = null, chats = [], cur = null, busy = false, stopFlag = false;
+// One-time reset (v10): older versions saved automatic fallbacks forever, leaving good computers stuck
+// in slow modes. Clear them once on computers with a graphics card.
+if (!store0('pika-v10-reset')) {
+  try {
+    localStorage.removeItem('pika-small'); localStorage.removeItem('pika-f32');
+    const m = JSON.parse(localStorage.getItem('pika-model'));
+    if (navigator.gpu && (m === 'cpu' || m === 'Qwen3.5-0.8B-q4f16_1-MLC')) localStorage.removeItem('pika-model');
+    localStorage.setItem('pika-v10-reset', 'true');
+  } catch {}
+}
 let engine = null, forceSmall = store0('pika-small'), useF32 = store0('pika-f32'), gpuRetries = 0, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, previewHtml = '';
 
 /* ---------- Background colors ---------- */
@@ -1024,10 +1037,16 @@ const MAX_CODE_HASH = '9cdc207a55907b520b57a948f5c100aff19cd539bd3cdf85a48623357
 let maxUnlocked = (() => { try { return JSON.parse(localStorage.getItem('pika-max-unlocked')) === true; } catch { return false; } })();
 let lastSel = null;
 function labelModels() {
-  for (const o of sel.options) { const m = modelInfo(o.value); o.textContent = (m.id === MAX_ID && !maxUnlocked ? '🔒 ' : '') + m.name + (m.id === (LOW_END ? SAFE_ID : 'Qwen3.5-4B-q4f16_1-MLC') ? (LOW_END ? ' (best for this computer)' : ' (recommended)') : ''); }
+  for (const o of sel.options) { const m = modelInfo(o.value); o.textContent = (m.id === MAX_ID ? (maxUnlocked ? '🔓 ' : '🔒 ') : '') + m.name + (m.id === (LOW_END ? SAFE_ID : 'Qwen3.5-4B-q4f16_1-MLC') ? (LOW_END ? ' (best for this computer)' : ' (recommended)') : ''); }
 }
 async function sha256(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
 let lockMode = 'max';   // 'max': unlock Nyx Max. 'secret': the hidden box behind the logo.
+function lockMax() {   // put the lock back: Nyx Max needs the code again
+  maxUnlocked = false; try { localStorage.removeItem('pika-max-unlocked'); } catch {}
+  if (sel.value === MAX_ID) chooseModel(LOW_END ? SAFE_ID : 'Qwen3.5-4B-q4f16_1-MLC');
+  labelModels(); applyMax(); if (typeof drawUmbra === 'function') drawUmbra();
+  if ($('mdl').classList.contains('on')) drawModels();
+}
 function openLock(mode = 'max') {
   lockMode = mode;
   $('lockTitle').textContent = mode === 'secret' ? '⚡ Secret code' : 'Unlock Nyx Max';
@@ -1101,10 +1120,16 @@ function drawModels() {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mcard'; b.style.setProperty('--c', m.c);
     b.setAttribute('aria-pressed', sel.value === m.id);
     b.innerHTML = `<span class="tier"></span><b></b><span class="base"></span><span class="best"></span>
-      <span class="meter">Smarts<i>${bars(m.smart)}</i>Speed<i>${bars(m.speed)}</i></span><span class="mem"></span>${sel.value === m.id ? '<span class="now">✓ In use</span>' : m.id === MAX_ID && !maxUnlocked ? '<span class="lock">🔒 Locked</span>' : ''}`;
+      <span class="meter">Smarts<i>${bars(m.smart)}</i>Speed<i>${bars(m.speed)}</i></span><span class="mem"></span>${sel.value === m.id ? '<span class="now">✓ In use</span>' : m.id === MAX_ID ? `<span class="lock">${maxUnlocked ? '🔓 Unlocked' : '🔒 Locked'}</span>` : ''}`;
     b.querySelector('.tier').textContent = m.tier; b.querySelector('b').textContent = m.name;
     b.querySelector('.base').textContent = m.base; b.querySelector('.best').textContent = m.best; b.querySelector('.mem').textContent = '💾 ' + m.mem;
-    b.onclick = () => { if (busy) return; if (chooseModel(m.id)) closeModels(); };
+    b.onclick = e => { if (busy) return; if (e.target.closest('.relock')) return; if (chooseModel(m.id)) closeModels(); };
+    if (m.id === MAX_ID && maxUnlocked) {
+      const r = document.createElement('span'); r.className = 'relock'; r.setAttribute('role', 'button'); r.tabIndex = 0; r.textContent = '🔒 Lock again';
+      const relock = ev => { ev.stopPropagation(); lockMax(); };
+      r.onclick = relock; r.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); relock(ev); } };
+      b.append(r);
+    }
     g.append(b);
   }
 }
@@ -1161,7 +1186,7 @@ function ensureModel() {
   if (loading) return loading;
   loading = (async () => {
     const report = r => onProgress?.(r);
-    if (!navigator.gpu && id !== 'cpu') { sel.value = 'cpu'; store.set('pika-model', 'cpu'); return void await ensureModelCpu(report); }
+    if (!navigator.gpu && id !== 'cpu') { sel.value = 'cpu'; return void await ensureModelCpu(report); }
     if (id === 'cpu') return void await ensureModelCpu(report);
     if (engine?.cpu) { try { await engine.unload(); } catch {} engine = null; }
     if (!useF32) { try { const ad = await navigator.gpu.requestAdapter(); if (ad && !ad.features.has('shader-f16')) useF32 = true; } catch {} }
@@ -1398,15 +1423,15 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       gpuRetries++;
       try { await engine?.unload(); } catch {}
       engine = null; loadedModel = null; forceSmall = true; useF32 = true;
-      store.set('pika-small', true); store.set('pika-f32', true);   // remember what works on this computer
-      if (gpuRetries === 2) { sel.value = 'Qwen3.5-0.8B-q4f16_1-MLC'; store.set('pika-model', sel.value); }
-      if (gpuRetries === 3) { sel.value = 'cpu'; store.set('pika-model', 'cpu'); }   // graphics card can't do it: use the processor
+      // (fallbacks last for this visit only, so a fixed bug or a better moment can use the graphics card again)
+      if (gpuRetries === 2) sel.value = 'Qwen3.5-0.8B-q4f16_1-MLC';
+      if (gpuRetries === 3) sel.value = 'cpu';   // graphics card can't do it right now: use the processor for this visit   // graphics card can't do it: use the processor
       out.previousElementSibling?.remove(); out.remove();
       busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false;
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v9)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v10)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
@@ -1634,9 +1659,9 @@ async function runModel(msgs, max_tokens, onText, onWake) {
       if (!gpuErr || attempt >= 3 || sel.value === 'cpu') throw e;
       if (/disposed/i.test(String(e?.message || e)) && attempt === 0) { try { await engine?.unload(); } catch {} engine = null; loadedModel = null; forceSmall = true; continue; }
       try { await engine?.unload(); } catch {}
-      engine = null; loadedModel = null; forceSmall = true; useF32 = true; store.set('pika-small', true); store.set('pika-f32', true);
-      if (attempt === 1) { sel.value = 'Qwen3.5-0.8B-q4f16_1-MLC'; store.set('pika-model', sel.value); }
-      if (attempt === 2) { sel.value = 'cpu'; store.set('pika-model', 'cpu'); }
+      engine = null; loadedModel = null; forceSmall = true; useF32 = true;
+      if (attempt === 1) sel.value = 'Qwen3.5-0.8B-q4f16_1-MLC';
+      if (attempt === 2) sel.value = 'cpu';
     }
   }
 }
@@ -1657,7 +1682,7 @@ async function askHelp(task, auto = false) {
     showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v9)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v10)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
