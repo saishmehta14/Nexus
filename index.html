@@ -169,6 +169,12 @@ body.drag .main::after{content:"Drop files for Nexus to read";position:absolute;
 body.codeMode #scroller,body.codeMode #f{display:none}
 body:not(.codeMode) #code{display:none}
 
+/* Umbra mode (secret) */
+.tog.umbra{border-color:#8b5cf6;color:#c4b5fd;background:#1a1230}
+.tog.umbra[aria-pressed=true]{background:linear-gradient(135deg,#1a1230,#6d28d9);color:#fff;box-shadow:0 0 14px #8b5cf6aa}
+:root[data-umbra] .box{border-color:#8b5cf6;box-shadow:0 0 28px #8b5cf666}
+.secret{border:2px solid #8b5cf6;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#1a1230,#2a1650);color:#f5efff;box-shadow:0 0 24px #8b5cf655}
+
 /* Nyx Max unlock */
 #lockDlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:#000b}
 #lockDlg.on{display:grid}
@@ -383,6 +389,7 @@ body:not(.codeMode) #code{display:none}
       <div class="tools">
         <button type="button" class="tog" id="web" aria-pressed="false" style="--c:var(--violet)">🌐 Make a web page</button>
         <button type="button" class="tog" id="think" aria-pressed="false" style="--c:var(--teal)">🧠 Think harder</button>
+        <button type="button" class="tog umbra" id="umbraBtn" aria-pressed="false" hidden>🌙 Umbra mode</button>
         <button type="button" class="tog" id="attach" style="--c:var(--sky)">📎 Upload</button>
         <input type="file" id="file" multiple hidden>
         <span id="left" hidden></span>
@@ -1016,7 +1023,30 @@ $('file').addEventListener('change', e => { addUploads([...e.target.files]); e.t
     if (document.body.classList.contains('codeMode')) openCodeFile(fs[0]); else addUploads(fs); });
 }
 
+/* ---------- Umbra mode: secret Max-speed mode for Nyx Max ----------
+   Typing "Umbreon Vstar" while Nyx Max is in use reveals the 🌙 button. Umbra uses the same Nyx Max brain,
+   tuned for speed: no hidden thinking, short direct answers, and less chat history to read each time. */
+let umbraUnlocked = store.get('pika-umbra-unlocked', false), umbraOn = store.get('pika-umbra-on', false);
+const umbraActive = () => umbraUnlocked && umbraOn && sel.value === MAX_ID;
+function drawUmbra() {
+  $('umbraBtn').hidden = !(umbraUnlocked && sel.value === MAX_ID);
+  $('umbraBtn').setAttribute('aria-pressed', umbraOn);
+  $('umbraBtn').textContent = umbraOn ? '🌙 Umbra mode: on' : '🌙 Umbra mode';
+  if (umbraActive()) document.documentElement.dataset.umbra = ''; else delete document.documentElement.dataset.umbra;
+}
+$('umbraBtn').onclick = () => { umbraOn = !umbraOn; store.set('pika-umbra-on', umbraOn); drawUmbra(); t.focus(); };
+sel.addEventListener('change', drawUmbra);
+drawUmbra();
+function secretUnlocked() {
+  umbraUnlocked = true; umbraOn = true; store.set('pika-umbra-unlocked', true); store.set('pika-umbra-on', true); drawUmbra();
+  t.value = ''; fit();
+  if (!chat()?.msgs.length) log.innerHTML = '';
+  const d = bubble('assistant', ''); const body = d.querySelector('.body');
+  body.innerHTML = '<div class="secret"><b>🌙 Secret unlocked: Umbra mode</b><br>Nyx Max now answers at top speed: no extra thinking, short and direct. Switch it on or off with the 🌙 button under the message box.</div>';
+}
+
 async function send(text, webPage = $('web').getAttribute('aria-pressed') === 'true') {
+  if (/^\s*umbreon\s*v\s*star\s*$/i.test(text) && sel.value === MAX_ID && !busy && user) return secretUnlocked();
   text = text.trim();
   if (busy || !user) return;
   if (pending.some(f => f.loading)) return status2('Wait a moment, Nexus is still reading your file.');
@@ -1050,14 +1080,20 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       onProgress = null;
       if (stopFlag) throw Object.assign(new Error('stopped'), { stopped: true });
     }
-    body.innerHTML = `<span class="zap">⚡</span> ${thinkHard ? 'Nexus is thinking hard…' : webPage ? 'Nexus is building your page…' : 'Nexus is thinking…'}`;
-    const msgs = history(c.msgs);
+    body.innerHTML = `<span class="zap">${umbraActive() ? '🌙' : '⚡'}</span> ${umbraActive() ? 'Umbra mode…' : thinkHard ? 'Nexus is thinking hard…' : webPage ? 'Nexus is building your page…' : 'Nexus is thinking…'}`;
+    let msgs = history(c.msgs);
+    const fast = umbraActive();
+    if (fast) {   // Umbra: shorter history and a speed instruction
+      msgs = [msgs[0], ...msgs.slice(1).slice(-3)];
+      if (msgs[1]?.role === 'assistant') msgs.splice(1, 1);
+      msgs[0] = { role: 'system', content: msgs[0].content + '\n- SPEED MODE: answer directly and briefly. No introduction, no repeating the question, no extra examples unless asked. Web pages and code stay complete.' };
+    }
     if (webPage) msgs[msgs.length - 1] = { role: 'user', content: msgs[msgs.length - 1].content + WEB_HINT };
     const chunks = await engine.chat.completions.create({
       messages: msgs, stream: true,
-      max_tokens: Math.min(webPage || thinkHard ? 4000 : 2000, ctxSize - 1000),
-      temperature: thinkHard ? 0.6 : 0.7,
-      ...(isQwen() ? { extra_body: { enable_thinking: thinkHard } } : {}),
+      max_tokens: Math.min(fast ? (webPage ? 3500 : 700) : webPage || thinkHard ? 4000 : 2000, ctxSize - 1000),
+      temperature: fast ? 0.5 : thinkHard ? 0.6 : 0.7,
+      ...(isQwen() ? { extra_body: { enable_thinking: thinkHard && !fast } } : {}),
     });
     for await (const ch of chunks) {
       full += ch.choices[0]?.delta?.content || '';
