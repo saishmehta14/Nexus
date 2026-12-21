@@ -234,6 +234,7 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
   <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div></div>
   <label class="set">Pika's brain
     <select id="model">
+      <option value="Qwen3.5-0.8B-q4f16_1-MLC">Tiny (older computers)</option>
       <option value="Qwen3.5-2B-q4f16_1-MLC">Light (fastest start)</option>
       <option value="Qwen3.5-4B-q4f16_1-MLC" selected>Balanced (4 GB GPU)</option>
       <option value="Qwen3.5-9B-q4f16_1-MLC">Smartest (7 GB GPU)</option>
@@ -292,10 +293,11 @@ const ASK = [
   ['🥗', 'Plan a week of healthy dinners', 'var(--teal)'],
 ];
 
+const store0 = k => { try { return JSON.parse(localStorage.getItem(k)) === true; } catch { return false; } };
 const $ = id => document.getElementById(id);
 const log = $('log'), t = $('t'), go = $('go'), scroller = $('scroller'), sel = $('model');
 let user = null, key = null, chats = [], cur = null, busy = false, stopFlag = false;
-let engine = null, forceSmall = false, gpuRetries = 0, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, previewHtml = '';
+let engine = null, forceSmall = store0('pika-small'), useF32 = store0('pika-f32'), gpuRetries = 0, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, previewHtml = '';
 
 /* ---------- Background colors ---------- */
 const BGS = [
@@ -597,12 +599,15 @@ function renderList() {
 }
 
 /* ---------- The AI engine: loaded only when the first message is sent ---------- */
+// "f32" builds work on graphics cards that lack (or mishandle) 16-bit float support.
+const realId = () => useF32 ? sel.value.replace('q4f16_1', 'q4f32_1') : sel.value;
 function ensureModel() {
-  const id = sel.value;
+  const id = realId();
   if (loadedModel === id) return Promise.resolve();
   if (loading) return loading;
   loading = (async () => {
     if (!navigator.gpu) throw new Error("this browser can't run Pika. It needs WebGPU: open Pika in a recent Chrome or Edge on a computer");
+    if (!useF32) { try { const ad = await navigator.gpu.requestAdapter(); if (ad && !ad.features.has('shader-f16')) useF32 = true; } catch {} }
     webllm ??= await import(`https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@${VERSION}/lib/index.js`);
     const appConfig = { ...webllm.prebuiltAppConfig, cacheBackend: location.protocol === 'file:' ? 'indexeddb' : 'cache' };
     const report = r => onProgress?.(r);
@@ -647,7 +652,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
   busy = true; stopFlag = false; go.textContent = '■'; go.setAttribute('aria-label', 'Stop'); t.value = ''; fit(); sel.disabled = true;
   let full = '';
   try {
-    if (loadedModel !== sel.value) {
+    if (loadedModel !== realId()) {
       body.innerHTML = '<div class="wake"><span class="zap">⚡</span> Waking Pika up…<div class="prog"><div></div></div><small>The first time, Pika fetches its brain once. Next time it starts in seconds.</small></div>';
       onProgress = r => {
         const bar = body.querySelector('.prog div'); if (bar) bar.style.width = Math.round((r.progress || 0) * 100) + '%';
@@ -685,14 +690,15 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     if (gpuErr && !e?.stopped && gpuRetries < 2) {
       gpuRetries++;
       try { await engine?.unload(); } catch {}
-      engine = null; loadedModel = null; forceSmall = true;
-      if (gpuRetries === 2 && sel.value !== 'Qwen3.5-2B-q4f16_1-MLC') { sel.value = 'Qwen3.5-2B-q4f16_1-MLC'; store.set('pika-model', sel.value); }
+      engine = null; loadedModel = null; forceSmall = true; useF32 = true;
+      store.set('pika-small', true); store.set('pika-f32', true);   // remember what works on this computer
+      if (gpuRetries === 2) { sel.value = 'Qwen3.5-0.8B-q4f16_1-MLC'; store.set('pika-model', sel.value); }
       out.previousElementSibling?.remove(); out.remove();
       busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false;
       return send(text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Pika couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick the Light brain in the sidebar.';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Pika couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick the Tiny brain in the sidebar, close other tabs and update your browser. (Pika v5)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
