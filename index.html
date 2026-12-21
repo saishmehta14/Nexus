@@ -295,7 +295,7 @@ const ASK = [
 const $ = id => document.getElementById(id);
 const log = $('log'), t = $('t'), go = $('go'), scroller = $('scroller'), sel = $('model');
 let user = null, key = null, chats = [], cur = null, busy = false, stopFlag = false;
-let engine = null, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, previewHtml = '';
+let engine = null, forceSmall = false, gpuRetries = 0, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, previewHtml = '';
 
 /* ---------- Background colors ---------- */
 const BGS = [
@@ -607,7 +607,8 @@ function ensureModel() {
     const appConfig = { ...webllm.prebuiltAppConfig, cacheBackend: location.protocol === 'file:' ? 'indexeddb' : 'cache' };
     const report = r => onProgress?.(r);
     if (!engine) engine = new webllm.MLCEngine({ appConfig, initProgressCallback: report });
-    try { await engine.reload(id, { context_window_size: BIG_CONTEXT }); ctxSize = BIG_CONTEXT; }
+    if (forceSmall) { await engine.reload(id); ctxSize = SMALL_CONTEXT; }
+    else try { await engine.reload(id, { context_window_size: BIG_CONTEXT }); ctxSize = BIG_CONTEXT; }
     catch { onProgress?.({ text: 'Trying a smaller memory size for this computer…', progress: 0 }); await engine.reload(id); ctxSize = SMALL_CONTEXT; }
     loadedModel = id;
   })().finally(() => { loading = null; });
@@ -672,13 +673,24 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       if (stopFlag) { engine.interruptGenerate(); break; }
     }
     const answer = (clean(full) || '(Pika had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
-    c.msgs.push({ role: 'assistant', content: answer }); save();
+    c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0;
     out.classList.remove('thinking'); setReply(out, answer);
     if (webPage && !stopFlag) { const pages = htmlBlocks(answer); if (pages.length) openPreview(pages.at(-1)); }
   } catch (e) {
     onProgress = null;
     c.msgs.pop(); save();
     if (user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }   // failed questions don't count
+    // Graphics-card errors (out of GPU memory, lost device): restart the engine smaller and try again by itself.
+    const gpuErr = /GPU|mapAsync|device (was )?lost|out of memory|OOM|buffer/i.test(String(e?.message || e));
+    if (gpuErr && !e?.stopped && gpuRetries < 2) {
+      gpuRetries++;
+      try { await engine?.unload(); } catch {}
+      engine = null; loadedModel = null; forceSmall = true;
+      if (gpuRetries === 2 && sel.value !== 'Qwen3.5-2B-q4f16_1-MLC') { sel.value = 'Qwen3.5-2B-q4f16_1-MLC'; store.set('pika-model', sel.value); }
+      out.previousElementSibling?.remove(); out.remove();
+      busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false;
+      return send(text, webPage);
+    }
     out.classList.remove('thinking'); out.classList.add('err');
     body.textContent = e?.stopped ? 'Stopped.' : 'Pika couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick the Light brain in the sidebar.';
   }
