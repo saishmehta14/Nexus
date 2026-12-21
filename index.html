@@ -169,6 +169,28 @@ body.drag .main::after{content:"Drop files for Nexus to read";position:absolute;
 body.codeMode #scroller,body.codeMode #f{display:none}
 body:not(.codeMode) #code{display:none}
 
+/* Model lineup */
+#mdl{position:fixed;inset:0;z-index:25;display:none;background:#0008;padding:24px;overflow:auto}
+#mdl.on{display:block}
+.mwin{max-width:1080px;margin:0 auto;background:var(--card);border-radius:22px;padding:22px;border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#ffcf1f,#ff5fa2,#8b5cf6,#38bdf8) border-box}
+.mhead{display:flex;align-items:center;gap:10px}.mhead h2{font:600 30px/1.1 Fredoka,sans-serif;margin:0;flex:1}
+.msub{color:var(--muted);margin:6px 0 12px}
+.mfilter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.mfilter button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.mfilter button[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mcard{text-align:left;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:var(--bg);border:2px solid var(--line);font-weight:400;position:relative}
+.mcard:hover{border-color:var(--c)}
+.mcard[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+.mcard .tier{align-self:flex-start;font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:2px 10px}
+.mcard b{font:600 21px/1.15 Fredoka,sans-serif}
+.mcard .base{font-size:13px;color:var(--muted);font-weight:600}
+.mcard .best{font-size:14px;line-height:1.4}
+.meter{display:grid;grid-template-columns:4.5em 1fr;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--muted);font-weight:700}
+.meter i{display:flex;gap:3px}.meter i span{flex:1;height:7px;border-radius:4px;background:var(--line)}.meter i span.on{background:var(--c)}
+.mcard .mem{font-size:12.5px;color:var(--muted);font-weight:700}
+.mcard .now{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;color:var(--c)}
+
 /* Preview panel */
 #pv{position:fixed;inset:0;z-index:20;display:none;background:#0008;padding:24px}
 #pv.on{display:flex}
@@ -276,6 +298,22 @@ body:not(.codeMode) #code{display:none}
   </div>
 </div>
 
+<!-- Model lineup -->
+<div id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdlTitle">
+  <div class="mwin">
+    <div class="mhead"><h2 id="mdlTitle" class="grad">Choose Nexus's brain</h2><button type="button" id="mdlClose" class="ghost" aria-label="Close">✕ Close</button></div>
+    <p class="msub">From the smartest model for big projects down to small, fast ones for quick tasks. Bigger brains need a stronger graphics card and a longer first connect.</p>
+    <div class="mfilter" role="group" aria-label="What are you working on?">
+      <button type="button" data-f="all" aria-pressed="true">All models</button>
+      <button type="button" data-f="big" aria-pressed="false">🏗️ Big projects</button>
+      <button type="button" data-f="every" aria-pressed="false">☀️ Everyday</button>
+      <button type="button" data-f="small" aria-pressed="false">⚡ Small projects</button>
+    </div>
+    <div class="mgrid" id="mgrid"></div>
+    <p class="msub" style="margin-top:12px">Not sure? Start with <b>Nexus Plus</b>. If it shows an error or is slow, step down the list. Nexus also does this by itself after a graphics-card error.</p>
+  </div>
+</div>
+
 <aside id="side">
   <div class="brand"><svg width="40" height="40"><use href="#mascot"/></svg><b class="grad">Nexus</b></div>
   <div class="modes" role="group" aria-label="Mode">
@@ -287,13 +325,8 @@ body:not(.codeMode) #code{display:none}
   <div id="chats"></div>
   <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div></div>
   <label class="set">Nexus's brain
-    <select id="model">
-      <option value="cpu">Any computer (no graphics card, slower)</option>
-      <option value="Qwen3.5-0.8B-q4f16_1-MLC">Tiny (older computers)</option>
-      <option value="Qwen3.5-2B-q4f16_1-MLC">Light (fastest start)</option>
-      <option value="Qwen3.5-4B-q4f16_1-MLC" selected>Balanced (4 GB GPU)</option>
-      <option value="Qwen3.5-9B-q4f16_1-MLC">Smartest (7 GB GPU)</option>
-    </select>
+    <select id="model"></select>
+    <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
   </label>
   <div class="me"><div class="av-me" id="meAv"></div><div><b id="meName"></b><small id="meSub"></small></div><button id="acct" type="button">Sign out</button></div>
 </aside>
@@ -421,7 +454,6 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
-sel.value = store.get('pika-model', sel.value);
 sel.addEventListener('change', () => store.set('pika-model', sel.value));
 const chat = () => chats.find(c => c.id === cur);
 const initial = n => (n.trim()[0] || '?').toUpperCase();
@@ -718,6 +750,48 @@ function renderList() {
 }
 
 /* ---------- The AI engine: loaded only when the first message is sent ---------- */
+/* ---------- Model lineup: smartest to smallest ---------- */
+const MODELS = [
+  { id: 'Qwen3.5-9B-q4f16_1-MLC', name: 'Nexus Ultra', base: 'Qwen 3.5 · 9B', tier: 'Smartest', use: 'big', c: '#8b5cf6', smart: 5, speed: 2, mem: '≈ 7 GB graphics memory', best: 'Big projects: full websites and games, tricky code, long explanations.' },
+  { id: 'Qwen3-8B-q4f16_1-MLC', name: 'Nexus Pro', base: 'Qwen 3 · 8B', tier: 'Very smart', use: 'big', c: '#a855f7', smart: 5, speed: 2, mem: '≈ 6 GB graphics memory', best: 'Big projects and hard questions, with strong step-by-step reasoning.' },
+  { id: 'Qwen3.5-4B-q4f16_1-MLC', name: 'Nexus Plus', base: 'Qwen 3.5 · 4B', tier: 'Recommended', use: 'every', c: '#ff5fa2', smart: 4, speed: 3, mem: '≈ 4 GB graphics memory', best: 'Everyday use: homework, writing, web pages and coding help.' },
+  { id: 'Phi-4-mini-instruct-q4f16_1-MLC', name: 'Nexus Code', base: 'Microsoft Phi-4 mini · 3.8B', tier: 'Code & math', use: 'every', c: '#14b8a6', smart: 4, speed: 3, mem: '≈ 3.5 GB graphics memory', best: 'Coding and math: explaining code, fixing bugs, solving problems.' },
+  { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', name: 'Nexus Lite', base: 'Meta Llama 3.2 · 3B', tier: 'Writing', use: 'small', c: '#ff6b4a', smart: 3, speed: 4, mem: '≈ 2.5 GB graphics memory', best: 'Small projects: friendly chat, stories, emails and summaries.' },
+  { id: 'Qwen3.5-2B-q4f16_1-MLC', name: 'Nexus Mini', base: 'Qwen 3.5 · 2B', tier: 'Fast', use: 'small', c: '#f5a700', smart: 3, speed: 4, mem: '≈ 2.5 GB graphics memory', best: 'Small projects and quick answers on most computers.' },
+  { id: 'Qwen3.5-0.8B-q4f16_1-MLC', name: 'Nexus Nano', base: 'Qwen 3.5 · 0.8B', tier: 'Tiny', use: 'small', c: '#38bdf8', smart: 2, speed: 5, mem: '≈ 1.6 GB graphics memory', best: 'Tiny tasks: short questions and simple edits on older computers.' },
+  { id: 'cpu', name: 'Nexus Anywhere', base: 'Small Qwen · runs on the processor', tier: 'Any computer', use: 'small', c: '#84cc16', smart: 1, speed: 1, mem: 'No graphics card needed', best: 'When nothing else works: runs on any computer, but slowly.' },
+];
+const modelInfo = id => MODELS.find(m => m.id === id);
+const isQwen = () => sel.value === 'cpu' || /^Qwen/.test(sel.value);   // only Qwen models understand the thinking switch
+for (const m of MODELS) sel.add(new Option(`${m.name} · ${m.tier}`, m.id));
+const savedModel = (() => { try { return JSON.parse(localStorage.getItem('pika-model')); } catch { return null; } })();
+sel.value = modelInfo(savedModel) ? savedModel : 'Qwen3.5-4B-q4f16_1-MLC';
+let mFilter = 'all';
+const bars = (n, max = 5) => Array.from({ length: max }, (_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('');
+function drawModels() {
+  const g = $('mgrid'); g.innerHTML = '';
+  for (const m of MODELS) {
+    if (mFilter !== 'all' && m.use !== mFilter) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mcard'; b.style.setProperty('--c', m.c);
+    b.setAttribute('aria-pressed', sel.value === m.id);
+    b.innerHTML = `<span class="tier"></span><b></b><span class="base"></span><span class="best"></span>
+      <span class="meter">Smarts<i>${bars(m.smart)}</i>Speed<i>${bars(m.speed)}</i></span><span class="mem"></span>${sel.value === m.id ? '<span class="now">✓ In use</span>' : ''}`;
+    b.querySelector('.tier').textContent = m.tier; b.querySelector('b').textContent = m.name;
+    b.querySelector('.base').textContent = m.base; b.querySelector('.best').textContent = m.best; b.querySelector('.mem').textContent = '💾 ' + m.mem;
+    b.onclick = () => { if (busy) return; sel.value = m.id; sel.dispatchEvent(new Event('change')); closeModels(); };
+    g.append(b);
+  }
+}
+function openModels() { drawModels(); $('mdl').classList.add('on'); $('mdlClose').focus(); }
+function closeModels() { $('mdl').classList.remove('on'); }
+$('cmpBtn').onclick = openModels;
+$('mdlClose').onclick = closeModels;
+$('mdl').addEventListener('click', e => { if (e.target.id === 'mdl') closeModels(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('mdl').classList.contains('on')) closeModels(); });
+document.querySelectorAll('.mfilter button').forEach(b => b.onclick = () => {
+  mFilter = b.dataset.f; document.querySelectorAll('.mfilter button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawModels();
+});
+
 // "f32" builds work on graphics cards that lack (or mishandle) 16-bit float support.
 const realId = () => sel.value === 'cpu' ? 'cpu' : useF32 ? sel.value.replace('q4f16_1', 'q4f32_1') : sel.value;
 // Backup brain that runs on the processor (CPU) with wllama, for computers whose graphics card can't run Nexus.
@@ -907,7 +981,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       messages: msgs, stream: true,
       max_tokens: Math.min(webPage || thinkHard ? 4000 : 2000, ctxSize - 1000),
       temperature: thinkHard ? 0.6 : 0.7,
-      extra_body: { enable_thinking: thinkHard },
+      ...(isQwen() ? { extra_body: { enable_thinking: thinkHard } } : {}),
     });
     for await (const ch of chunks) {
       full += ch.choices[0]?.delta?.content || '';
@@ -938,7 +1012,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Any computer" as Nexus\'s brain in the sidebar. (Nexus v7)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nexus Anywhere" in Compare models. (Nexus v8)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
@@ -1078,7 +1152,7 @@ async function runModel(msgs, max_tokens, onText, onWake) {
   for (let attempt = 0; ; attempt++) {
     try {
       if (loadedModel !== realId()) { onWake?.(); onProgress = r => onWake?.(r); await ensureModel(); onProgress = null; }
-      const chunks = await engine.chat.completions.create({ messages: msgs, stream: true, max_tokens: Math.min(max_tokens, ctxSize - 1000), temperature: 0.4, extra_body: { enable_thinking: false } });
+      const chunks = await engine.chat.completions.create({ messages: msgs, stream: true, max_tokens: Math.min(max_tokens, ctxSize - 1000), temperature: 0.4, ...(isQwen() ? { extra_body: { enable_thinking: false } } : {}) });
       let full = '';
       for await (const ch of chunks) {
         full += ch.choices[0]?.delta?.content || ''; onText(clean(full));
@@ -1112,7 +1186,7 @@ async function askHelp(task, auto = false) {
     showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v7)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v8)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
