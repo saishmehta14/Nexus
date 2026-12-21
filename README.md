@@ -15,12 +15,14 @@ After that it starts in seconds and works offline.
 
 ## Features
 
-- **Profiles:** sign in with your name and email to get your own chat list. The name "Bill John" needs no email. Profiles are saved only in this browser, with no password, so anyone using the same computer can open them.
-- **Makes web pages:** ask for a website, game or card (or switch on "Make a web page"). Pika writes a complete HTML file, and you can **Preview** it, open it in a new tab or **Download** it.
-- **Think harder:** Pika reasons step by step before answering. Slower, but better on tricky questions.
-- **Long memory:** Pika remembers about twice as much of the chat when your graphics card allows it.
-- **Plain-English math:** answers are in English, and math is shown as normal text (x², π, ÷), not with dollar signs.
-- Colorful design with its own mascot, saved chat history, light and dark mode, Copy and Stop buttons.
+- **Accounts with a passcode:** create an account with your name, email and a passcode, then sign in with them. Your chats are saved and **encrypted with your passcode** (AES-256), so other people using the same computer can't read them. The name "Bill John" needs no email.
+- **Guest mode:** try Pika with 5 free questions, no account needed. After that Pika asks you to sign up, and your guest chats move into the new account.
+- **Builds web pages:** pick an idea (game, birthday card, calculator, quiz, personal site, timer) or switch on "Make a web page". Pika writes a complete HTML file you can **Preview**, open in a new tab or **Download**.
+- **Nothing downloads until you chat:** Pika only fetches its brain when you send your first message, with a progress bar. After the first time it starts in seconds.
+- **Colorful backgrounds:** choose Sunshine, Candy, Ocean, Sunset, Rainbow or Galaxy in the sidebar. Pika remembers your choice.
+- **Think harder** mode, long chat memory, plain-English math (x², π, ÷ instead of dollar signs), light and dark mode, Copy and Stop buttons.
+
+**Limits:** accounts and chats live only in the browser where you made them. They don't sync between devices, and a forgotten passcode can't be reset.
 
 ## Brains
 

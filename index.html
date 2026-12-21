@@ -10,12 +10,18 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#fffaf0,#17131f);--side:light-dark(#fff1c7,#211a2e);--ink:light-dark(#2a2233,#f5efff);--muted:light-dark(#786c86,#b6a9c9);
   --card:light-dark(#ffffff,#251e33);--line:light-dark(#f1e2b5,#3b3150);
-  --y:#ffcf1f;--coral:#ff6b4a;--violet:#8b5cf6;--teal:#14b8a6;--pink:#ff5fa2;--sky:#38bdf8;
-  --you:light-dark(#efe7ff,#352a4d)}
+  --y:#ffcf1f;--coral:#ff6b4a;--violet:#8b5cf6;--teal:#14b8a6;--pink:#ff5fa2;--sky:#38bdf8;--lime:#84cc16;
+  --you:light-dark(#efe7ff,#352a4d);
+  --wall:radial-gradient(circle at 8% 12%,#ffcf1f66,transparent 42%),radial-gradient(circle at 88% 18%,#ff5fa24d,transparent 40%),radial-gradient(circle at 72% 92%,#8b5cf64d,transparent 45%),radial-gradient(circle at 18% 88%,#38bdf840,transparent 40%),radial-gradient(circle at 50% 50%,#84cc1626,transparent 50%)}
+:root[data-bg=candy]{--wall:radial-gradient(circle at 10% 15%,#ff9ccc70,transparent 45%),radial-gradient(circle at 90% 20%,#c4b5fd70,transparent 42%),radial-gradient(circle at 75% 90%,#86efac55,transparent 45%),radial-gradient(circle at 15% 85%,#fde68a66,transparent 42%)}
+:root[data-bg=ocean]{--wall:radial-gradient(circle at 10% 15%,#38bdf866,transparent 45%),radial-gradient(circle at 90% 25%,#14b8a659,transparent 42%),radial-gradient(circle at 70% 90%,#6366f14d,transparent 45%),radial-gradient(circle at 20% 85%,#a5f3fc66,transparent 42%)}
+:root[data-bg=sunset]{--wall:radial-gradient(circle at 10% 15%,#ff8a3d66,transparent 45%),radial-gradient(circle at 90% 20%,#ff5fa259,transparent 42%),radial-gradient(circle at 70% 92%,#a855f74d,transparent 45%),radial-gradient(circle at 20% 85%,#ffd16666,transparent 42%)}
+:root[data-bg=rainbow]{--wall:radial-gradient(circle at 50% 50%,var(--bg) 0,transparent 60%),linear-gradient(135deg,#ff6b6b4d,#ffd1664d 20%,#84cc164d 40%,#38bdf84d 60%,#a855f74d 80%,#ff5fa24d)}
+:root[data-bg=galaxy]{color-scheme:dark;--bg:#120d1f;--wall:radial-gradient(circle at 12% 15%,#8b5cf680,transparent 45%),radial-gradient(circle at 88% 22%,#ff5fa259,transparent 40%),radial-gradient(circle at 70% 90%,#14b8a659,transparent 45%),radial-gradient(circle at 20% 85%,#38bdf84d,transparent 40%)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow:hidden;display:flex}
+body{margin:0;background:var(--wall),var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow:hidden;display:flex}
 button{font:700 15px Nunito,sans-serif;cursor:pointer;border:0;border-radius:12px;min-height:44px;color:inherit;background:none}
 button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .grad{background:linear-gradient(90deg,#f5a700,var(--coral),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -24,7 +30,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 .ghost{border:1px solid var(--line);background:var(--card);padding:0 12px;font-weight:600}
 
 /* Sidebar */
-aside{width:270px;flex:none;background:var(--side);display:flex;flex-direction:column;padding:14px;gap:10px;border-right:1px solid var(--line)}
+aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transparent);backdrop-filter:blur(14px);display:flex;flex-direction:column;padding:14px;gap:10px;border-right:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 8px}
 .brand b{font:600 26px/1 Fredoka,sans-serif}
 #newChat{display:flex;align-items:center;gap:8px}
@@ -36,19 +42,24 @@ aside{width:270px;flex:none;background:var(--side);display:flex;flex-direction:c
 .chat:hover .x,.chat .x:focus-visible{opacity:1}
 .chat:hover{background:light-dark(#ffe79a,#2f2642)}
 .chat.on{background:light-dark(#ffe07a,#3b2f55)}
+.bgs{display:flex;flex-wrap:wrap;gap:8px}
+.bgs button{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);background:var(--sw)}
+.bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--violet)}
 .set{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:700}
 select{font:600 14px Nunito,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
 .me{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
 .av-me{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,var(--violet),var(--pink))}
 .me>div:not(.av-me){flex:1;line-height:1.25;overflow:hidden}.me b,.me small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me small{color:var(--muted)}
-#signOut{font-size:13px;color:var(--muted);padding:0 8px}
+#acct{font-size:13px;padding:0 10px}
+#acct.btn{min-height:40px}
+#acct:not(.btn){color:var(--muted)}
 
 /* Main */
 .main{flex:1;display:flex;flex-direction:column;position:relative}
 .top{display:none;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
 .top b{font:600 22px Fredoka,sans-serif}
 #scroller{flex:1;overflow-y:auto}
-#log{max-width:800px;margin:0 auto;padding:28px 20px 20px;display:flex;flex-direction:column;gap:22px}
+#log{max-width:820px;margin:0 auto;padding:28px 20px 20px;display:flex;flex-direction:column;gap:22px}
 .u{align-self:flex-end;max-width:85%;background:var(--you);padding:10px 16px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
 .p{display:flex;gap:12px;align-items:flex-start}
 .p .av{flex:none;margin-top:2px}
@@ -71,31 +82,43 @@ select{font:600 14px Nunito,sans-serif;min-height:44px;border-radius:12px;border
 .err .body{color:var(--coral)}
 .copy{margin-top:4px;font-size:13px;color:var(--muted);min-height:32px;padding:0 8px;border-radius:8px}
 .copy:hover{background:var(--line)}
+.wake{font-style:normal;color:var(--ink);max-width:460px}
+.wake small{display:block;color:var(--muted);font-size:13px}
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--y),var(--coral),var(--pink),var(--violet));transition:width .3s}
 
 /* Welcome */
-.hello{text-align:center;padding:6vh 8px 0;display:flex;flex-direction:column;align-items:center}
-.hello h2{font:600 clamp(32px,5vw,46px)/1.1 Fredoka,sans-serif;margin:14px 0 8px}
-.hello p{color:var(--muted);margin:0}
-.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;width:100%;max-width:640px}
-.chips button{text-align:left;padding:12px 14px;background:var(--card);border:2px solid var(--c);border-radius:16px;font-weight:600;display:flex;gap:10px;align-items:center}
+.hello{text-align:center;padding:4vh 0 0;display:flex;flex-direction:column;align-items:center}
+.hello h2{font:600 clamp(32px,5vw,46px)/1.1 Fredoka,sans-serif;margin:12px 0 6px}
+.hello>p{color:var(--muted);margin:0}
+.sec{width:100%;text-align:left;margin-top:26px}
+.sec h3{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.sec>p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.build{border-radius:22px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--violet) 16%,var(--card)),color-mix(in srgb,var(--pink) 14%,var(--card)));border:2px solid color-mix(in srgb,var(--violet) 40%,transparent)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles button{background:var(--card);border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;border:2px solid transparent;box-shadow:0 2px 0 color-mix(in srgb,var(--c) 60%,transparent)}
+.tiles button:hover{border-color:var(--c)}
+.tiles i{font-style:normal;font-size:24px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.tiles b{font-size:15px}.tiles small{color:var(--muted);font-weight:600;font-size:13px;line-height:1.3}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips button{text-align:left;padding:10px 14px;background:var(--card);border:2px solid var(--c);border-radius:16px;font-weight:600;display:flex;gap:10px;align-items:center}
 .chips button i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal;font-size:16px}
 .chips button:hover{background:color-mix(in srgb,var(--c) 12%,var(--card))}
-#load{margin-top:20px;width:100%;max-width:640px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--muted);text-align:left}
-#bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 6px}
-#bar div{height:100%;width:0;background:linear-gradient(90deg,var(--y),var(--coral),var(--pink),var(--violet));transition:width .3s}
+.hint{margin-top:18px;font-size:13px;color:var(--muted);text-align:center}
 
 /* Composer */
-form{padding:8px 20px 16px}
-.box{max-width:800px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 10px 8px 16px;box-shadow:0 6px 24px light-dark(#f5c40026,#0006)}
+form#f{padding:8px 20px 16px}
+.box{max-width:820px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 10px 8px 16px;box-shadow:0 6px 24px light-dark(#f5c40026,#0006)}
 .box:focus-within{border-color:var(--y)}
+.box textarea:focus-visible{outline:none}
 .box .row{display:flex;gap:8px;align-items:flex-end}
 textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/1.5 Nunito,sans-serif;padding:8px 0;max-height:200px;outline:none}
 #go{width:44px;flex:none;background:linear-gradient(135deg,var(--coral),var(--pink));color:#fff;font-size:20px;display:grid;place-items:center}
-#go:disabled{background:var(--line);color:var(--muted);cursor:default}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
 .tog{min-height:36px;font-size:14px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-weight:600;color:var(--muted)}
 .tog[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
-.note{max-width:800px;margin:8px auto 0;font-size:12.5px;color:var(--muted);text-align:center}
+#left{margin-left:auto;font-size:13px;font-weight:700;color:var(--violet)}
+.note{max-width:820px;margin:8px auto 0;font-size:12.5px;color:var(--muted);text-align:center}
 
 /* Preview panel */
 #pv{position:fixed;inset:0;z-index:20;display:none;background:#0008;padding:24px}
@@ -106,29 +129,33 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
 #pv .head button{min-height:38px;padding:0 12px;background:var(--card);border:1px solid var(--line);font-size:14px}
 #pv iframe{flex:1;border:0;background:#fff;width:100%}
 
-/* Sign-in */
-#gate{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;overflow:auto;
-  background:radial-gradient(circle at 15% 20%,#ffcf1f55,transparent 40%),radial-gradient(circle at 85% 30%,#ff5fa244,transparent 40%),radial-gradient(circle at 50% 95%,#8b5cf644,transparent 45%),var(--bg)}
+/* Sign-in / create account */
+#gate{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;overflow:auto;background:var(--wall),var(--bg)}
 #gate.on{display:grid}
-.card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 20px 60px #0002;text-align:center}
-.card h1{font:600 38px/1.1 Fredoka,sans-serif;margin:10px 0 4px}
-.card p{color:var(--muted);margin:0 0 18px}
-.card form{padding:0;display:flex;flex-direction:column;gap:12px;text-align:left}
+.card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 20px 60px #0002;text-align:center}
+.card h1{font:600 36px/1.1 Fredoka,sans-serif;margin:8px 0 4px}
+.card>p{color:var(--muted);margin:0 0 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line);margin-bottom:14px}
+.tabs button{min-height:42px;border-radius:10px;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px #0001}
+#gateMsg{background:color-mix(in srgb,var(--violet) 14%,var(--card));border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:600;font-size:14px;text-align:left}
+.card form{display:flex;flex-direction:column;gap:12px;text-align:left}
 .card label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.card label small{font-weight:600;color:var(--muted)}
 .card input{font:16px Nunito,sans-serif;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
 .card input:focus{border-color:var(--y);outline:none}
-.card .btn{min-height:48px;font-size:16px;margin-top:4px}
-.card small{display:block;color:var(--muted);margin-top:14px;font-size:12.5px;line-height:1.45}
-#profiles{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-#profiles button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;border:1px solid var(--line);background:var(--bg)}
-#profiles button div{line-height:1.25;overflow:hidden}#profiles small{margin:0}
-.or{color:var(--muted);font-size:13px;margin:-4px 0 12px}
-#emailErr{color:var(--coral);font-size:14px;min-height:1em}
+.card form .btn{min-height:48px;font-size:16px;margin-top:2px}
+.ferr{color:var(--coral);font-size:14px;min-height:1em;font-weight:600}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:14px 0 10px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#guestBtn{width:100%}
+.card>small{display:block;color:var(--muted);margin-top:14px;font-size:12.5px;line-height:1.45}
 
 @media(max-width:820px){
   aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 30px #0004}
   body.menu aside{transform:none}
   .top{display:flex}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chips{grid-template-columns:minmax(0,1fr)}
   #pv{padding:0}#pv .win{border-radius:0}
 }
@@ -156,21 +183,34 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
   </symbol>
 </svg>
 
-<!-- Sign-in screen -->
+<!-- Sign in / Create account -->
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="card">
-    <svg class="bob" width="96" height="96"><use href="#mascot"/></svg>
+    <svg class="bob" width="88" height="88"><use href="#mascot"/></svg>
     <h1 id="gateTitle" class="grad">Welcome to Pika</h1>
-    <p>Sign in to keep your own chats.</p>
-    <div id="profiles"></div>
-    <div class="or" id="orNew" hidden>or add a new profile</div>
-    <form id="signIn" novalidate>
-      <label>Your name<input id="name" autocomplete="name" required maxlength="40" placeholder="Alex"></label>
-      <label id="emailRow">Email<input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@example.com"></label>
-      <div id="emailErr" role="alert"></div>
-      <button class="btn" type="submit">Continue</button>
+    <p>Your free AI that builds web pages, explains, writes and codes.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabIn" aria-selected="true" aria-controls="inForm">Sign in</button>
+      <button type="button" role="tab" id="tabUp" aria-selected="false" aria-controls="upForm">Create account</button>
+    </div>
+    <div id="gateMsg" hidden></div>
+    <form id="inForm" novalidate>
+      <label>Email<input id="inId" type="text" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="username" maxlength="120" placeholder="you@example.com"></label>
+      <label>Passcode<input id="inPass" type="password" autocomplete="current-password" maxlength="64"></label>
+      <div class="ferr" id="inErr" role="alert"></div>
+      <button class="btn" type="submit">Sign in</button>
     </form>
-    <small>Your profile and chats are saved only in this browser on this computer. There's no password and nothing is sent anywhere, so anyone using this computer can open them.</small>
+    <form id="upForm" novalidate hidden>
+      <label>Your name<input id="upName" autocomplete="name" maxlength="40" placeholder="Alex"></label>
+      <label id="upEmailRow">Email<input id="upEmail" type="email" autocomplete="username" maxlength="120" placeholder="you@example.com"></label>
+      <label>Passcode <small>At least 6 characters. You'll need it every time you sign in.</small><input id="upPass" type="password" autocomplete="new-password" maxlength="64"></label>
+      <label>Type the passcode again<input id="upPass2" type="password" autocomplete="new-password" maxlength="64"></label>
+      <div class="ferr" id="upErr" role="alert"></div>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+    <div class="or">or</div>
+    <button id="guestBtn" class="ghost" type="button">Try as a guest · 5 free questions</button>
+    <small>Accounts live only in this browser on this computer. Your chats are locked with your passcode, so others using this computer can't read them. There's no way to reset a forgotten passcode: its chats can't be opened again.</small>
   </div>
 </div>
 
@@ -189,16 +229,17 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
 <aside id="side">
   <div class="brand"><svg width="40" height="40"><use href="#mascot"/></svg><b class="grad">Pika</b></div>
   <button id="newChat" class="btn" type="button"><span aria-hidden="true">＋</span> New chat</button>
-  <div class="label">Recent chats</div>
+  <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
+  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div></div>
   <label class="set">Pika's brain
     <select id="model">
-      <option value="Qwen3.5-2B-q4f16_1-MLC">Light (most computers)</option>
+      <option value="Qwen3.5-2B-q4f16_1-MLC">Light (fastest start)</option>
       <option value="Qwen3.5-4B-q4f16_1-MLC" selected>Balanced (4 GB GPU)</option>
       <option value="Qwen3.5-9B-q4f16_1-MLC">Smartest (7 GB GPU)</option>
     </select>
   </label>
-  <div class="me"><div class="av-me" id="meAv"></div><div><b id="meName"></b><small id="meEmail"></small></div><button id="signOut" type="button">Sign out</button></div>
+  <div class="me"><div class="av-me" id="meAv"></div><div><b id="meName"></b><small id="meSub"></small></div><button id="acct" type="button">Sign out</button></div>
 </aside>
 
 <div class="main">
@@ -208,11 +249,12 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
     <div class="box">
       <div class="row">
         <textarea id="t" rows="1" placeholder="Message Pika…" aria-label="Message Pika"></textarea>
-        <button id="go" type="submit" aria-label="Send" disabled>↑</button>
+        <button id="go" type="submit" aria-label="Send">↑</button>
       </div>
       <div class="tools">
-        <button type="button" class="tog" id="think" aria-pressed="false" style="--c:var(--violet)">🧠 Think harder</button>
-        <button type="button" class="tog" id="web" aria-pressed="false" style="--c:var(--teal)">🌐 Make a web page</button>
+        <button type="button" class="tog" id="web" aria-pressed="false" style="--c:var(--violet)">🌐 Make a web page</button>
+        <button type="button" class="tog" id="think" aria-pressed="false" style="--c:var(--teal)">🧠 Think harder</button>
+        <span id="left" hidden></span>
       </div>
     </div>
     <div class="note">Free and private: Pika runs on your own computer, with no tokens or fees. Pika is a small model, so double-check important facts.</div>
@@ -221,6 +263,7 @@ textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/
 
 <script type="module">
 const VERSION = '0.2.89';
+const GUEST_LIMIT = 5;
 const BIG_CONTEXT = 8192, SMALL_CONTEXT = 4096;   // tokens Pika can remember; falls back if the GPU is too small
 const persona = name => `You are Pika, a friendly, curious and very capable AI assistant.
 - Your name is Pika. When asked who you are, introduce yourself as Pika.
@@ -233,81 +276,172 @@ const persona = name => `You are Pika, a friendly, curious and very capable AI a
 - When the user asks for a web page, website, game, app or anything in HTML: write ONE complete, self-contained HTML file in a single \`\`\`html code block. Put all CSS in a <style> tag and all JavaScript in a <script> tag inside that file. Make it colorful, modern and fully working. After the code, add one or two short sentences about what it does.
 - Be honest: if you are not sure, say so. You cannot browse the internet, so say when something may be out of date.`;
 const WEB_HINT = '\n\n(Make this as a complete, self-contained HTML web page in one ```html code block.)';
-const SUGGEST = [
-  ['💡', 'Explain black holes like I am 12', 'var(--violet)', false],
-  ['🎮', 'Make a colorful tic-tac-toe game', 'var(--pink)', true],
-  ['💻', 'Write a Python function to sort a list of names', 'var(--sky)', false],
-  ['🎂', 'Make a birthday card web page for my friend', 'var(--teal)', true],
+// What Pika can build: each tile sends its prompt in "web page" mode.
+const BUILD = [
+  ['🎮', 'Game', 'Make a colorful tic-tac-toe game with a score counter', 'var(--pink)'],
+  ['🎂', 'Birthday card', 'Make an animated birthday card web page with confetti', 'var(--y)'],
+  ['🧮', 'Calculator', 'Make a good-looking calculator web app', 'var(--sky)'],
+  ['❓', 'Quiz', 'Make a 5-question fun science quiz with a final score', 'var(--teal)'],
+  ['👤', 'Personal site', 'Make a one-page personal website with About, Hobbies and Contact sections', 'var(--violet)'],
+  ['⏱️', 'Timer', 'Make a focus timer web page with start, pause and reset', 'var(--coral)'],
+];
+const ASK = [
+  ['💡', 'Explain black holes like I am 12', 'var(--violet)'],
+  ['✍️', 'Write a short story about a brave robot', 'var(--pink)'],
+  ['💻', 'Write a Python function to sort a list of names', 'var(--sky)'],
+  ['🥗', 'Plan a week of healthy dinners', 'var(--teal)'],
 ];
 
 const $ = id => document.getElementById(id);
 const log = $('log'), t = $('t'), go = $('go'), scroller = $('scroller'), sel = $('model');
-let user = null, chats = [], cur = null, engine = null, webllm = null, busy = false, stopFlag = false, loadedModel = null, ctxSize = SMALL_CONTEXT, loadMsg = ['Getting ready…', 0];
-let previewHtml = '';
+let user = null, key = null, chats = [], cur = null, busy = false, stopFlag = false;
+let engine = null, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, previewHtml = '';
 
-/* ---------- Storage (per profile) ---------- */
+/* ---------- Background colors ---------- */
+const BGS = [
+  ['sunshine', 'Sunshine', 'linear-gradient(135deg,#ffcf1f,#ff5fa2,#8b5cf6,#38bdf8)'],
+  ['candy', 'Candy', 'linear-gradient(135deg,#ff9ccc,#c4b5fd,#86efac,#fde68a)'],
+  ['ocean', 'Ocean', 'linear-gradient(135deg,#38bdf8,#14b8a6,#6366f1,#a5f3fc)'],
+  ['sunset', 'Sunset', 'linear-gradient(135deg,#ff8a3d,#ff5fa2,#a855f7,#ffd166)'],
+  ['rainbow', 'Rainbow', 'linear-gradient(135deg,#ff6b6b,#ffd166,#84cc16,#38bdf8,#a855f7)'],
+  ['galaxy', 'Galaxy (dark)', 'linear-gradient(135deg,#120d1f,#8b5cf6,#ff5fa2,#14b8a6)'],
+];
+function setBg(name) {
+  if (name === 'sunshine') delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = name;
+  for (const b of document.querySelectorAll('.bgs button')) b.setAttribute('aria-pressed', b.dataset.bg === name);
+  try { localStorage.setItem('pika-bg', JSON.stringify(name)); } catch {}
+}
+for (const [id, label, sw] of BGS) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.bg = id; b.title = label;
+  b.setAttribute('aria-label', label + ' background'); b.style.setProperty('--sw', sw);
+  b.onclick = () => setBg(id); document.querySelector('.bgs').append(b);
+}
+try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'sunshine'); } catch { setBg('sunshine'); }
+
+/* ---------- Storage ---------- */
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
-const chatKey = () => 'pika-chats:' + user.email;
-const save = () => { if (user) store.set(chatKey(), chats); store.set('pika-model', sel.value); };
 sel.value = store.get('pika-model', sel.value);
+sel.addEventListener('change', () => store.set('pika-model', sel.value));
 const chat = () => chats.find(c => c.id === cur);
 const initial = n => (n.trim()[0] || '?').toUpperCase();
+const guestUsed = () => store.get('pika-guest-used', 0);
 
-/* ---------- Sign-in (simple local profiles) ---------- */
-function showGate() {
-  const profiles = store.get('pika-profiles', []);
-  const box = $('profiles'); box.innerHTML = '';
-  for (const p of profiles) {
-    const b = document.createElement('button'); b.type = 'button';
-    b.innerHTML = '<span class="av-me"></span><div><b></b><small></small></div>';
-    b.querySelector('.av-me').textContent = initial(p.name);
-    b.querySelector('b').textContent = p.name; b.querySelector('small').textContent = p.email || 'No email needed';
-    b.onclick = () => signIn(p);
-    box.append(b);
-  }
-  $('orNew').hidden = !profiles.length;
-  $('emailErr').textContent = '';
-  $('gate').classList.add('on');
-  (profiles.length ? box.querySelector('button') : $('name')).focus();
+/* ---------- Passcode-locked accounts (all in this browser) ----------
+   Each account's chats are encrypted with AES-256-GCM using a key made from the passcode
+   (PBKDF2, 250,000 rounds). A wrong passcode can't decrypt them, so sign-in fails. */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function makeKey(pass, salt) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-function signIn(p) {
-  user = p; store.set('pika-current', p.email);
-  chats = store.get(chatKey(), []);
-  // Chats from older versions of Pika (before profiles) go to the first profile that signs in.
-  const legacy = store.get('pika-chats', null), older = store.get('pika-chat', null);
-  if (legacy?.length) { chats = [...legacy, ...chats]; store.del('pika-chats'); }
-  if (older?.length) { chats.unshift({ id: 'old' + Date.now().toString(36), title: older[0].content.slice(0, 40), msgs: older }); store.del('pika-chat'); }
-  save();
-  cur = null;
-  $('meAv').textContent = initial(p.name); $('meName').textContent = p.name; $('meEmail').textContent = p.email || 'No email needed';
+async function lock(k, data) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(data)))) };
+}
+async function unlock(k, box) {
+  return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, k, unb64(box.data))));
+}
+const noEmailName = n => n.trim().replace(/\s+/g, ' ').toLowerCase() === 'bill john';   // Bill John needs no email
+const accountId = s => noEmailName(s) ? 'bill-john' : s.trim().toLowerCase();
+const accounts = () => store.get('pika-accounts', []);
+
+let saving = Promise.resolve();
+function save() {
+  if (!user || user.guest || !key) return;
+  const u = user, k = key, snapshot = JSON.parse(JSON.stringify(chats));
+  saving = saving.then(async () => store.set('pika-vault:' + u.id, await lock(k, snapshot))).catch(() => {});
+}
+
+function enter(u, k, list) {
+  user = u; key = k; chats = list; cur = null;
   $('gate').classList.remove('on');
-  render(); t.focus();
+  $('meAv').textContent = u.guest ? '?' : initial(u.name);
+  $('meName').textContent = u.name;
+  const acct = $('acct');
+  if (u.guest) { acct.textContent = 'Sign up'; acct.className = 'btn'; }
+  else { $('meSub').textContent = u.email || 'No email needed'; acct.textContent = 'Sign out'; acct.className = ''; }
+  $('chatsLabel').textContent = u.guest ? 'Guest chats (not saved)' : 'Your chats';
+  updateLeft(); render(); t.focus();
 }
-// Special case: the name "Bill John" signs in without an email.
-const noEmailName = n => n.trim().replace(/\s+/g, ' ').toLowerCase() === 'bill john';
-$('name').addEventListener('input', () => { $('emailRow').hidden = noEmailName($('name').value); $('emailErr').textContent = ''; });
-$('signIn').addEventListener('submit', e => {
+function updateLeft() {
+  const left = Math.max(0, GUEST_LIMIT - guestUsed()), show = !!user?.guest;
+  $('left').hidden = !show;
+  if (show) { $('left').textContent = `${left} of ${GUEST_LIMIT} free questions left`; $('meSub').textContent = `Guest · ${left} questions left`; }
+}
+
+function showGate(tab = 'in', msg = '') {
+  $('gateMsg').hidden = !msg; $('gateMsg').textContent = msg;
+  setTab(tab);
+  for (const id of ['inErr', 'upErr']) $(id).textContent = '';
+  $('inId').value = store.get('pika-last', '');
+  $('gate').classList.add('on');
+  (tab === 'in' ? ($('inId').value ? $('inPass') : $('inId')) : $('upName')).focus();
+}
+function setTab(tab) {
+  $('tabIn').setAttribute('aria-selected', tab === 'in'); $('tabUp').setAttribute('aria-selected', tab === 'up');
+  $('inForm').hidden = tab !== 'in'; $('upForm').hidden = tab !== 'up';
+}
+$('tabIn').onclick = () => { setTab('in'); $('inId').focus(); };
+$('tabUp').onclick = () => { setTab('up'); $('upName').focus(); };
+$('upName').addEventListener('input', () => { $('upEmailRow').hidden = noEmailName($('upName').value); });
+
+$('inForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const name = $('name').value.trim().replace(/\s+/g, ' '), skipEmail = noEmailName(name);
-  const email = skipEmail ? '' : $('email').value.trim().toLowerCase();
-  if (!name) { $('emailErr').textContent = 'Please type your name.'; $('name').focus(); return; }
-  if (!skipEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('emailErr').textContent = 'Please type a valid email, like you@example.com.'; $('email').focus(); return; }
-  const profiles = store.get('pika-profiles', []);
-  let p = profiles.find(x => x.email === email);
-  if (p) p.name = name; else { p = { name, email }; profiles.push(p); }
-  store.set('pika-profiles', profiles);
-  $('signIn').reset(); $('emailRow').hidden = false;
-  signIn(p);
+  const err = $('inErr'), raw = $('inId').value, pass = $('inPass').value;
+  if (!raw.trim()) { err.textContent = 'Please type your email.'; return $('inId').focus(); }
+  if (!pass) { err.textContent = 'Please type your passcode.'; return $('inPass').focus(); }
+  const a = accounts().find(x => x.id === accountId(raw));
+  if (!a) { err.textContent = 'No account with that email on this computer. Create one instead?'; return; }
+  err.textContent = 'Unlocking…';
+  try {
+    const k = await makeKey(pass, unb64(a.salt));
+    const list = await unlock(k, store.get('pika-vault:' + a.id));
+    store.set('pika-last', a.email || a.name);
+    $('inForm').reset(); err.textContent = '';
+    enter({ id: a.id, name: a.name, email: a.email }, k, list);
+  } catch { err.textContent = 'Wrong passcode. Please try again.'; $('inPass').select(); }
 });
-$('signOut').addEventListener('click', () => {
+
+$('upForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('upErr'), name = $('upName').value.trim().replace(/\s+/g, ' '), bill = noEmailName(name);
+  const email = bill ? '' : $('upEmail').value.trim().toLowerCase(), pass = $('upPass').value;
+  if (!name) { err.textContent = 'Please type your name.'; return $('upName').focus(); }
+  if (!bill && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please type a valid email, like you@example.com.'; return $('upEmail').focus(); }
+  if (pass.length < 6) { err.textContent = 'Your passcode needs at least 6 characters.'; return $('upPass').focus(); }
+  if (pass !== $('upPass2').value) { err.textContent = "The two passcodes don't match."; return $('upPass2').focus(); }
+  const id = bill ? 'bill-john' : email, list = accounts();
+  if (list.some(x => x.id === id)) { err.textContent = 'That account already exists on this computer. Sign in instead.'; return; }
+  err.textContent = 'Creating your account…';
+  const salt = crypto.getRandomValues(new Uint8Array(16)), k = await makeKey(pass, salt);
+  // Bring along chats from older Pika versions and from guest mode.
+  let start = [];
+  const oldKey = 'pika-chats:' + (bill ? '' : email), old = store.get(oldKey, null);
+  if (Array.isArray(old)) { start = old; store.del(oldKey); }
+  if (user?.guest) start = [...chats.filter(c => c.msgs.length), ...start];
+  store.set('pika-vault:' + id, await lock(k, start));
+  store.set('pika-accounts', [...list, { id, name, email, salt: b64(salt) }]);
+  store.set('pika-last', email || name);
+  $('upForm').reset(); $('upEmailRow').hidden = false; err.textContent = '';
+  enter({ id, name, email }, k, start);
+});
+
+$('guestBtn').addEventListener('click', () => enter({ guest: true, name: 'Guest' }, null, []));
+$('acct').addEventListener('click', () => {
   if (busy) stopFlag = true;
-  user = null; chats = []; cur = null; store.del('pika-current');
-  document.body.classList.remove('menu'); showGate();
+  const wasGuest = user?.guest;
+  if (!wasGuest) { user = null; key = null; chats = []; cur = null; }
+  document.body.classList.remove('menu');
+  showGate(wasGuest ? 'up' : 'in', wasGuest ? 'Create a free account to save your chats and keep asking questions.' : '');
 });
+// Clean up profiles from the older no-passcode version (their chats move in when that email creates an account).
+store.del('pika-profiles'); store.del('pika-current');
 
 /* ---------- Text clean-up ---------- */
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -410,8 +544,7 @@ function setReply(d, text, done = true) {
   const all = [...text.matchAll(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(```|$)/g)].map(m => m[2]);
   body.onclick = e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
-    const html = all[+b.dataset.i];
-    ({ preview: openPreview, tab: openTab, dl: download })[b.dataset.act](html);
+    ({ preview: openPreview, tab: openTab, dl: download })[b.dataset.act](all[+b.dataset.i]);
   };
   d.querySelector('.copy')?.remove();
   if (done) {
@@ -423,17 +556,26 @@ function setReply(d, text, done = true) {
 
 function greeting() { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 function hello() {
-  log.innerHTML = `<div class="hello"><svg class="bob" width="110" height="110"><use href="#mascot"/></svg>
-    <h2 class="grad"></h2><p>I'm Pika. I can explain, write, code and build web pages for you.</p><div class="chips"></div>
-    <div id="load"><div id="ltext"></div><div id="bar"><div></div></div><div>The first visit downloads Pika's brain once. After that it starts in seconds, even offline.</div></div></div>`;
-  log.querySelector('h2').textContent = `${greeting()}, ${user?.name || 'friend'}!`;
+  log.innerHTML = `<div class="hello"><svg class="bob" width="100" height="100"><use href="#mascot"/></svg>
+    <h2 class="grad"></h2><p>I'm Pika. Pick something to build, or ask me anything.</p>
+    <div class="sec build"><h3>🌐 Build a web page</h3><p>I write the whole page in HTML. Then you can preview it, open it in a new tab or download it.</p><div class="tiles"></div></div>
+    <div class="sec"><h3>✨ Or ask me anything</h3><p>Explanations, writing, code, plans and ideas.</p><div class="chips"></div></div>
+    <div class="hint"></div></div>`;
+  log.querySelector('h2').textContent = user?.guest ? `${greeting()}!` : `${greeting()}, ${user?.name || 'friend'}!`;
+  log.querySelector('.hint').textContent = loadedModel ? 'Pika is awake and ready. ⚡'
+    : 'Pika wakes up when you send your first message. The very first time, it fetches its brain once (with a progress bar). After that it starts in seconds.';
+  const tiles = log.querySelector('.tiles');
+  for (const [icon, title, prompt, c] of BUILD) {
+    const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c);
+    b.innerHTML = `<i>${icon}</i><b></b><small></small>`; b.querySelector('b').textContent = title; b.querySelector('small').textContent = prompt;
+    b.onclick = () => send(prompt, true); tiles.append(b);
+  }
   const chips = log.querySelector('.chips');
-  for (const [icon, s, c, web] of SUGGEST) {
+  for (const [icon, s, c] of ASK) {
     const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c);
     b.innerHTML = `<i>${icon}</i><span></span>`; b.querySelector('span').textContent = s;
-    b.onclick = () => send(s, web); chips.append(b);
+    b.onclick = () => send(s, false); chips.append(b);
   }
-  status(...loadMsg);
 }
 function render() {
   const c = chat();
@@ -454,36 +596,22 @@ function renderList() {
   }
 }
 
-/* ---------- The AI engine ---------- */
-function status(text, frac) {
-  loadMsg = [text, frac];
-  const l = $('ltext'); if (l) l.textContent = text;
-  const b = document.querySelector('#bar div'); if (b && frac != null) b.style.width = Math.round(frac * 100) + '%';
-}
-async function loadModel() {
+/* ---------- The AI engine: loaded only when the first message is sent ---------- */
+function ensureModel() {
   const id = sel.value;
-  if (loadedModel === id) return;
-  go.disabled = true; sel.disabled = true;
-  if (!navigator.gpu) {
-    status('This browser can\'t run Pika: it needs WebGPU. Open this page in a recent Chrome or Edge on a computer.', 0);
-    sel.disabled = false; return;
-  }
-  try {
+  if (loadedModel === id) return Promise.resolve();
+  if (loading) return loading;
+  loading = (async () => {
+    if (!navigator.gpu) throw new Error("this browser can't run Pika. It needs WebGPU: open Pika in a recent Chrome or Edge on a computer");
     webllm ??= await import(`https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@${VERSION}/lib/index.js`);
     const appConfig = { ...webllm.prebuiltAppConfig, cacheBackend: location.protocol === 'file:' ? 'indexeddb' : 'cache' };
-    const report = r => { status(r.text, r.progress); if (!$('load')) t.placeholder = 'Loading Pika… ' + Math.round(r.progress * 100) + '%'; };
+    const report = r => onProgress?.(r);
     if (!engine) engine = new webllm.MLCEngine({ appConfig, initProgressCallback: report });
-    else engine.setInitProgressCallback(report);
     try { await engine.reload(id, { context_window_size: BIG_CONTEXT }); ctxSize = BIG_CONTEXT; }
-    catch { status('Trying a smaller memory size for this computer…', null); await engine.reload(id); ctxSize = SMALL_CONTEXT; }
-    loadedModel = id; save();
-    status(`Pika is charged up and ready! ⚡ (memory: ${ctxSize === BIG_CONTEXT ? 'long' : 'normal'})`, 1); t.placeholder = 'Message Pika…';
-    go.disabled = false; if (user) t.focus();
-  } catch (e) {
-    status('Pika couldn\'t start: ' + (e?.message || e) + '. Try the Light brain, close other tabs, or update your browser.', 0);
-    loadedModel = null;
-  }
-  sel.disabled = false;
+    catch { onProgress?.({ text: 'Trying a smaller memory size for this computer…', progress: 0 }); await engine.reload(id); ctxSize = SMALL_CONTEXT; }
+    loadedModel = id;
+  })().finally(() => { loading = null; });
+  return loading;
 }
 
 function history(msgs) {
@@ -495,27 +623,42 @@ function history(msgs) {
     out.unshift({ role: msgs[i].role, content: msgs[i].content });
   }
   if (out[0]?.role === 'assistant') out.shift();
-  return [{ role: 'system', content: persona(user?.name || 'the user') }, ...out];
+  return [{ role: 'system', content: persona(user?.guest ? 'a guest' : user?.name || 'the user') }, ...out];
 }
 
 async function send(text, webPage = $('web').getAttribute('aria-pressed') === 'true') {
   text = text.trim();
   if (busy || !text || !user) return;
-  if (!engine || loadedModel !== sel.value) { status('Pika is still loading. Your message will be ready to send in a moment.', null); t.value = text; fit(); return; }
+  if (user.guest && guestUsed() >= GUEST_LIMIT) {
+    t.value = text; fit();
+    showGate('up', `You've used your ${GUEST_LIMIT} free questions. Create a free account to keep chatting. Your guest chats will move into it.`);
+    return;
+  }
   const thinkHard = $('think').getAttribute('aria-pressed') === 'true';
   let c = chat();
   if (!c) { c = { id: Date.now().toString(36), title: text.slice(0, 40), msgs: [] }; chats.unshift(c); cur = c.id; log.innerHTML = ''; }
   else { chats = [c, ...chats.filter(k => k !== c)]; }
   c.msgs.push({ role: 'user', content: text }); save(); renderList();
+  if (user.guest) { store.set('pika-guest-used', guestUsed() + 1); updateLeft(); }
   bubble('user', text);
   const out = bubble('assistant', ''); out.classList.add('thinking');
   const body = out.querySelector('.body');
-  body.innerHTML = `<span class="zap">⚡</span> ${thinkHard ? 'Pika is thinking hard…' : webPage ? 'Pika is building your page…' : 'Pika is thinking…'}`;
   busy = true; stopFlag = false; go.textContent = '■'; go.setAttribute('aria-label', 'Stop'); t.value = ''; fit(); sel.disabled = true;
-  const msgs = history(c.msgs);
-  if (webPage) msgs[msgs.length - 1] = { role: 'user', content: text + WEB_HINT };
   let full = '';
   try {
+    if (loadedModel !== sel.value) {
+      body.innerHTML = '<div class="wake"><span class="zap">⚡</span> Waking Pika up…<div class="prog"><div></div></div><small>The first time, Pika fetches its brain once. Next time it starts in seconds.</small></div>';
+      onProgress = r => {
+        const bar = body.querySelector('.prog div'); if (bar) bar.style.width = Math.round((r.progress || 0) * 100) + '%';
+        const s = body.querySelector('small'); if (s && r.text) s.textContent = r.text;
+      };
+      await ensureModel();
+      onProgress = null;
+      if (stopFlag) throw Object.assign(new Error('stopped'), { stopped: true });
+    }
+    body.innerHTML = `<span class="zap">⚡</span> ${thinkHard ? 'Pika is thinking hard…' : webPage ? 'Pika is building your page…' : 'Pika is thinking…'}`;
+    const msgs = history(c.msgs);
+    if (webPage) msgs[msgs.length - 1] = { role: 'user', content: text + WEB_HINT };
     const chunks = await engine.chat.completions.create({
       messages: msgs, stream: true,
       max_tokens: Math.min(webPage || thinkHard ? 4000 : 2000, ctxSize - 1000),
@@ -533,11 +676,14 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     out.classList.remove('thinking'); setReply(out, answer);
     if (webPage && !stopFlag) { const pages = htmlBlocks(answer); if (pages.length) openPreview(pages.at(-1)); }
   } catch (e) {
+    onProgress = null;
     c.msgs.pop(); save();
+    if (user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }   // failed questions don't count
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = 'Something went wrong: ' + (e?.message || e);
+    body.textContent = e?.stopped ? 'Stopped.' : 'Pika couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick the Light brain in the sidebar.';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
+  if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
 }
 
 /* ---------- Controls ---------- */
@@ -549,12 +695,9 @@ for (const id of ['think', 'web']) $(id).addEventListener('click', e => { const 
 $('newChat').addEventListener('click', () => { if (busy) return; cur = null; render(); document.body.classList.remove('menu'); t.focus(); });
 $('menu').addEventListener('click', () => document.body.classList.toggle('menu'));
 $('scroller').addEventListener('click', () => document.body.classList.remove('menu'));
-sel.addEventListener('change', () => { if (!chat()?.msgs.length) render(); loadModel(); });
 
-/* ---------- Start ---------- */
-const last = store.get('pika-current', null), saved = store.get('pika-profiles', []).find(p => p.email === last);
-saved ? signIn(saved) : showGate();
-loadModel();   // start downloading Pika's brain while the person signs in
+/* ---------- Start: nothing is downloaded until the first message ---------- */
+showGate(accounts().length ? 'in' : 'up');
 </script>
 </body>
 </html>
