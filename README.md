@@ -17,7 +17,9 @@ After that it starts in seconds and works offline.
 
 - **Accounts with a passcode:** create an account with your name, email and a passcode, then sign in with them. Your chats are saved and **encrypted with your passcode** (AES-256), so other people using the same computer can't read them. The name "Bill John" needs no email, and can sign in on any computer: the first sign-in on a new computer sets up his account there (chats stay on each computer).
 - **Guest mode:** try Pika with 5 free questions, no account needed. After that Pika asks you to sign up, and your guest chats move into the new account.
-- **Builds web pages:** pick an idea (game, birthday card, calculator, quiz, personal site, timer) or switch on "Make a web page". Pika writes a complete HTML file you can **Preview**, open in a new tab or **Download**.
+- **Uploads:** attach text, code, CSV, JSON or PDF files with 📎 (or drag them in) and ask Pika about them. Pika can't see pictures. Long files are cut to what fits in Pika's memory.
+- **Code mode:** switch to 💻 Code in the sidebar, pick your type of code (HTML, CSS, JavaScript, Python, Java, C++ and more) and write in the editor. Pika helps with **Explain**, **Find bugs**, **Improve**, **Finish my code**, or your own question, and checks your code when you pause typing. Turn **Pika help** off for a plain editor. HTML and CSS show live as you type; JavaScript runs with ▶ Run. Open and download code files.
+- **Builds web pages:** pick an idea (game, birthday card, calculator, quiz, personal site, timer) or switch on "Make a web page". Pika writes a complete HTML file you can **Preview**, open in a new tab, **Download**, or **Edit code** in the live editor.
 - **Nothing downloads until you chat:** Pika only fetches its brain when you send your first message, with a progress bar. After the first time it starts in seconds.
 - **Colorful backgrounds:** choose Sunshine, Candy, Ocean, Sunset, Rainbow or Galaxy in the sidebar. Pika remembers your choice.
 - **Think harder** mode, long chat memory, plain-English math (x², π, ÷ instead of dollar signs), light and dark mode, Copy and Stop buttons.
