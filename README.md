@@ -26,20 +26,20 @@ After that it starts in seconds and works offline.
 
 **Limits:** accounts and chats live only in the browser where you made them. They don't sync between devices, and a forgotten passcode can't be reset.
 
-## Models (Nexus's brains)
+## Models: Nyx, from Low to Max
 
-Open **🔍 Compare models** in the sidebar to see them all, filtered by Big projects, Everyday or Small projects.
+Nexus runs on the Nyx family of models. Open **🔍 Compare models** in the sidebar to see them all, filtered by Big projects, Everyday or Small projects.
 
 | Model | Based on | Best for | Needs |
 | --- | --- | --- | --- |
-| Nexus Ultra (smartest) | Qwen 3.5, 9B | Big projects, full websites and games, tricky code | ≈ 7 GB graphics memory |
-| Nexus Pro | Qwen 3, 8B | Big projects and hard questions | ≈ 6 GB |
-| Nexus Plus (recommended) | Qwen 3.5, 4B | Everyday use | ≈ 4 GB |
-| Nexus Code | Microsoft Phi-4 mini, 3.8B | Coding and math | ≈ 3.5 GB |
-| Nexus Lite | Meta Llama 3.2, 3B | Small projects, writing and chat | ≈ 2.5 GB |
-| Nexus Mini | Qwen 3.5, 2B | Small projects, quick answers | ≈ 2.5 GB |
-| Nexus Nano | Qwen 3.5, 0.8B | Tiny tasks, older computers | ≈ 1.6 GB |
-| Nexus Anywhere | Small Qwen on the processor | Any computer, slowly | No graphics card |
+| Nyx Max (smartest) | Qwen 3.5, 9B | Big projects, full websites and games, tricky code | ≈ 7 GB graphics memory |
+| Nyx Very High | Qwen 3, 8B | Big projects and hard questions | ≈ 6 GB |
+| Nyx High (recommended) | Qwen 3.5, 4B | Everyday use | ≈ 4 GB |
+| Nyx High Code | Microsoft Phi-4 mini, 3.8B | Coding and math | ≈ 3.5 GB |
+| Nyx Medium | Meta Llama 3.2, 3B | Small projects, writing and chat | ≈ 2.5 GB |
+| Nyx Low | Qwen 3.5, 2B | Small projects, quick answers | ≈ 2.5 GB |
+| Nyx Very Low | Qwen 3.5, 0.8B | Tiny tasks, older computers | ≈ 1.6 GB |
+| Nyx Anywhere | Small Qwen on the processor | Any computer, slowly | No graphics card |
 
 Nexus picks what works by itself: on graphics cards without 16-bit support it uses compatible builds, after a
 graphics-card error it retries smaller, and if the graphics card can't run it at all (or the browser has no

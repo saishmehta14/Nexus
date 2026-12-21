@@ -301,8 +301,8 @@ body:not(.codeMode) #code{display:none}
 <!-- Model lineup -->
 <div id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdlTitle">
   <div class="mwin">
-    <div class="mhead"><h2 id="mdlTitle" class="grad">Choose Nexus's brain</h2><button type="button" id="mdlClose" class="ghost" aria-label="Close">✕ Close</button></div>
-    <p class="msub">From the smartest model for big projects down to small, fast ones for quick tasks. Bigger brains need a stronger graphics card and a longer first connect.</p>
+    <div class="mhead"><h2 id="mdlTitle" class="grad">Nyx models: Low to Max</h2><button type="button" id="mdlClose" class="ghost" aria-label="Close">✕ Close</button></div>
+    <p class="msub">Nexus runs on Nyx models, from Nyx Max for big projects down to Nyx Low for small, quick ones. Bigger brains need a stronger graphics card and a longer first connect.</p>
     <div class="mfilter" role="group" aria-label="What are you working on?">
       <button type="button" data-f="all" aria-pressed="true">All models</button>
       <button type="button" data-f="big" aria-pressed="false">🏗️ Big projects</button>
@@ -310,7 +310,7 @@ body:not(.codeMode) #code{display:none}
       <button type="button" data-f="small" aria-pressed="false">⚡ Small projects</button>
     </div>
     <div class="mgrid" id="mgrid"></div>
-    <p class="msub" style="margin-top:12px">Not sure? Start with <b>Nexus Plus</b>. If it shows an error or is slow, step down the list. Nexus also does this by itself after a graphics-card error.</p>
+    <p class="msub" style="margin-top:12px">Not sure? Start with <b>Nyx High</b>. If it shows an error or is slow, step down the list. Nexus also does this by itself after a graphics-card error.</p>
   </div>
 </div>
 
@@ -324,7 +324,7 @@ body:not(.codeMode) #code{display:none}
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
   <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div></div>
-  <label class="set">Nexus's brain
+  <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
   </label>
@@ -396,7 +396,7 @@ const BIG_CONTEXT = 8192, SMALL_CONTEXT = 4096;   // tokens Nexus can remember; 
 const persona = name => `You are Nexus, a friendly, curious and very capable AI assistant.
 - Your name is Nexus. When asked who you are, introduce yourself as Nexus.
 - You are talking with ${name}. Use their name now and then.
-- If asked what powers you, say you are an open-source language model running privately in the user's web browser.
+- If asked what powers you, say you run on a Nyx model: an open-source language model running privately in the user's web browser.
 - Always reply in English, unless the user writes to you in another language.
 - You are warm and upbeat. Explain things clearly and in depth, step by step, with examples.
 - Format answers with Markdown: short headings, bullet lists and code blocks.
@@ -752,18 +752,18 @@ function renderList() {
 /* ---------- The AI engine: loaded only when the first message is sent ---------- */
 /* ---------- Model lineup: smartest to smallest ---------- */
 const MODELS = [
-  { id: 'Qwen3.5-9B-q4f16_1-MLC', name: 'Nexus Ultra', base: 'Qwen 3.5 · 9B', tier: 'Smartest', use: 'big', c: '#8b5cf6', smart: 5, speed: 2, mem: '≈ 7 GB graphics memory', best: 'Big projects: full websites and games, tricky code, long explanations.' },
-  { id: 'Qwen3-8B-q4f16_1-MLC', name: 'Nexus Pro', base: 'Qwen 3 · 8B', tier: 'Very smart', use: 'big', c: '#a855f7', smart: 5, speed: 2, mem: '≈ 6 GB graphics memory', best: 'Big projects and hard questions, with strong step-by-step reasoning.' },
-  { id: 'Qwen3.5-4B-q4f16_1-MLC', name: 'Nexus Plus', base: 'Qwen 3.5 · 4B', tier: 'Recommended', use: 'every', c: '#ff5fa2', smart: 4, speed: 3, mem: '≈ 4 GB graphics memory', best: 'Everyday use: homework, writing, web pages and coding help.' },
-  { id: 'Phi-4-mini-instruct-q4f16_1-MLC', name: 'Nexus Code', base: 'Microsoft Phi-4 mini · 3.8B', tier: 'Code & math', use: 'every', c: '#14b8a6', smart: 4, speed: 3, mem: '≈ 3.5 GB graphics memory', best: 'Coding and math: explaining code, fixing bugs, solving problems.' },
-  { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', name: 'Nexus Lite', base: 'Meta Llama 3.2 · 3B', tier: 'Writing', use: 'small', c: '#ff6b4a', smart: 3, speed: 4, mem: '≈ 2.5 GB graphics memory', best: 'Small projects: friendly chat, stories, emails and summaries.' },
-  { id: 'Qwen3.5-2B-q4f16_1-MLC', name: 'Nexus Mini', base: 'Qwen 3.5 · 2B', tier: 'Fast', use: 'small', c: '#f5a700', smart: 3, speed: 4, mem: '≈ 2.5 GB graphics memory', best: 'Small projects and quick answers on most computers.' },
-  { id: 'Qwen3.5-0.8B-q4f16_1-MLC', name: 'Nexus Nano', base: 'Qwen 3.5 · 0.8B', tier: 'Tiny', use: 'small', c: '#38bdf8', smart: 2, speed: 5, mem: '≈ 1.6 GB graphics memory', best: 'Tiny tasks: short questions and simple edits on older computers.' },
-  { id: 'cpu', name: 'Nexus Anywhere', base: 'Small Qwen · runs on the processor', tier: 'Any computer', use: 'small', c: '#84cc16', smart: 1, speed: 1, mem: 'No graphics card needed', best: 'When nothing else works: runs on any computer, but slowly.' },
+  { id: 'Qwen3.5-9B-q4f16_1-MLC', name: 'Nyx Max', base: 'Qwen 3.5 · 9B', tier: 'Max · Smartest', use: 'big', c: '#8b5cf6', smart: 5, speed: 2, mem: '≈ 7 GB graphics memory', best: 'Big projects: full websites and games, tricky code, long explanations.' },
+  { id: 'Qwen3-8B-q4f16_1-MLC', name: 'Nyx Very High', base: 'Qwen 3 · 8B', tier: 'Very High', use: 'big', c: '#a855f7', smart: 5, speed: 2, mem: '≈ 6 GB graphics memory', best: 'Big projects and hard questions, with strong step-by-step reasoning.' },
+  { id: 'Qwen3.5-4B-q4f16_1-MLC', name: 'Nyx High', base: 'Qwen 3.5 · 4B', tier: 'High · Recommended', use: 'every', c: '#ff5fa2', smart: 4, speed: 3, mem: '≈ 4 GB graphics memory', best: 'Everyday use: homework, writing, web pages and coding help.' },
+  { id: 'Phi-4-mini-instruct-q4f16_1-MLC', name: 'Nyx High Code', base: 'Microsoft Phi-4 mini · 3.8B', tier: 'High · Code & math', use: 'every', c: '#14b8a6', smart: 4, speed: 3, mem: '≈ 3.5 GB graphics memory', best: 'Coding and math: explaining code, fixing bugs, solving problems.' },
+  { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', name: 'Nyx Medium', base: 'Meta Llama 3.2 · 3B', tier: 'Medium · Writing', use: 'small', c: '#ff6b4a', smart: 3, speed: 4, mem: '≈ 2.5 GB graphics memory', best: 'Small projects: friendly chat, stories, emails and summaries.' },
+  { id: 'Qwen3.5-2B-q4f16_1-MLC', name: 'Nyx Low', base: 'Qwen 3.5 · 2B', tier: 'Low · Fast', use: 'small', c: '#f5a700', smart: 3, speed: 4, mem: '≈ 2.5 GB graphics memory', best: 'Small projects and quick answers on most computers.' },
+  { id: 'Qwen3.5-0.8B-q4f16_1-MLC', name: 'Nyx Very Low', base: 'Qwen 3.5 · 0.8B', tier: 'Very Low · Tiny', use: 'small', c: '#38bdf8', smart: 2, speed: 5, mem: '≈ 1.6 GB graphics memory', best: 'Tiny tasks: short questions and simple edits on older computers.' },
+  { id: 'cpu', name: 'Nyx Anywhere', base: 'Small Qwen · runs on the processor', tier: 'Any computer', use: 'small', c: '#84cc16', smart: 1, speed: 1, mem: 'No graphics card needed', best: 'When nothing else works: runs on any computer, but slowly.' },
 ];
 const modelInfo = id => MODELS.find(m => m.id === id);
 const isQwen = () => sel.value === 'cpu' || /^Qwen/.test(sel.value);   // only Qwen models understand the thinking switch
-for (const m of MODELS) sel.add(new Option(`${m.name} · ${m.tier}`, m.id));
+for (const m of MODELS) sel.add(new Option(m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''), m.id));
 const savedModel = (() => { try { return JSON.parse(localStorage.getItem('pika-model')); } catch { return null; } })();
 sel.value = modelInfo(savedModel) ? savedModel : 'Qwen3.5-4B-q4f16_1-MLC';
 let mFilter = 'all';
@@ -1012,7 +1012,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nexus Anywhere" in Compare models. (Nexus v8)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v8)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
