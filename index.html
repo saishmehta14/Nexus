@@ -1043,6 +1043,8 @@ const LOW_END = /CrOS/.test(navigator.userAgent) || (navigator.deviceMemory > 0 
 const SAFE_ID = 'Qwen3-0.6B-q4f16_1-MLC';   // Nyx Flash
 const SMALL_IDS = [SAFE_ID, 'Qwen3.5-0.8B-q4f16_1-MLC', 'cpu'];
 if (LOW_END) forceSmall = true;   // normal-size memory only
+const IS_SAFARI = /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
+if (IS_SAFARI) forceSmall = true;   // Safari's graphics limits are stricter: the long-memory setting can fail there
 const okBig = id => store.get('pika-big-ok:' + id, false);
 function riskyOk(id) {   // ask before loading a model that may crash this computer
   if (!LOW_END || SMALL_IDS.includes(id) || okBig(id)) return true;
@@ -1168,7 +1170,12 @@ function ensureModel() {
     if (!engine) engine = new webllm.MLCEngine({ appConfig, initProgressCallback: report });
     if (forceSmall) { await engine.reload(id); ctxSize = SMALL_CONTEXT; }
     else try { await engine.reload(id, { context_window_size: BIG_CONTEXT }); ctxSize = BIG_CONTEXT; }
-    catch { onProgress?.({ text: 'Trying a smaller memory size for this computer…', progress: 0 }); await engine.reload(id); ctxSize = SMALL_CONTEXT; }
+    catch {   // a failed load leaves the engine half torn down: start a brand-new one, then use normal-size memory
+      onProgress?.({ text: 'Trying a smaller memory size for this computer…', progress: 0 });
+      try { await engine.unload(); } catch {}
+      engine = new webllm.MLCEngine({ appConfig, initProgressCallback: report });
+      await engine.reload(id); ctxSize = SMALL_CONTEXT; forceSmall = true;
+    }
     loadedModel = id;
   })().finally(() => { loading = null; });
   return loading;
@@ -1360,7 +1367,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       if (stopFlag) { engine.interruptGenerate(); break; }
     }
     const answer = (clean(full) || '(Nexus had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
-    c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0;
+    c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0; send.restarted = false;
     track('msgs'); if (htmlBlocks(answer).length) track('pages');
     out.classList.remove('thinking'); setReply(out, answer);
     {   // speed readout: which model answered and how fast
@@ -1377,6 +1384,15 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     if (files.length && !pending.length) { pending = files; drawFiles(); }
     if (user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }   // failed questions don't count
     // Graphics-card errors (out of GPU memory, lost device): restart the engine smaller and try again by itself.
+    const disposed = /disposed/i.test(String(e?.message || e));
+    if (disposed && !e?.stopped && !send.restarted) {   // the engine broke: start a fresh one and try again once
+      send.restarted = true;
+      try { await engine?.unload(); } catch {}
+      engine = null; loadedModel = null; forceSmall = true;
+      out.previousElementSibling?.remove(); out.remove();
+      busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false;
+      return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
+    }
     const gpuErr = /GPU|mapAsync|device (was )?lost|out of memory|OOM|buffer/i.test(String(e?.message || e));
     if (gpuErr && !e?.stopped && gpuRetries < 3 && sel.value !== 'cpu') {
       gpuRetries++;
@@ -1390,7 +1406,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v8)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v9)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
@@ -1614,8 +1630,9 @@ async function runModel(msgs, max_tokens, onText, onWake) {
       gpuRetries = 0; return clean(full);
     } catch (e) {
       onProgress = null;
-      const gpuErr = /GPU|mapAsync|device (was )?lost|out of memory|OOM|buffer/i.test(String(e?.message || e));
+      const gpuErr = /GPU|mapAsync|device (was )?lost|out of memory|OOM|buffer|disposed/i.test(String(e?.message || e));
       if (!gpuErr || attempt >= 3 || sel.value === 'cpu') throw e;
+      if (/disposed/i.test(String(e?.message || e)) && attempt === 0) { try { await engine?.unload(); } catch {} engine = null; loadedModel = null; forceSmall = true; continue; }
       try { await engine?.unload(); } catch {}
       engine = null; loadedModel = null; forceSmall = true; useF32 = true; store.set('pika-small', true); store.set('pika-f32', true);
       if (attempt === 1) { sel.value = 'Qwen3.5-0.8B-q4f16_1-MLC'; store.set('pika-model', sel.value); }
@@ -1640,7 +1657,7 @@ async function askHelp(task, auto = false) {
     showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v8)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v9)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
