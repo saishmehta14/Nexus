@@ -445,7 +445,7 @@ body:not(.codeMode) #code{display:none}
     <div class="lv" id="gLv"></div>
     <p id="gBest" style="opacity:.8;font-size:14px;margin:0"></p>
     <label style="display:block;text-align:left;font-size:13px;font-weight:700;margin-top:10px">Your name for the leaderboard<input class="nm" id="gName" maxlength="20" autocomplete="off"></label>
-    <h3 style="margin:14px 0 0;color:#ef4444">🏆 Leaderboard</h3><table class="board" id="gBoard"></table>
+    <h3 style="margin:14px 0 0;color:#ef4444">🏆 Leaderboard <small id="gWhere" style="font-size:12px;color:#fff9;font-weight:600"></small></h3><table class="board" id="gBoard"></table>
   </div></div>
 </div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -789,14 +789,35 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   const keys = {}, COLS = ['#dc2626', '#16a34a', '#2563eb', '#a855f7', '#f59e0b', '#ec4899'];
   function size() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   const board = () => { try { return JSON.parse(localStorage.getItem('pika-game-board')) || []; } catch { return []; } };
-  let lastEntry = null;
+  let lastEntry = null, world = null;
+  /* Worldwide leaderboard in Firebase Firestore. Fill in the two settings from your Firebase project
+     (Project settings > General > Your apps > Web app). Left empty, the leaderboard stays on this computer. */
+  const FIREBASE = { apiKey: '', projectId: '' };
+  const FS = FIREBASE.projectId && `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
+  const num = f => +(f?.integerValue ?? f?.doubleValue ?? 0);
+  async function loadWorld() {
+    if (!FS) return;
+    try {
+      const r = await fetch(`${FS}:runQuery?key=${FIREBASE.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: 10 } }) });
+      if (!r.ok) throw new Error(r.status);
+      world = (await r.json()).filter(x => x.document).map(x => { const f = x.document.fields; return { id: num(f.id), name: f.name?.stringValue || '?', score: num(f.score), from: num(f.from), to: num(f.to) }; });
+    } catch { world = null; }
+    drawBoard();
+  }
+  async function postWorld(e) {
+    if (!FS) return;
+    const fields = { id: { integerValue: String(e.id) }, name: { stringValue: e.name }, score: { integerValue: String(e.score) }, from: { integerValue: String(e.from) }, to: { integerValue: String(e.to) }, ts: { timestampValue: new Date().toISOString() } };
+    try { await fetch(`${FS}/scores?key=${FIREBASE.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) }); } catch {}
+    await loadWorld();
+  }
   function drawBoard() {
-    const t = document.getElementById('gBoard'), b = board();
+    const t = document.getElementById('gBoard'), b = world || board();
+    document.getElementById('gWhere').textContent = world ? '🌍 Everyone, on every computer' : FS ? '(this computer: world board unreachable)' : '(this computer)';
     t.innerHTML = '<tr><th>#</th><th>Name</th><th class="n">Presents</th><th class="n">Level</th></tr>' + (b.length ? b.map((e, i) => `<tr${e.id === lastEntry ? ' class="me"' : ''}><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${esc(e.name)}</td><td class="n">${e.score}</td><td class="n">${e.from}→${e.to}</td></tr>`).join('') : '<tr><td colspan="4" style="opacity:.7">No scores yet. Be the first!</td></tr>');
   }
   function menu(msg) {
     const nm = document.getElementById('gName'); if (!nm.value) nm.value = localStorage.getItem('pika-game-name') || (user && !user.guest ? user.name : '');
-    drawBoard();
+    drawBoard(); loadWorld();
     document.getElementById('gMenu').hidden = false; if (msg) document.getElementById('gMsg').innerHTML = msg;
     const b = best(); document.getElementById('gBest').textContent = Object.keys(b).length ? 'Best: ' + [1, 2, 3, 4, 5].map(n => `L${n} ${b[n] || 0}`).join(' · ') : '';
   }
@@ -817,8 +838,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       lastEntry = Date.now(); const all = [...board(), { id: lastEntry, name, score: run.score, from: run.startLv + 1, to: run.lv + 1 }].sort((a, b) => b.score - a.score || b.to - a.to);
       rank = all.findIndex(e => e.id === lastEntry) + 1;
       try { localStorage.setItem('pika-game-board', JSON.stringify(all.slice(0, 10))); } catch {}
+      postWorld({ id: lastEntry, name, score: run.score, from: run.startLv + 1, to: run.lv + 1 });
     }
-    const msg = (rank && rank <= 10 ? `<b style="color:#facc15">🏆 You're #${rank} on the leaderboard!</b><br>` : '') + `<b style="font-size:22px">Game over!</b><br>You caught <b>${run.score}</b> present${run.score === 1 ? '' : 's'} and reached level <b>${run.lv + 1}</b>. Play again?`;
+    const msg = (!FS && rank && rank <= 10 ? `<b style="color:#facc15">🏆 You're #${rank} on the leaderboard!</b><br>` : '') + `<b style="font-size:22px">Game over!</b><br>You caught <b>${run.score}</b> present${run.score === 1 ? '' : 's'} and reached level <b>${run.lv + 1}</b>. Play again?`;
     run = null; menu(msg);
   }
   function hud() {
