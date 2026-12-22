@@ -25,8 +25,9 @@
 :root[data-bg=aurora]{color-scheme:dark;--bg:#04141a;--wall:radial-gradient(circle at 10% 15%,#10b98166,transparent 45%),radial-gradient(circle at 90% 22%,#22d3ee59,transparent 42%),radial-gradient(circle at 72% 90%,#8b5cf64d,transparent 45%),radial-gradient(circle at 18% 85%,#a3e63533,transparent 40%)}
 :root[data-bg=forest]{color-scheme:dark;--bg:#07150d;--wall:radial-gradient(circle at 10% 15%,#16a34a66,transparent 45%),radial-gradient(circle at 90% 22%,#65a30d4d,transparent 42%),radial-gradient(circle at 72% 90%,#0d948859,transparent 45%),radial-gradient(circle at 18% 85%,#facc1526,transparent 40%)}
 :root[data-bg=ember]{color-scheme:dark;--bg:#1a0806;--wall:radial-gradient(circle at 10% 15%,#dc262666,transparent 45%),radial-gradient(circle at 90% 22%,#f9731659,transparent 42%),radial-gradient(circle at 72% 90%,#be185d4d,transparent 45%),radial-gradient(circle at 18% 85%,#facc1533,transparent 40%)}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9;animation:snowfall linear infinite}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#gate>.card{position:relative;z-index:1}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9;animation:snowfall linear infinite}
 @keyframes snowfall{to{transform:translate(var(--drift),110vh)}}
 aside,.main{position:relative;z-index:1}
 :root[data-bg=galaxy]{color-scheme:dark;--bg:#140b26;--wall:radial-gradient(circle at 12% 15%,#7c3aed80,transparent 45%),radial-gradient(circle at 88% 22%,#a855f759,transparent 40%),radial-gradient(circle at 70% 90%,#4f46e559,transparent 45%),radial-gradient(circle at 20% 85%,#3b82f640,transparent 40%)}
@@ -640,17 +641,18 @@ try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'galaxy'); } catch { 
 /* ---------- Winter snow (December to February; turn off with the ❄️ button) ---------- */
 const WINTER = [11, 0, 1].includes(new Date().getMonth());
 function setSnow(on) {
-  document.getElementById('snow')?.remove();
+  document.querySelectorAll('.snow').forEach(x => x.remove());
   const btn = document.getElementById('snowBtn'); btn.setAttribute('aria-pressed', on); btn.textContent = on ? '❄️ Snow: on' : '❄️ Snow: off';
   if (!on) return;
-  const box = document.createElement('div'); box.id = 'snow'; box.setAttribute('aria-hidden', 'true');
-  const n = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : innerWidth < 700 ? 35 : 70;
+  const box = document.createElement('div'); box.id = 'snow'; box.className = 'snow'; box.setAttribute('aria-hidden', 'true');
+  const n = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : innerWidth < 700 ? 80 : 160;
   for (let k = 0; k < n; k++) {
     const f = document.createElement('i'), size = 2 + Math.random() * 4, dur = 8 + Math.random() * 12;
     f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${.4 + Math.random() * .5};animation-duration:${dur}s;animation-delay:${-Math.random() * dur}s;--drift:${(Math.random() * 80 - 40).toFixed(0)}px`;
     box.append(f);
   }
   document.body.prepend(box);
+  const g = box.cloneNode(true); g.removeAttribute('id'); document.getElementById('gate').prepend(g);   // snow on the sign-in screen too
 }
 document.getElementById('snowBtn').hidden = !WINTER;
 document.getElementById('snowBtn').onclick = () => { const on = !document.getElementById('snow'); try { localStorage.setItem('pika-snow', on); } catch {} setSnow(on); };
