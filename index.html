@@ -18,6 +18,17 @@
 :root[data-bg=ocean]{--wall:radial-gradient(circle at 10% 15%,#38bdf866,transparent 45%),radial-gradient(circle at 90% 25%,#14b8a659,transparent 42%),radial-gradient(circle at 70% 90%,#6366f14d,transparent 45%),radial-gradient(circle at 20% 85%,#a5f3fc66,transparent 42%)}
 :root[data-bg=sunset]{--wall:radial-gradient(circle at 10% 15%,#ff8a3d66,transparent 45%),radial-gradient(circle at 90% 20%,#ff5fa259,transparent 42%),radial-gradient(circle at 70% 92%,#a855f74d,transparent 45%),radial-gradient(circle at 20% 85%,#ffd16666,transparent 42%)}
 :root[data-bg=rainbow]{--wall:radial-gradient(circle at 50% 50%,var(--bg) 0,transparent 60%),linear-gradient(135deg,#ff6b6b4d,#ffd1664d 20%,#84cc164d 40%,#38bdf84d 60%,#a855f74d 80%,#ff5fa24d)}
+:root[data-bg=mint]{--wall:radial-gradient(circle at 10% 15%,#34d39966,transparent 45%),radial-gradient(circle at 90% 22%,#a7f3d066,transparent 42%),radial-gradient(circle at 72% 90%,#38bdf84d,transparent 45%),radial-gradient(circle at 18% 85%,#bef26455,transparent 40%)}
+:root[data-bg=lavender]{--wall:radial-gradient(circle at 10% 15%,#c4b5fd80,transparent 45%),radial-gradient(circle at 90% 22%,#f0abfc59,transparent 42%),radial-gradient(circle at 72% 90%,#a5b4fc66,transparent 45%),radial-gradient(circle at 18% 85%,#e9d5ff80,transparent 40%)}
+:root[data-bg=peach]{--wall:radial-gradient(circle at 10% 15%,#fdba7480,transparent 45%),radial-gradient(circle at 90% 22%,#fda4af66,transparent 42%),radial-gradient(circle at 72% 90%,#fde68a80,transparent 45%),radial-gradient(circle at 18% 85%,#fb923c40,transparent 40%)}
+:root[data-bg=midnight]{color-scheme:dark;--bg:#070d1f;--wall:radial-gradient(circle at 10% 15%,#1d4ed880,transparent 45%),radial-gradient(circle at 90% 22%,#0ea5e94d,transparent 42%),radial-gradient(circle at 72% 90%,#6366f159,transparent 45%),radial-gradient(circle at 18% 85%,#22d3ee33,transparent 40%)}
+:root[data-bg=aurora]{color-scheme:dark;--bg:#04141a;--wall:radial-gradient(circle at 10% 15%,#10b98166,transparent 45%),radial-gradient(circle at 90% 22%,#22d3ee59,transparent 42%),radial-gradient(circle at 72% 90%,#8b5cf64d,transparent 45%),radial-gradient(circle at 18% 85%,#a3e63533,transparent 40%)}
+:root[data-bg=forest]{color-scheme:dark;--bg:#07150d;--wall:radial-gradient(circle at 10% 15%,#16a34a66,transparent 45%),radial-gradient(circle at 90% 22%,#65a30d4d,transparent 42%),radial-gradient(circle at 72% 90%,#0d948859,transparent 45%),radial-gradient(circle at 18% 85%,#facc1526,transparent 40%)}
+:root[data-bg=ember]{color-scheme:dark;--bg:#1a0806;--wall:radial-gradient(circle at 10% 15%,#dc262666,transparent 45%),radial-gradient(circle at 90% 22%,#f9731659,transparent 42%),radial-gradient(circle at 72% 90%,#be185d4d,transparent 45%),radial-gradient(circle at 18% 85%,#facc1533,transparent 40%)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9;animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translate(var(--drift),110vh)}}
+aside,.main{position:relative;z-index:1}
 :root[data-bg=galaxy]{color-scheme:dark;--bg:#140b26;--wall:radial-gradient(circle at 12% 15%,#7c3aed80,transparent 45%),radial-gradient(circle at 88% 22%,#a855f759,transparent 40%),radial-gradient(circle at 70% 90%,#4f46e559,transparent 45%),radial-gradient(circle at 20% 85%,#3b82f640,transparent 40%)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -479,7 +490,7 @@ body:not(.codeMode) #code{display:none}
   <div id="projs"></div>
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
-  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
+  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
   <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
@@ -605,7 +616,14 @@ const BGS = [
   ['ocean', 'Ocean', 'linear-gradient(135deg,#38bdf8,#14b8a6,#6366f1,#a5f3fc)'],
   ['sunset', 'Sunset', 'linear-gradient(135deg,#ff8a3d,#ff5fa2,#a855f7,#ffd166)'],
   ['rainbow', 'Rainbow', 'linear-gradient(135deg,#ff6b6b,#ffd166,#84cc16,#38bdf8,#a855f7)'],
-  ['galaxy', 'Galaxy (dark)', 'linear-gradient(135deg,#120d1f,#8b5cf6,#ff5fa2,#14b8a6)'],
+  ['mint', 'Mint', 'linear-gradient(135deg,#34d399,#a7f3d0,#38bdf8,#bef264)'],
+  ['lavender', 'Lavender', 'linear-gradient(135deg,#c4b5fd,#f0abfc,#a5b4fc,#e9d5ff)'],
+  ['peach', 'Peach', 'linear-gradient(135deg,#fdba74,#fda4af,#fde68a,#fb923c)'],
+  ['galaxy', 'Dark purple', 'linear-gradient(135deg,#140b26,#7c3aed,#a855f7,#3b82f6)'],
+  ['midnight', 'Midnight blue (dark)', 'linear-gradient(135deg,#070d1f,#1d4ed8,#0ea5e9,#6366f1)'],
+  ['aurora', 'Aurora (dark)', 'linear-gradient(135deg,#04141a,#10b981,#22d3ee,#8b5cf6)'],
+  ['forest', 'Forest (dark)', 'linear-gradient(135deg,#07150d,#16a34a,#65a30d,#0d9488)'],
+  ['ember', 'Ember (dark)', 'linear-gradient(135deg,#1a0806,#dc2626,#f97316,#be185d)'],
 ];
 function setBg(name) {
   if (name === 'sunshine') delete document.documentElement.dataset.bg; else document.documentElement.dataset.bg = name;
@@ -618,6 +636,25 @@ for (const [id, label, sw] of BGS) {
   b.onclick = () => setBg(id); document.querySelector('.bgs').append(b);
 }
 try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'galaxy'); } catch { setBg('galaxy'); }
+
+/* ---------- Winter snow (December to February; turn off with the ❄️ button) ---------- */
+const WINTER = [11, 0, 1].includes(new Date().getMonth());
+function setSnow(on) {
+  document.getElementById('snow')?.remove();
+  const btn = document.getElementById('snowBtn'); btn.setAttribute('aria-pressed', on); btn.textContent = on ? '❄️ Snow: on' : '❄️ Snow: off';
+  if (!on) return;
+  const box = document.createElement('div'); box.id = 'snow'; box.setAttribute('aria-hidden', 'true');
+  const n = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : innerWidth < 700 ? 35 : 70;
+  for (let k = 0; k < n; k++) {
+    const f = document.createElement('i'), size = 2 + Math.random() * 4, dur = 8 + Math.random() * 12;
+    f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${.4 + Math.random() * .5};animation-duration:${dur}s;animation-delay:${-Math.random() * dur}s;--drift:${(Math.random() * 80 - 40).toFixed(0)}px`;
+    box.append(f);
+  }
+  document.body.prepend(box);
+}
+document.getElementById('snowBtn').hidden = !WINTER;
+document.getElementById('snowBtn').onclick = () => { const on = !document.getElementById('snow'); try { localStorage.setItem('pika-snow', on); } catch {} setSnow(on); };
+if (WINTER) { let v = null; try { v = localStorage.getItem('pika-snow'); } catch {} setSnow(v !== 'false'); }
 
 /* ---------- Storage ---------- */
 const store = {
@@ -1445,7 +1482,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v14)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v15)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
@@ -1696,7 +1733,7 @@ async function askHelp(task, auto = false) {
     showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v14)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v15)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
