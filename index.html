@@ -146,6 +146,7 @@ aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transpa
 .chat:hover{background:light-dark(#ffe79a,#2f2642)}
 .chat.on{background:light-dark(#ffe07a,#3b2f55)}
 .bgs{display:flex;flex-wrap:wrap;gap:8px}
+#prof .set .tog{display:inline-flex;width:auto!important;margin-right:6px}
 .bgs button{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);background:var(--sw)}
 .bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--violet)}
 .set{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:700}
@@ -595,6 +596,7 @@ body:not(.codeMode) #code{display:none}
   <div class="mwin pwin">
     <div class="mhead"><span class="av-me big" id="profAv"></span><div style="flex:1;min-width:0"><h2 id="profTitle" class="grad"></h2><div class="msub" id="profSub" style="margin:0"></div></div><button type="button" id="profClose" class="ghost">✕ Close</button></div>
 
+    <h3 class="psec" id="bgLabel">🎨 Background</h3><div class="set" style="margin:0 0 14px"><div class="bgs" role="group" aria-labelledby="bgLabel"></div><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><button type="button" class="tog" id="santaBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎅 Santa: on</button><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
     <h3 class="psec">📊 Your usage</h3>
     <div class="tiles4" id="uTiles"></div>
     <div class="uchart">
@@ -662,7 +664,6 @@ body:not(.codeMode) #code{display:none}
   <div id="projs"></div>
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
-  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><button type="button" class="tog" id="santaBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎅 Santa: on</button><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
   <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
