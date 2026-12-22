@@ -146,6 +146,10 @@ aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transpa
 .chat:hover{background:light-dark(#ffe79a,#2f2642)}
 .chat.on{background:light-dark(#ffe07a,#3b2f55)}
 .bgs{display:flex;flex-wrap:wrap;gap:8px}
+#queue{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:800px;margin:0 auto 6px;padding:0 12px}
+#queue[hidden]{display:none}
+.qchip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--violet);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}
+.qchip button{min-height:22px;width:22px;padding:0;border-radius:50%;border:0;background:transparent;cursor:pointer;font-size:12px}
 .bgs button{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);background:var(--sw)}
 .bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--violet)}
 .set{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:700}
@@ -675,7 +679,8 @@ body:not(.codeMode) #code{display:none}
   <div class="top"><button id="menu" type="button" aria-label="Open chats" style="width:44px;font-size:22px">☰</button><svg width="32" height="32"><use href="#mascot"/></svg><b>Nexus</b><button type="button" class="giftBtn" data-game title="Christmas games" aria-label="Christmas games">🎁</button></div>
   <main id="scroller"><div id="log"></div></main>
   <div class="xcount inapp" role="status">🎄 <span class="t"></span></div>
-  <form id="f">
+  <div id="queue" hidden></div>
+<form id="f">
     <div class="box">
       <div id="files"></div>
       <div class="row">
@@ -2632,8 +2637,22 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && $('prof').classList
 /* ---------- Controls ---------- */
 function fit() { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 200) + 'px'; }
 t.addEventListener('input', fit);
-t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(t.value); } });
-$('f').addEventListener('submit', e => { e.preventDefault(); busy ? (stopFlag = true) : send(t.value); });
+t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (busy) { if (t.value.trim()) $('f').requestSubmit(); } else send(t.value); } });
+/* Prompt queue: type while Nexus is busy and press Enter; it runs your messages one after another. */
+let queue = [];
+function drawQueue() {
+  const q = $('queue'); q.hidden = !queue.length; q.innerHTML = queue.length ? '<small>⏳ Up next:</small>' : '';
+  queue.forEach((m, i) => { const c = document.createElement('span'); c.className = 'qchip'; c.textContent = (i + 1) + '. ' + (m.length > 50 ? m.slice(0, 50) + '…' : m);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove from queue'); x.onclick = () => { queue.splice(i, 1); drawQueue(); };
+    c.append(x); q.append(c); });
+}
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  if (busy && t.value.trim()) { queue.push(t.value.trim()); t.value = ''; fit(); drawQueue(); go.textContent = '■'; go.setAttribute('aria-label', 'Stop'); return; }
+  busy ? (stopFlag = true) : send(t.value);
+});
+setInterval(() => { if (!busy && queue.length) { const m = queue.shift(); drawQueue(); send(m); } }, 400);
+t.addEventListener('input', () => { if (busy) { go.textContent = t.value.trim() ? '+' : '■'; go.setAttribute('aria-label', t.value.trim() ? 'Add to queue' : 'Stop'); } });
 for (const id of ['think', 'web']) $(id).addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
 $('newChat').addEventListener('click', () => { if (busy) return; cur = null; activeProject = null; view = 'chat'; render(); setMode(false); });
 $('menu').addEventListener('click', () => document.body.classList.toggle('menu'));
