@@ -58,6 +58,17 @@ body>.xtree{top:14px;bottom:auto;right:14px;width:min(150px,16vw)}
 .xcount .t{font-variant-numeric:tabular-nums}
 #gate>.card{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.xtree .light,.xtree .topstar{animation:none}}
+#game{position:fixed;inset:0;z-index:70;display:none;background:linear-gradient(#050a1c,#0b1633);color:#fff;font-family:Nunito,system-ui,sans-serif}
+#game.on{display:block}
+#game canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+#game .hud{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:18px;font-weight:800;font-size:18px;pointer-events:none;text-shadow:0 2px 6px #000}
+#game .x{position:absolute;top:10px;right:12px;z-index:2;background:#000;color:#ef4444;border:2px solid #dc2626;border-radius:999px;font-weight:800;padding:6px 14px;cursor:pointer}
+#game .menu{position:absolute;inset:0;display:grid;place-items:center;z-index:1;background:#0009}
+#game .menu .box{background:#12101d;border:2px solid #dc2626;border-radius:20px;padding:24px 28px;text-align:center;max-width:420px}
+#game .menu h2{margin:.1em 0;font:700 30px Fredoka,sans-serif;color:#ef4444}
+#game .lv{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+#game .lv button{width:64px;height:64px;border-radius:14px;border:0;font:800 22px Nunito,sans-serif;color:#fff;cursor:pointer;line-height:1}
+#game .lv button small{display:block;font-size:10px;font-weight:700;margin-top:2px}
 :root[data-bg=galaxy]{color-scheme:dark;--bg:#140b26;--wall:radial-gradient(circle at 12% 15%,#7c3aed80,transparent 45%),radial-gradient(circle at 88% 22%,#a855f759,transparent 40%),radial-gradient(circle at 70% 90%,#4f46e559,transparent 45%),radial-gradient(circle at 20% 85%,#3b82f640,transparent 40%)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -414,6 +425,18 @@ body:not(.codeMode) #code{display:none}
 <rect x="40" y="262" width="34" height="28" rx="3" fill="#dc2626"/><rect x="54" y="262" width="6" height="28" fill="#fde68a"/>
 <rect x="128" y="268" width="30" height="22" rx="3" fill="#2563eb"/><rect x="140" y="268" width="6" height="22" fill="#fde68a"/></svg>
 <div class="xcount" id="xsign" role="status" aria-live="off">🎄 <span class="t"></span></div>
+<div id="game" role="dialog" aria-label="Catch Santa's presents game">
+  <canvas id="gameCv"></canvas>
+  <div class="hud"><span id="gLevel"></span><span id="gScore"></span><span id="gLives"></span></div>
+  <button type="button" class="x" id="gClose">✕ Close</button>
+  <div class="menu" id="gMenu"><div class="box">
+    <h2>🎅 Catch Santa's presents!</h2>
+    <p id="gMsg">Santa is dropping presents. Move your sack with the mouse, your finger or the ← → keys and catch as many as you can. Miss 5 and the game ends. Catch 15 to go up a level.</p>
+    <p style="margin:0;font-weight:700">Pick a level</p>
+    <div class="lv" id="gLv"></div>
+    <p id="gBest" style="opacity:.8;font-size:14px;margin:0"></p>
+  </div></div>
+</div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="card">
     <svg class="bob" width="88" height="88"><use href="#mascot"/></svg>
@@ -529,7 +552,7 @@ body:not(.codeMode) #code{display:none}
   <div id="projs"></div>
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
-  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
+  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎁 Catch presents</button><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
   <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
@@ -739,6 +762,99 @@ function flySanta() {
   setTimeout(() => { clearInterval(drop); s.remove(); }, 16100);
 }
 setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
+
+/* ---------- Game: catch Santa's presents (levels 1 to 5) ---------- */
+{
+  const G = document.getElementById('game'), cv = document.getElementById('gameCv'), cx = cv.getContext('2d');
+  const LV = [ // fall speed (screen heights per second), seconds between drops, Santa speed
+    { fall: .22, every: 1.3, santa: .12, c: '#16a34a', name: 'Easy' },
+    { fall: .32, every: 1.0, santa: .17, c: '#2563eb', name: 'Normal' },
+    { fall: .45, every: .78, santa: .23, c: '#a855f7', name: 'Hard' },
+    { fall: .62, every: .58, santa: .3, c: '#ea580c', name: 'Expert' },
+    { fall: .95, every: .36, santa: .45, c: '#dc2626', name: 'SUPER FAST' },
+  ];
+  const best = () => { try { return JSON.parse(localStorage.getItem('pika-game-best')) || {}; } catch { return {}; } };
+  let W, H, dpr, run = null, raf = 0;
+  const keys = {}, COLS = ['#dc2626', '#16a34a', '#2563eb', '#a855f7', '#f59e0b', '#ec4899'];
+  function size() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function menu(msg) {
+    document.getElementById('gMenu').hidden = false; if (msg) document.getElementById('gMsg').innerHTML = msg;
+    const b = best(); document.getElementById('gBest').textContent = Object.keys(b).length ? 'Best: ' + [1, 2, 3, 4, 5].map(n => `L${n} ${b[n] || 0}`).join(' · ') : '';
+  }
+  const lvBox = document.getElementById('gLv');
+  LV.forEach((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = l.c; b.innerHTML = `${i + 1}<small>${l.name}</small>`; b.onclick = () => start(i); lvBox.append(b); });
+  function start(i) {
+    document.getElementById('gMenu').hidden = true;
+    run = { lv: i, startLv: i, score: 0, caught: 0, lives: 5, gifts: [], pops: [], sx: -120, sdir: 1, next: .6, px: W / 2, last: performance.now() };
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function over() {
+    const b = best(), k = run.startLv + 1;
+    if (run.score > (b[k] || 0)) { b[k] = run.score; try { localStorage.setItem('pika-game-best', JSON.stringify(b)); } catch {} }
+    const msg = `<b style="font-size:22px">Game over!</b><br>You caught <b>${run.score}</b> present${run.score === 1 ? '' : 's'} and reached level <b>${run.lv + 1}</b>. Play again?`;
+    run = null; menu(msg);
+  }
+  function hud() {
+    document.getElementById('gLevel').textContent = run ? `Level ${run.lv + 1} · ${LV[run.lv].name}` : '';
+    document.getElementById('gScore').textContent = run ? `🎁 ${run.score}` : '';
+    document.getElementById('gLives').textContent = run ? '❤️'.repeat(run.lives) + '🖤'.repeat(5 - run.lives) : '';
+  }
+  function gift(x, y, s, c, r) {
+    cx.save(); cx.translate(x, y); cx.rotate(r); cx.fillStyle = c; cx.fillRect(-s / 2, -s / 2 + s * .15, s, s * .85);
+    cx.fillRect(-s * .55, -s / 2, s * 1.1, s * .25); cx.fillStyle = '#fde68a'; cx.fillRect(-s * .09, -s / 2, s * .18, s);
+    cx.strokeStyle = '#fde68a'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(-s * .2, -s / 2 - 4, s * .18, s * .12, 0, 0, 7); cx.stroke();
+    cx.beginPath(); cx.ellipse(s * .2, -s / 2 - 4, s * .18, s * .12, 0, 0, 7); cx.stroke(); cx.restore();
+  }
+  function santa(x, y, dir) {
+    cx.save(); cx.translate(x, y); cx.scale(dir, 1); cx.font = '44px serif'; cx.textBaseline = 'middle'; cx.textAlign = 'right';
+    cx.fillText('🛷', 0, 4); cx.fillText('🎅', -4, -14); cx.fillText('🦌🦌🦌', 150, 0); cx.restore();
+  }
+  function sack(x) {
+    const y = H - 70; cx.fillStyle = '#7c2d12'; cx.beginPath(); cx.moveTo(x - 55, y); cx.quadraticCurveTo(x - 62, y + 55, x, y + 58); cx.quadraticCurveTo(x + 62, y + 55, x + 55, y); cx.closePath(); cx.fill();
+    cx.fillStyle = '#dc2626'; cx.fillRect(x - 58, y - 8, 116, 14); cx.fillStyle = '#fff'; cx.fillRect(x - 58, y - 12, 116, 6);
+  }
+  function loop(now) {
+    if (!run) return;
+    const dt = Math.min(.05, (now - run.last) / 1000); run.last = now; const L = LV[run.lv];
+    if (keys.ArrowLeft) run.px -= 700 * dt; if (keys.ArrowRight) run.px += 700 * dt; run.px = Math.max(55, Math.min(W - 55, run.px));
+    run.sx += run.sdir * L.santa * W * dt * 1.6; if (run.sx > W + 150) run.sdir = -1; if (run.sx < -150) run.sdir = 1;
+    run.next -= dt;
+    if (run.next <= 0 && run.sx > 30 && run.sx < W - 30) { run.next = L.every * (.75 + Math.random() * .5); run.gifts.push({ x: run.sx - run.sdir * 20, y: 110, r: 0, vr: (Math.random() - .5) * 4, c: COLS[Math.floor(Math.random() * COLS.length)], s: 30 + Math.random() * 10, vx: (Math.random() - .5) * 40 }); }
+    for (const g of run.gifts) { g.y += L.fall * H * dt; g.x += g.vx * dt; g.r += g.vr * dt; }
+    const sy = H - 70;
+    run.gifts = run.gifts.filter(g => {
+      if (g.y > sy - 10 && g.y < sy + 30 && Math.abs(g.x - run.px) < 62) {
+        run.score++; run.caught++; run.pops.push({ x: g.x, y: sy - 20, t: 0, txt: '+1' });
+        if (run.caught >= 15 && run.lv < 4) { run.lv++; run.caught = 0; run.pops.push({ x: W / 2, y: H / 2, t: 0, txt: `Level ${run.lv + 1}!`, big: true }); }
+        return false;
+      }
+      if (g.y > H + 40) { run.lives--; run.pops.push({ x: Math.min(W - 60, Math.max(60, g.x)), y: H - 30, t: 0, txt: 'Missed!' }); return false; }
+      return true;
+    });
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = '#fff'; cx.globalAlpha = .5;
+    for (let k = 0; k < 60; k++) { const x = (k * 137.5 + now * .02 * (1 + k % 3)) % W, y = (k * 97 + now * .04 * (1 + k % 4)) % H; cx.beginPath(); cx.arc(x, y, 1 + k % 3, 0, 7); cx.fill(); }
+    cx.globalAlpha = 1; cx.fillStyle = '#e8f0ff'; cx.fillRect(0, H - 14, W, 14);
+    santa(run.sx, 90, run.sdir);
+    for (const g of run.gifts) gift(g.x, g.y, g.s, g.c, g.r);
+    sack(run.px);
+    cx.textAlign = 'center';
+    for (const pp of run.pops) { pp.t += dt; cx.globalAlpha = Math.max(0, 1 - pp.t); cx.fillStyle = pp.txt === 'Missed!' ? '#ef4444' : '#facc15'; cx.font = `800 ${pp.big ? 48 : 22}px Nunito,sans-serif`; cx.fillText(pp.txt, pp.x, pp.y - pp.t * 40); }
+    cx.textAlign = 'start'; cx.globalAlpha = 1;
+    run.pops = run.pops.filter(pp => pp.t < 1);
+    hud();
+    if (run.lives <= 0) return over();
+    raf = requestAnimationFrame(loop);
+  }
+  const move = e => { if (run) run.px = e.clientX; };
+  cv.addEventListener('pointermove', move); cv.addEventListener('pointerdown', move);
+  addEventListener('keydown', e => { if (!G.classList.contains('on')) return; if (e.key === 'Escape') close(); keys[e.key] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+  addEventListener('keyup', e => { keys[e.key] = false; });
+  addEventListener('resize', () => { if (G.classList.contains('on')) size(); });
+  function close() { run = null; cancelAnimationFrame(raf); G.classList.remove('on'); }
+  document.getElementById('gClose').onclick = close;
+  document.getElementById('gameBtn').onclick = () => { size(); G.classList.add('on'); cx.clearRect(0, 0, W, H); hud(); menu(); };
+}
 let snowMode = 'on';
 document.getElementById('snowBtn').onclick = () => { snowMode = { on: 'blizzard', blizzard: 'off', off: 'on' }[snowMode]; try { localStorage.setItem('pika-snow', snowMode); } catch {} setSnow(snowMode === 'off' ? false : snowMode); };
 if (WINTER) { let v = null; try { v = localStorage.getItem('pika-snow'); } catch {} snowMode = v === 'false' || v === 'off' ? 'off' : v === 'blizzard' ? 'blizzard' : 'on'; setSnow(snowMode === 'off' ? false : snowMode); }
