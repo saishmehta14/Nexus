@@ -111,6 +111,12 @@ body:not(:has(#gate.on)) #xsign{display:none}
 .wbox .wgames{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .wbox .wgames button{background:#fff;border:2px solid #93c5fd;border-radius:14px;padding:8px 12px;font:700 14px Nunito,sans-serif;color:#0f172a;cursor:pointer}
 .wbox .wgames button:hover{border-color:#2563eb}
+#game .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(330px,84vw)}
+#game .tcell{aspect-ratio:1;border-radius:14px;border:2px solid #dc2626;background:#12101d;font-size:clamp(36px,11vw,60px);cursor:pointer}
+#game .tcell:hover:empty{background:#1f1a33}
+#game .jgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:min(320px,80vw)}
+#game .bell{aspect-ratio:1;border-radius:24px;border:0;background:var(--c);font-size:clamp(40px,12vw,64px);cursor:pointer;opacity:.55;transition:opacity .1s,transform .1s}
+#game .bell.lit{opacity:1;transform:scale(1.08);box-shadow:0 0 30px var(--c)}
 :root[data-bg=galaxy]{color-scheme:dark;--bg:#140b26;--wall:radial-gradient(circle at 12% 15%,#7c3aed80,transparent 45%),radial-gradient(circle at 88% 22%,#a855f759,transparent 40%),radial-gradient(circle at 70% 90%,#4f46e559,transparent 45%),radial-gradient(circle at 20% 85%,#3b82f640,transparent 40%)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -481,6 +487,9 @@ body:not(.codeMode) #code{display:none}
         <button type="button" id="gGoPop"><span>🎈</span><b>Ornament Pop</b><small id="gHubPop"></small></button>
         <button type="button" id="gGoWhack"><span>⛄</span><b>Whack-a-Snowman</b><small id="gHubWhack"></small></button>
         <button type="button" id="gGoWords"><span>🔤</span><b>Christmas Word Scramble</b><small id="gHubWords"></small></button>
+        <button type="button" id="gGoRun"><span>🦌</span><b>Reindeer Run</b><small id="gHubRun"></small></button>
+        <button type="button" id="gGoTtt"><span>❌</span><b>Santa vs Snowman</b><small id="gHubTtt"></small></button>
+        <button type="button" id="gGoJingle"><span>🔔</span><b>Jingle Bells</b><small id="gHubJingle"></small></button>
       </div>
     </div>
     <div id="gCatch" hidden>
@@ -515,6 +524,19 @@ body:not(.codeMode) #code{display:none}
     <form id="gWsForm" class="wsf"><input id="gWsIn" autocomplete="off" aria-label="Your answer" placeholder="Type the word"><button type="submit">Check</button><button type="button" id="gWsHintBtn">💡 Hint</button><button type="button" id="gWsSkip">Skip</button></form>
     <p id="gWsMsg" style="font-weight:800;min-height:1.4em"></p>
     <div class="mbtns" id="gWsEnd" hidden><button type="button" id="gWsAgain">🔄 New game</button><button type="button" id="gWsBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gTtt" hidden>
+    <h2>❌ Santa vs Snowman</h2>
+    <p id="gTttInfo"></p>
+    <div class="tgrid" id="gTttGrid"></div>
+    <div class="mbtns"><button type="button" id="gTttAgain">🔄 New game</button><button type="button" id="gTttBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gJingle" hidden>
+    <h2>🔔 Jingle Bells</h2>
+    <p>The bells ring a pattern. Ring them back in the same order. Each round adds one more bell!</p>
+    <p id="gJbInfo" style="font-weight:800;min-height:1.4em"></p>
+    <div class="jgrid" id="gJbGrid"></div>
+    <div class="mbtns"><button type="button" id="gJbAgain">🔄 New game</button><button type="button" id="gJbBack">← All games</button></div>
   </div>
   <div class="menu" id="gPopEnd" hidden><div class="box">
     <h2>🎈 Ornament Pop</h2><p id="gPopMsg"></p>
@@ -875,13 +897,16 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     $g('gMenu').hidden = name === 'none'; $g('gHub').hidden = name !== 'hub'; $g('gCatch').hidden = name !== 'catch';
     if (name === 'hub') drawHub();
   }
-  function stopAll() { run = null; pop = null; wh = null; ws = null; cancelAnimationFrame(raf); for (const id of ['gMemory', 'gWhack', 'gWords']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
+  function stopAll() { run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); for (const id of ['gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
   function drawHub() {
     const best = getJ('pika-game-best', {}), top = Math.max(0, ...Object.values(best));
     $g('gHubCatch').textContent = top ? `Best: ${top} presents` : '10 levels · leaderboard';
     const m = getJ('pika-mem-best', 0); $g('gHubMem').textContent = m ? `Best: ${m} moves` : 'Match the pairs';
     const p = getJ('pika-pop-best', 0); $g('gHubPop').textContent = p ? `Best: ${p} points` : '30 seconds · avoid the coal';
     const w = getJ('pika-whack-best', 0); $g('gHubWhack').textContent = w ? `Best: ${w} points` : 'Quick taps · 30 seconds';
+    const rb = getJ('pika-run-best', 0); $g('gHubRun').textContent = rb ? `Best: ${rb} metres` : 'Jump over snowmen and presents';
+    const tt = getJ('pika-ttt', null); $g('gHubTtt').textContent = tt ? `Wins ${tt.w} · Losses ${tt.l} · Draws ${tt.d}` : 'Tic-tac-toe against the snowman';
+    const jbb = getJ('pika-jingle-best', 0); $g('gHubJingle').textContent = jbb ? `Best: ${jbb} rounds` : 'Remember the bell pattern';
     const ww = getJ('pika-words-best', 0); $g('gHubWords').textContent = ww ? `Best: ${ww} / 30` : 'Unscramble 10 Christmas words';
   }
 
@@ -1053,6 +1078,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   /* ===== Ornament Pop ===== */
   function startPop() {
     view('none'); stopAll(); cv.style.cursor = 'crosshair';
+    $g('gPopEnd').querySelector('h2').textContent = '🎈 Ornament Pop'; $g('gPopAgain').onclick = () => { $g('gPopEnd').hidden = true; startPop(); };
     pop = { score: 0, left: 30, items: [], pops: [], next: .3, last: performance.now() };
     raf = requestAnimationFrame(popLoop);
   }
@@ -1086,6 +1112,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const best = getJ('pika-pop-best', 0), nb = pop.score > best; if (nb) setJ('pika-pop-best', pop.score);
       const s = pop.score; pop = null; hud();
       $g('gPopMsg').innerHTML = `<b style="font-size:22px">Time's up!</b><br>You scored <b>${s}</b> point${s === 1 ? '' : 's'}.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`;
+      $g('gPopEnd').querySelector('h2').textContent = '🎈 Ornament Pop'; $g('gPopAgain').onclick = () => { $g('gPopEnd').hidden = true; startPop(); };
       $g('gPopEnd').hidden = false; return;
     }
     raf = requestAnimationFrame(popLoop);
@@ -1185,10 +1212,126 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gWsAgain').onclick = startWords;
   $g('gWsBack').onclick = () => { ws = null; $g('gWords').hidden = true; view('hub'); };
 
+  /* ===== Reindeer Run: jump over snowmen and presents ===== */
+  let rr = null;
+  function startRun() {
+    view('none'); stopAll(); cv.style.cursor = 'pointer';
+    rr = { y: 0, vy: 0, obs: [], next: 1.2, speed: 330, dist: 0, last: performance.now(), dead: false, pops: [] };
+    raf = requestAnimationFrame(runLoop);
+  }
+  function rrJump() { if (rr && rr.y === 0) rr.vy = 720; }
+  function runLoop(now) {
+    if (!rr) return;
+    const dt = Math.min(.04, (now - rr.last) / 1000); rr.last = now;
+    const ground = H - 80, rx = Math.min(160, W * .2);
+    rr.speed += 9 * dt; rr.dist += rr.speed * dt;
+    rr.vy -= 2000 * dt; rr.y = Math.max(0, rr.y + rr.vy * dt); if (rr.y === 0) rr.vy = 0;
+    rr.next -= dt;
+    if (rr.next <= 0) {
+      const e = ['⛄', '🎁', '🎄', '🪨'][Math.floor(Math.random() * 4)], big = e === '🎄';
+      rr.obs.push({ x: W + 40, e, s: big ? 54 : 42 });
+      rr.next = Math.max(.55, 1.5 - rr.speed / 900) * (.7 + Math.random() * .8);
+    }
+    for (const o of rr.obs) o.x -= rr.speed * dt;
+    rr.obs = rr.obs.filter(o => o.x > -60);
+    snowBg(now);
+    cx.fillStyle = '#e8f0ff'; cx.fillRect(0, ground + 20, W, H - ground);
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    for (const o of rr.obs) { cx.font = `${o.s}px serif`; cx.fillText(o.e, o.x, ground - o.s / 2 + 22); }
+    cx.save(); cx.translate(rx, ground - rr.y); cx.scale(-1, 1); cx.font = '58px serif'; cx.fillText('🦌', 0, -6); cx.restore();
+    cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
+    const score = Math.floor(rr.dist / 40);
+    $g('gLevel').textContent = '🦌 Reindeer Run'; $g('gScore').textContent = `⭐ ${score}`; $g('gLives').textContent = 'Space / ↑ / tap to jump';
+    for (const o of rr.obs) {   // hit test: reindeer box vs obstacle box
+      if (Math.abs(o.x - rx) < (o.s * .45 + 18) && rr.y < o.s * .8) {
+        const best = getJ('pika-run-best', 0), nb = score > best; if (nb) setJ('pika-run-best', score);
+        rr = null; hud();
+        return endScreen('🦌 Reindeer Run', `<b style="font-size:22px">Bonk! 💥</b><br>You ran <b>${score}</b> metres.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`, startRun);
+      }
+    }
+    raf = requestAnimationFrame(runLoop);
+  }
+
+  /* ===== Santa vs Snowman (tic-tac-toe against the computer) ===== */
+  let ttt = null;
+  const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  const winner = b => { for (const [a, c, d] of LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.every(Boolean) ? 'draw' : null; };
+  function startTtt() {
+    view('none'); stopAll(); $g('gTtt').hidden = false;
+    ttt = { b: Array(9).fill(null), over: false }; tttDraw('Your turn: you are 🎅. Get three in a row!');
+  }
+  function tttDraw(msg) {
+    const sc = getJ('pika-ttt', { w: 0, l: 0, d: 0 });
+    $g('gTttInfo').innerHTML = `${msg}<br><small>Wins ${sc.w} · Losses ${sc.l} · Draws ${sc.d}</small>`;
+    const g = $g('gTttGrid'); g.innerHTML = '';
+    ttt.b.forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tcell'; b.textContent = v === 'X' ? '🎅' : v === 'O' ? '⛄' : ''; b.setAttribute('aria-label', v ? (v === 'X' ? 'Santa' : 'Snowman') : 'Empty square ' + (i + 1)); b.onclick = () => tttMove(i); g.append(b); });
+  }
+  function tttEnd(w) {
+    ttt.over = true; const sc = getJ('pika-ttt', { w: 0, l: 0, d: 0 });
+    if (w === 'X') sc.w++; else if (w === 'O') sc.l++; else sc.d++; setJ('pika-ttt', sc);
+    tttDraw(w === 'X' ? '🎉 You win! Santa beats the snowman!' : w === 'O' ? '⛄ The snowman wins this time!' : '🤝 It\'s a draw!');
+  }
+  function tttMove(i) {
+    if (!ttt || ttt.over || ttt.b[i]) return;
+    ttt.b[i] = 'X'; let w = winner(ttt.b); if (w) return tttEnd(w);
+    // The snowman: win if it can, block you, take the middle, otherwise a corner or anything. Sometimes it slips up.
+    const free = ttt.b.map((v, k) => v ? -1 : k).filter(k => k >= 0);
+    const finds = p => free.find(k => { const t = [...ttt.b]; t[k] = p; return winner(t) === p; });
+    let m = finds('O'); if (m === undefined && Math.random() > .15) m = finds('X');
+    if (m === undefined) m = ttt.b[4] ? undefined : 4;
+    if (m === undefined) { const corners = [0, 2, 6, 8].filter(k => !ttt.b[k]); m = corners.length && Math.random() > .3 ? corners[Math.floor(Math.random() * corners.length)] : free[Math.floor(Math.random() * free.length)]; }
+    ttt.b[m] = 'O'; w = winner(ttt.b); if (w) return tttEnd(w);
+    tttDraw('Your turn!');
+  }
+  $g('gTttAgain').onclick = startTtt;
+  $g('gTttBack').onclick = () => { ttt = null; $g('gTtt').hidden = true; view('hub'); };
+
+  /* ===== Jingle Bells: repeat the bell pattern ===== */
+  let jb = null, actx = null;
+  const BELLS = [['#dc2626', 523], ['#16a34a', 659], ['#2563eb', 784], ['#eab308', 1047]];
+  function ding(i) {
+    try {
+      actx ??= new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = BELLS[i][1];
+      g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .5);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + .5);
+    } catch {}
+    const b = $g('gJbGrid').children[i]; b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 300);
+  }
+  function startJingle() {
+    view('none'); stopAll(); $g('gJingle').hidden = false;
+    const g = $g('gJbGrid'); g.innerHTML = '';
+    BELLS.forEach(([c], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bell'; b.style.setProperty('--c', c); b.textContent = '🔔'; b.setAttribute('aria-label', ['Red', 'Green', 'Blue', 'Gold'][i] + ' bell'); b.onclick = () => jbPress(i); g.append(b); });
+    jb = { seq: [], pos: 0, busy: true }; jbNext();
+  }
+  function jbNext() {
+    jb.seq.push(Math.floor(Math.random() * 4)); jb.pos = 0; jb.busy = true;
+    $g('gJbInfo').textContent = `Round ${jb.seq.length}: watch and listen…`;
+    jb.seq.forEach((n, k) => setTimeout(() => { if (jb) ding(n); }, 700 + k * 560));
+    setTimeout(() => { if (jb) { jb.busy = false; $g('gJbInfo').textContent = `Round ${jb.seq.length}: your turn! Ring the bells in the same order.`; } }, 700 + jb.seq.length * 560);
+  }
+  function jbPress(i) {
+    if (!jb || jb.busy) return; ding(i);
+    if (i !== jb.seq[jb.pos]) {
+      const got = jb.seq.length - 1, best = getJ('pika-jingle-best', 0), nb = got > best; if (nb) setJ('pika-jingle-best', got);
+      $g('gJbInfo').innerHTML = `❌ Oops! You remembered <b>${got}</b> round${got === 1 ? '' : 's'}.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`;
+      jb = null; return;
+    }
+    if (++jb.pos === jb.seq.length) { jb.busy = true; $g('gJbInfo').textContent = '✅ Great! Next round…'; setTimeout(() => jb && jbNext(), 900); }
+  }
+  $g('gJbAgain').onclick = startJingle;
+  $g('gJbBack').onclick = () => { jb = null; $g('gJingle').hidden = true; view('hub'); };
+
+  /* Shared end screen for canvas games */
+  function endScreen(title, html, again) {
+    $g('gPopEnd').querySelector('h2').textContent = title; $g('gPopMsg').innerHTML = html; $g('gPopEnd').hidden = false;
+    $g('gPopAgain').onclick = () => { $g('gPopEnd').hidden = true; again(); };
+  }
+
   /* ===== Shared controls ===== */
   cv.addEventListener('pointermove', e => { if (run) { run.px = e.clientX; run.py = e.clientY; } });
-  cv.addEventListener('pointerdown', e => { if (run) { run.px = e.clientX; run.py = e.clientY; } if (pop) popAt(e.clientX, e.clientY); });
-  addEventListener('keydown', e => { if (!G.classList.contains('on')) return; if (e.key === 'Escape') close(); keys[e.key] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+  cv.addEventListener('pointerdown', e => { if (rr) rrJump(); if (run) { run.px = e.clientX; run.py = e.clientY; } if (pop) popAt(e.clientX, e.clientY); });
+  addEventListener('keydown', e => { if (!G.classList.contains('on')) return; if (rr && (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w')) { e.preventDefault(); rrJump(); } if (e.key === 'Escape') close(); keys[e.key] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
   addEventListener('keyup', e => { keys[e.key] = false; });
   addEventListener('resize', () => { if (G.classList.contains('on')) size(); });
   function close() { stopAll(); $g('gPopEnd').hidden = true; G.classList.remove('on'); }
@@ -1199,8 +1342,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gGoPop').onclick = startPop;
   $g('gGoWhack').onclick = startWhack;
   $g('gGoWords').onclick = startWords;
+  $g('gGoRun').onclick = startRun;
+  $g('gGoTtt').onclick = startTtt;
+  $g('gGoJingle').onclick = startJingle;
   const openGame = () => { size(); G.classList.add('on'); stopAll(); $g('gPopEnd').hidden = true; view('hub'); };
-  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords' };
+  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords', run: 'gGoRun', ttt: 'gGoTtt', jingle: 'gGoJingle' };
   document.addEventListener('click', e => { const b = e.target.closest('#gameBtn,[data-game]'); if (!b) return; openGame(); if (GO[b.dataset.game]) $g(GO[b.dataset.game]).click(); });
 }
 
@@ -1496,7 +1642,7 @@ function hello() {
     <div class="sec"><h3>✨ Or ask me anything</h3><p>Explanations, writing, code, plans and ideas.</p><div class="chips"></div></div>
     <div class="sec"><h3>💻 Code with Nexus</h3><p>Pick your type of code, write it in the editor and get help: explain, find bugs, improve or finish it. Web pages show live as you type.</p><button type="button" class="btn" id="goCode">Open Code mode</button></div>
     <div class="sec"><h3>📎 Upload files</h3><p>Attach text, code, CSV, JSON or PDF files (or drop them here) and ask Nexus about them.</p></div>
-    ${WINTER ? '' : '<div class="sec wbox"><h3>❄️ Winter games</h3><p>Christmas is over, but the winter fun is still here! Catch presents, match pairs, pop ornaments and more.</p><div class="wgames"><button type="button" data-game="catch">🎁 Catch presents</button><button type="button" data-game="mem">🧠 Memory</button><button type="button" data-game="pop">🎈 Ornament Pop</button><button type="button" data-game="whack">⛄ Whack-a-Snowman</button><button type="button" data-game="words">🔤 Word Scramble</button></div></div>'}
+    ${WINTER ? '' : '<div class="sec wbox"><h3>❄️ Winter games</h3><p>Christmas is over, but the winter fun is still here! Catch presents, match pairs, pop ornaments and more.</p><div class="wgames"><button type="button" data-game="catch">🎁 Catch presents</button><button type="button" data-game="mem">🧠 Memory</button><button type="button" data-game="pop">🎈 Ornament Pop</button><button type="button" data-game="whack">⛄ Whack-a-Snowman</button><button type="button" data-game="words">🔤 Word Scramble</button><button type="button" data-game="run">🦌 Reindeer Run</button><button type="button" data-game="ttt">❌ Santa vs Snowman</button><button type="button" data-game="jingle">🔔 Jingle Bells</button></div></div>'}
     <div class="hint"></div></div>`;
   log.querySelector('#goCode').onclick = () => setMode(true);
   log.querySelector('h2').textContent = user?.guest ? `${greeting()}!` : `${greeting()}, ${user?.name || 'friend'}!`;
