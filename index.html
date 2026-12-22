@@ -146,6 +146,13 @@ aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transpa
 .chat:hover{background:light-dark(#ffe79a,#2f2642)}
 .chat.on{background:light-dark(#ffe07a,#3b2f55)}
 .bgs{display:flex;flex-wrap:wrap;gap:8px}
+#gMenu .box{max-height:calc(100vh - 40px);overflow-y:auto}
+.qzopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:520px;margin:0 auto}
+.qzopts button{min-height:48px;border-radius:12px;border:2px solid #dc2626;background:#1f1020;color:#fff;font-weight:700;cursor:pointer;font-size:15px}
+.qzopts button.ok{background:#15803d;border-color:#22c55e}.qzopts button.bad{background:#7f1d1d}
+.elfgrid{display:grid;grid-template-columns:repeat(6,48px);gap:6px;justify-content:center;margin:8px auto}
+.elfgrid button{width:48px;height:48px;font-size:26px;border-radius:10px;border:2px solid #dc2626;background:#1f1020;cursor:pointer;padding:0}
+.elfgrid button.ok{background:#15803d}
 #queue{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:800px;margin:0 auto 6px;padding:0 12px}
 #queue[hidden]{display:none}
 .qchip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--violet);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}
@@ -498,6 +505,9 @@ body:not(.codeMode) #code{display:none}
         <div class="avrow"><button type="button" id="gAvBtn">🖼️ Change avatar</button><button type="button" id="gAvReset" hidden>↩ Back to reindeer</button><span>for Reindeer Run</span><input type="file" id="gAvFile" accept="image/*" hidden></div>
         <button type="button" id="gGoTtt"><span>❌</span><b>Santa vs Snowman</b><small id="gHubTtt"></small></button>
         <button type="button" id="gGoJingle"><span>🔔</span><b>Jingle Bells</b><small id="gHubJingle"></small></button>
+        <button type="button" id="gGoQuiz"><span>❓</span><b>Christmas Trivia</b><small id="gHubQuiz"></small></button>
+        <button type="button" id="gGoMath"><span>☃️</span><b>Snowball Math</b><small id="gHubMath"></small></button>
+        <button type="button" id="gGoElf"><span>🧝</span><b>Find the Elf</b><small id="gHubElf"></small></button>
       </div>
     </div>
     <div id="gCatch" hidden>
@@ -532,6 +542,29 @@ body:not(.codeMode) #code{display:none}
     <form id="gWsForm" class="wsf"><input id="gWsIn" autocomplete="off" aria-label="Your answer" placeholder="Type the word"><button type="submit">Check</button><button type="button" id="gWsHintBtn">💡 Hint</button><button type="button" id="gWsSkip">Skip</button></form>
     <p id="gWsMsg" style="font-weight:800;min-height:1.4em"></p>
     <div class="mbtns" id="gWsEnd" hidden><button type="button" id="gWsAgain">🔄 New game</button><button type="button" id="gWsBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gQuiz" hidden>
+    <h2>❓ Christmas Trivia</h2>
+    <p id="gQzInfo" style="font-weight:700"></p>
+    <p id="gQzQ" style="font-size:20px;font-weight:800;margin:10px 0"></p>
+    <div class="qzopts" id="gQzOpts"></div>
+    <p id="gQzMsg" style="font-weight:800;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gQzAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gMath" hidden>
+    <h2>☃️ Snowball Math</h2>
+    <p id="gMaInfo" style="font-weight:700"></p>
+    <p id="gMaQ" style="font-size:34px;font-weight:900;margin:10px 0"></p>
+    <form id="gMaForm" class="wsf"><input id="gMaIn" inputmode="numeric" autocomplete="off" aria-label="Your answer" placeholder="Answer"><button type="submit">Throw ❄️</button></form>
+    <p id="gMaMsg" style="font-weight:800;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gMaAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gElf" hidden>
+    <h2>🧝 Find the Elf</h2>
+    <p id="gElInfo" style="font-weight:700"></p>
+    <div class="elfgrid" id="gElGrid"></div>
+    <p id="gElMsg" style="font-weight:800;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gElAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
   </div>
   <div class="memory" id="gTtt" hidden>
     <h2>❌ Santa vs Snowman</h2>
@@ -925,7 +958,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     $g('gMenu').hidden = name === 'none'; $g('gHub').hidden = name !== 'hub'; $g('gCatch').hidden = name !== 'catch';
     if (name === 'hub') drawHub();
   }
-  function stopAll() { run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); for (const id of ['gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
+  function stopAll() { run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; for (const id of ['gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
   function drawHub() {
     const best = getJ('pika-game-best', {}), top = Math.max(0, ...Object.values(best));
     $g('gHubCatch').textContent = top ? `Best: ${top} presents` : '10 levels · leaderboard';
@@ -934,6 +967,10 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     const w = getJ('pika-whack-best', 0); $g('gHubWhack').textContent = w ? `Best: ${w} points` : 'Quick taps · 30 seconds';
     const rb = getJ('pika-run-best', 0); $g('gHubRun').textContent = rb ? `Best: ${rb} metres` : 'Jump over snowmen and presents';
     const tt = getJ('pika-ttt', null); $g('gHubTtt').textContent = tt ? `Wins ${tt.w} · Losses ${tt.l} · Draws ${tt.d}` : 'Tic-tac-toe against the snowman';
+    { const q = getJ('pika-quiz-best', 0), m = getJ('pika-math-best', 0), e = getJ('pika-elf-best', 0);
+      $g('gHubQuiz').textContent = q ? `Best: ${q} / 10` : 'Answer Christmas questions';
+      $g('gHubMath').textContent = m ? `Best: ${m} snowballs` : 'Solve sums in 60 seconds';
+      $g('gHubElf').textContent = e ? `Best: ${e} tries` : 'Hot or cold? Find the hiding elf'; }
     const jbb = getJ('pika-jingle-best', 0); $g('gHubJingle').textContent = jbb ? `Best: ${jbb} rounds` : 'Remember the bell pattern';
     const ww = getJ('pika-words-best', 0); $g('gHubWords').textContent = ww ? `Best: ${ww} / 30` : 'Unscramble 10 Christmas words';
   }
@@ -1422,12 +1459,100 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gGoMem').onclick = startMemory;
   $g('gGoPop').onclick = startPop;
   $g('gGoWhack').onclick = startWhack;
+  /* ===== Christmas Trivia ===== */
+  const QUIZ = [
+    ['What does Rudolph have that is special?', ['A red nose', 'Blue antlers', 'Golden hooves', 'A green tail'], 0],
+    ['Where does Santa live?', ['The South Pole', 'The North Pole', 'The Moon', 'Antarctica'], 1],
+    ['What do people often leave out for Santa?', ['Pizza and juice', 'Cookies and milk', 'Salad and water', 'Cake and tea'], 1],
+    ['How many reindeer pull Santa\'s sleigh (with Rudolph)?', ['6', '8', '9', '12'], 2],
+    ['What is Frosty the Snowman\'s nose made of in many stories?', ['A carrot', 'A button', 'A coal lump', 'A pinecone'], 1],
+    ['What colors is a candy cane?', ['Green and yellow', 'Red and white', 'Blue and white', 'Pink and purple'], 1],
+    ['What do you hang by the fireplace for Santa to fill?', ['A hat', 'A stocking', 'A mitten', 'A scarf'], 1],
+    ['Which plant has red berries and spiky green leaves?', ['Holly', 'Ivy', 'Cactus', 'Fern'], 0],
+    ['What date is Christmas Day?', ['December 24', 'December 25', 'December 31', 'January 1'], 1],
+    ['Who helps Santa make toys?', ['Fairies', 'Elves', 'Gnomes', 'Robots'], 1],
+    ['What shape is every snowflake said to be?', ['Four-sided', 'Six-sided', 'Round', 'Square'], 1],
+    ['What do you put on top of a Christmas tree?', ['A star or angel', 'A sock', 'A pumpkin', 'A flag'], 0],
+    ['Gingerbread is flavored with which spice?', ['Ginger', 'Pepper', 'Salt', 'Mint'], 0],
+    ['Which reindeer name means "lightning" in German?', ['Dasher', 'Blitzen', 'Comet', 'Cupid'], 1],
+    ['What does Santa say when he laughs?', ['Ha ha ha', 'Ho ho ho', 'He he he', 'Hi hi hi'], 1]];
+  let qz = null;
+  function startQuiz() { view('none'); stopAll(); $g('gQuiz').hidden = false; qz = { list: [...QUIZ].sort(() => Math.random() - .5).slice(0, 10), i: 0, score: 0, lock: false }; qzShow(); }
+  function qzShow() {
+    if (qz.i >= qz.list.length) {
+      const best = getJ('pika-quiz-best', 0), nb = qz.score > best; if (nb) setJ('pika-quiz-best', qz.score);
+      $g('gQzInfo').innerHTML = `<b>Finished!</b> You got <b>${qz.score}</b> out of 10.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`;
+      $g('gQzQ').textContent = qz.score >= 8 ? '🌟 Christmas expert!' : qz.score >= 5 ? '🎄 Nice work!' : '🎁 Keep practising!'; $g('gQzOpts').innerHTML = ''; $g('gQzMsg').textContent = ''; return;
+    }
+    const [q, opts] = qz.list[qz.i]; qz.lock = false;
+    $g('gQzInfo').textContent = `Question ${qz.i + 1} of 10 · ⭐ ${qz.score}`; $g('gQzQ').textContent = q; $g('gQzMsg').textContent = '';
+    const box = $g('gQzOpts'); box.innerHTML = '';
+    opts.forEach((o, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.onclick = () => qzPick(k, b); box.append(b); });
+  }
+  function qzPick(k, b) {
+    if (!qz || qz.lock) return; qz.lock = true; const right = qz.list[qz.i][2];
+    const btns = [...$g('gQzOpts').children]; btns[right].classList.add('ok');
+    if (k === right) { qz.score++; $g('gQzMsg').textContent = '✅ Correct!'; } else { b.classList.add('bad'); $g('gQzMsg').textContent = '❌ The answer was: ' + qz.list[qz.i][1][right]; }
+    setTimeout(() => { if (qz) { qz.i++; qzShow(); } }, 1300);
+  }
+  $g('gGoQuiz').onclick = startQuiz; $g('gQzAgain').onclick = startQuiz;
+
+  /* ===== Snowball Math: as many sums as you can in 60 seconds ===== */
+  let ma = null;
+  function maNew() {
+    const lvl = Math.min(4, 1 + Math.floor(ma.score / 5)), op = ['+', '-', '×'][Math.floor(Math.random() * (lvl > 2 ? 3 : 2))];
+    let a = 1 + Math.floor(Math.random() * (5 * lvl + 5)), b = 1 + Math.floor(Math.random() * (5 * lvl + 5));
+    if (op === '×') { a = 1 + Math.floor(Math.random() * 10); b = 1 + Math.floor(Math.random() * 10); }
+    if (op === '-' && b > a) [a, b] = [b, a];
+    ma.ans = op === '+' ? a + b : op === '-' ? a - b : a * b; $g('gMaQ').textContent = `${a} ${op} ${b} = ?`; $g('gMaIn').value = ''; $g('gMaIn').focus();
+  }
+  function maInfo() { $g('gMaInfo').textContent = `⏱️ ${ma.left}s · ❄️ ${ma.score} snowballs`; }
+  function startMath() {
+    view('none'); stopAll(); $g('gMath').hidden = false; $g('gMaForm').hidden = false; $g('gMaMsg').textContent = '';
+    ma = { score: 0, left: 60, ans: 0 }; maInfo(); maNew();
+    ma.timer = setInterval(() => { if (!ma) return; ma.left--; maInfo(); if (ma.left <= 0) maEnd(); }, 1000);
+  }
+  function maEnd() {
+    clearInterval(ma.timer); const best = getJ('pika-math-best', 0), nb = ma.score > best; if (nb) setJ('pika-math-best', ma.score);
+    $g('gMaInfo').innerHTML = `<b>Time's up!</b> You threw <b>${ma.score}</b> snowballs.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`;
+    $g('gMaQ').textContent = '⛄💥'; $g('gMaForm').hidden = true; $g('gMaMsg').textContent = '';
+  }
+  $g('gMaForm').onsubmit = e => {
+    e.preventDefault(); if (!ma || ma.left <= 0) return; const v = $g('gMaIn').value.trim(); if (!v) return;
+    if (Number(v) === ma.ans) { ma.score++; $g('gMaMsg').textContent = '❄️ Splat! Got it!'; maInfo(); maNew(); }
+    else { $g('gMaMsg').textContent = '❌ Missed! Try again.'; $g('gMaIn').select(); }
+  };
+  $g('gGoMath').onclick = startMath; $g('gMaAgain').onclick = startMath;
+
+  /* ===== Find the Elf: hot/cold hints on a 6×6 grid of presents ===== */
+  let el = null;
+  function startElf() {
+    view('none'); stopAll(); $g('gElf').hidden = false;
+    el = { pos: Math.floor(Math.random() * 36), tries: 0, done: false };
+    $g('gElInfo').textContent = 'An elf is hiding under one present. Click to peek! Hints tell you how close you are.'; $g('gElMsg').textContent = '';
+    const g = $g('gElGrid'); g.innerHTML = '';
+    for (let i = 0; i < 36; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '🎁'; b.setAttribute('aria-label', 'Present ' + (i + 1)); b.onclick = () => elPick(i, b); g.append(b); }
+  }
+  function elPick(i, b) {
+    if (!el || el.done || b.disabled) return; el.tries++; b.disabled = true;
+    if (i === el.pos) {
+      el.done = true; b.textContent = '🧝'; b.classList.add('ok');
+      const best = getJ('pika-elf-best', 0), nb = !best || el.tries < best; if (nb) setJ('pika-elf-best', el.tries);
+      $g('gElMsg').innerHTML = `🎉 Found the elf in <b>${el.tries}</b> tries!${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`; return;
+    }
+    const d = Math.abs(i % 6 - el.pos % 6) + Math.abs(Math.floor(i / 6) - Math.floor(el.pos / 6));
+    const [ic, word] = d <= 1 ? ['🔥', 'Burning hot!'] : d <= 2 ? ['♨️', 'Hot!'] : d <= 4 ? ['🌤️', 'Warm'] : ['🧊', 'Cold'];
+    b.textContent = ic; $g('gElMsg').textContent = `${word} (try ${el.tries})`;
+  }
+  $g('gGoElf').onclick = startElf; $g('gElAgain').onclick = startElf;
+  for (const b of document.querySelectorAll('.gBack')) b.onclick = () => { stopAll(); view('hub'); };
+
   $g('gGoWords').onclick = startWords;
   $g('gGoRun').onclick = startRun;
   $g('gGoTtt').onclick = startTtt;
   $g('gGoJingle').onclick = startJingle;
   const openGame = () => { size(); G.classList.add('on'); stopAll(); $g('gPopEnd').hidden = true; view('hub'); };
-  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords', run: 'gGoRun', ttt: 'gGoTtt', jingle: 'gGoJingle' };
+  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords', quiz: 'gGoQuiz', math: 'gGoMath', elf: 'gGoElf', run: 'gGoRun', ttt: 'gGoTtt', jingle: 'gGoJingle' };
   document.addEventListener('click', e => { const b = e.target.closest('#gameBtn,[data-game]'); if (!b) return; openGame(); if (GO[b.dataset.game]) $g(GO[b.dataset.game]).click(); });
 }
 
