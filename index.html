@@ -953,22 +953,20 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     cx.save(); cx.translate(x, y); cx.scale(-dir, 1); cx.font = '44px serif'; cx.textBaseline = 'middle'; cx.textAlign = 'center';
     cx.fillText('🛷', 0, 4); cx.fillText('🎅', 4, -14); cx.fillText('🦌🦌🦌', -120, 0); cx.restore();
   }
-  function sack(x, y) {   // Santa's sack: a full red bag, gathered at the neck with a gold rope, open ruffled top
-    const body = cx.createLinearGradient(x - 70, 0, x + 70, 0); body.addColorStop(0, '#7f1d1d'); body.addColorStop(.4, '#ef4444'); body.addColorStop(1, '#7f1d1d');
-    cx.fillStyle = body; cx.beginPath(); cx.moveTo(x - 20, y + 8);
-    cx.bezierCurveTo(x - 84, y + 34, x - 78, y + 104, x - 30, y + 110); cx.quadraticCurveTo(x, y + 116, x + 30, y + 110);
-    cx.bezierCurveTo(x + 78, y + 104, x + 84, y + 34, x + 20, y + 8); cx.closePath(); cx.fill();
-    cx.strokeStyle = '#7f1d1d'; cx.lineWidth = 2; cx.globalAlpha = .6;   // cloth folds
-    for (const k of [-1, 1]) { cx.beginPath(); cx.moveTo(x + k * 12, y + 14); cx.quadraticCurveTo(x + k * 34, y + 50, x + k * 26, y + 98); cx.stroke(); }
-    cx.globalAlpha = 1;
-    cx.fillStyle = '#b91c1c'; cx.beginPath(); cx.moveTo(x - 20, y + 8); cx.lineTo(x - 46, y - 18);   // ruffle above the tie
-    for (let k = 0; k <= 8; k++) cx.lineTo(x - 46 + k * 11.5, y - 18 - (k % 2 ? 7 : 0));
-    cx.lineTo(x + 20, y + 8); cx.closePath(); cx.fill();
-    cx.fillStyle = '#2a0a05'; cx.beginPath(); cx.ellipse(x, y - 18, 42, 9, 0, 0, 7); cx.fill();   // the open top
-    cx.strokeStyle = '#facc15'; cx.lineWidth = 6; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x - 22, y + 7); cx.quadraticCurveTo(x, y + 13, x + 22, y + 7); cx.stroke();   // gold rope
-    cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x + 10, y + 11); cx.quadraticCurveTo(x + 16, y + 26, x + 8, y + 36); cx.moveTo(x + 14, y + 11); cx.quadraticCurveTo(x + 26, y + 24, x + 24, y + 34); cx.stroke(); cx.lineCap = 'butt';
-    cx.fillStyle = '#facc15'; cx.beginPath(); cx.arc(x + 8, y + 37, 3.5, 0, 7); cx.arc(x + 24, y + 35, 3.5, 0, 7); cx.fill();
-    cx.fillStyle = '#16a34a'; cx.fillRect(x - 34, y + 62, 22, 20); cx.strokeStyle = '#fde68a'; cx.lineWidth = 1.5; cx.setLineDash([3, 3]); cx.strokeRect(x - 34, y + 62, 22, 20); cx.setLineDash([]);   // patch
+  function sack(x, y) {   // Santa's sack: tall red velvet bag, fluffy white cuff, gold cords with white pompoms
+    const body = cx.createLinearGradient(x - 55, 0, x + 55, 0); body.addColorStop(0, '#991b1b'); body.addColorStop(.35, '#dc2626'); body.addColorStop(.7, '#c81e1e'); body.addColorStop(1, '#7f1d1d');
+    cx.fillStyle = body; cx.beginPath(); cx.moveTo(x - 44, y + 8); cx.lineTo(x + 44, y + 8);
+    cx.quadraticCurveTo(x + 50, y + 70, x + 54, y + 112); cx.quadraticCurveTo(x, y + 118, x - 54, y + 112); cx.quadraticCurveTo(x - 50, y + 70, x - 44, y + 8); cx.closePath(); cx.fill();
+    cx.strokeStyle = '#7f1d1d'; cx.globalAlpha = .35; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x - 20, y + 20); cx.quadraticCurveTo(x - 26, y + 70, x - 22, y + 108); cx.stroke(); cx.globalAlpha = 1;   // soft fold
+    cx.fillStyle = '#5b0f0f'; cx.beginPath(); cx.ellipse(x, y - 8, 36, 9, 0, 0, 7); cx.fill();   // inside of the open top
+    const fur = cx.createLinearGradient(0, y - 20, 0, y + 20); fur.addColorStop(0, '#ffffff'); fur.addColorStop(1, '#dfe3ea');
+    cx.fillStyle = fur; cx.beginPath(); cx.roundRect(x - 52, y - 12, 104, 28, 12); cx.fill();   // fluffy white cuff made of soft puffs
+    for (let k = 0; k <= 9; k++) { cx.beginPath(); cx.arc(x - 45 + k * 10, y - 11 + (k % 2) * 2, 8, 0, 7); cx.fill(); cx.beginPath(); cx.arc(x - 45 + k * 10, y + 15 - (k % 2) * 2, 8, 0, 7); cx.fill(); }
+    cx.fillStyle = '#e6e9ef'; for (let k = 0; k < 6; k++) { cx.beginPath(); cx.arc(x - 38 + k * 15, y + 6, 4, 0, 7); cx.fill(); }   // a little texture
+    cx.fillStyle = '#5b0f0f'; cx.beginPath(); cx.ellipse(x, y - 9, 30, 6, 0, 0, 7); cx.fill();   // opening seen through the cuff
+    cx.strokeStyle = '#d4a72c'; cx.lineWidth = 1.6;   // two gold cords
+    cx.beginPath(); cx.moveTo(x + 22, y + 14); cx.quadraticCurveTo(x + 26, y + 50, x + 24, y + 86); cx.moveTo(x + 27, y + 14); cx.quadraticCurveTo(x + 34, y + 50, x + 36, y + 90); cx.stroke();
+    for (const [px, py] of [[x + 24, y + 92], [x + 37, y + 96]]) { const g = cx.createRadialGradient(px - 3, py - 3, 1, px, py, 9); g.addColorStop(0, '#fff'); g.addColorStop(1, '#d6d9e0'); cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, 8.5, 0, 7); cx.fill(); }
   }
   function snowBg(now) {
     cx.clearRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.globalAlpha = .5;
