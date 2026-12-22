@@ -921,7 +921,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   LV.forEach((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = l.c; b.innerHTML = `${i + 1}<small>${l.name}</small>`; b.onclick = () => startCatch(i); $g('gLv').append(b); });
   function startCatch(i) {
-    view('none'); cv.style.cursor = 'none';
+    view('none'); cv.style.cursor = 'default';
     run = { lv: i, startLv: i, score: 0, caught: 0, lives: 5, gifts: [], pops: [], sx: W / 2, sdir: 1, next: .8, px: W / 2, py: H - 125, elfNext: 7, last: performance.now() };
     cancelAnimationFrame(raf); raf = requestAnimationFrame(catchLoop);
   }
