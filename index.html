@@ -58,13 +58,22 @@ body>.xtree{top:14px;bottom:auto;right:14px;width:min(150px,16vw)}
 .xcount .t{font-variant-numeric:tabular-nums}
 #gate>.card{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.xtree .light,.xtree .topstar{animation:none}}
+.giftBtn{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;padding:2px 6px;margin-left:4px;animation:giftbob 1.8s ease-in-out infinite;min-height:0}
+.giftBtn:hover{transform:scale(1.2)}
+@keyframes giftbob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.giftBtn{animation:none}}
+#game .board{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:14px}
+#game .board th,#game .board td{padding:4px 6px;text-align:left;border-bottom:1px solid #ffffff1a}
+#game .board td.n{text-align:right;font-variant-numeric:tabular-nums}
+#game .board tr.me td{color:#facc15;font-weight:800}
+#game .nm{width:100%;margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid #dc2626;background:#000;color:#fff;font:inherit}
 #game{position:fixed;inset:0;z-index:70;display:none;background:linear-gradient(#050a1c,#0b1633);color:#fff;font-family:Nunito,system-ui,sans-serif}
 #game.on{display:block}
 #game canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
 #game .hud{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:18px;font-weight:800;font-size:18px;pointer-events:none;text-shadow:0 2px 6px #000}
 #game .x{position:absolute;top:10px;right:12px;z-index:2;background:#000;color:#ef4444;border:2px solid #dc2626;border-radius:999px;font-weight:800;padding:6px 14px;cursor:pointer}
 #game .menu{position:absolute;inset:0;display:grid;place-items:center;z-index:1;background:#0009}
-#game .menu .box{background:#12101d;border:2px solid #dc2626;border-radius:20px;padding:24px 28px;text-align:center;max-width:420px}
+#game .menu .box{background:#12101d;border:2px solid #dc2626;border-radius:20px;padding:22px 26px;text-align:center;max-width:440px;max-height:92vh;overflow:auto}
 #game .menu h2{margin:.1em 0;font:700 30px Fredoka,sans-serif;color:#ef4444}
 #game .lv{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
 #game .lv button{width:64px;height:64px;border-radius:14px;border:0;font:800 22px Nunito,sans-serif;color:#fff;cursor:pointer;line-height:1}
@@ -435,6 +444,8 @@ body:not(.codeMode) #code{display:none}
     <p style="margin:0;font-weight:700">Pick a level</p>
     <div class="lv" id="gLv"></div>
     <p id="gBest" style="opacity:.8;font-size:14px;margin:0"></p>
+    <label style="display:block;text-align:left;font-size:13px;font-weight:700;margin-top:10px">Your name for the leaderboard<input class="nm" id="gName" maxlength="20" autocomplete="off"></label>
+    <h3 style="margin:14px 0 0;color:#ef4444">🏆 Leaderboard</h3><table class="board" id="gBoard"></table>
   </div></div>
 </div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -542,7 +553,7 @@ body:not(.codeMode) #code{display:none}
 </div>
 
 <aside id="side">
-  <div class="brand"><button type="button" class="bolt" data-bolt aria-label="Nexus logo"><svg width="40" height="40"><use href="#mascot"/></svg></button><b class="grad">Nexus</b></div>
+  <div class="brand"><button type="button" class="bolt" data-bolt aria-label="Nexus logo"><svg width="40" height="40"><use href="#mascot"/></svg></button><b class="grad">Nexus</b><button type="button" class="giftBtn" data-game title="Play: Catch Santa's presents" aria-label="Play Catch Santa's presents">🎁</button></div>
   <div class="modes" role="group" aria-label="Mode">
     <button type="button" id="modeChat" aria-pressed="true">💬 Chat</button>
     <button type="button" id="modeCode" aria-pressed="false">💻 Code</button>
@@ -561,7 +572,7 @@ body:not(.codeMode) #code{display:none}
 </aside>
 
 <div class="main">
-  <div class="top"><button id="menu" type="button" aria-label="Open chats" style="width:44px;font-size:22px">☰</button><svg width="32" height="32"><use href="#mascot"/></svg><b>Nexus</b></div>
+  <div class="top"><button id="menu" type="button" aria-label="Open chats" style="width:44px;font-size:22px">☰</button><svg width="32" height="32"><use href="#mascot"/></svg><b>Nexus</b><button type="button" class="giftBtn" data-game title="Play: Catch Santa's presents" aria-label="Play Catch Santa's presents">🎁</button></div>
   <main id="scroller"><div id="log"></div></main>
   <form id="f">
     <div class="box">
@@ -777,7 +788,15 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   let W, H, dpr, run = null, raf = 0;
   const keys = {}, COLS = ['#dc2626', '#16a34a', '#2563eb', '#a855f7', '#f59e0b', '#ec4899'];
   function size() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  const board = () => { try { return JSON.parse(localStorage.getItem('pika-game-board')) || []; } catch { return []; } };
+  let lastEntry = null;
+  function drawBoard() {
+    const t = document.getElementById('gBoard'), b = board();
+    t.innerHTML = '<tr><th>#</th><th>Name</th><th class="n">Presents</th><th class="n">Level</th></tr>' + (b.length ? b.map((e, i) => `<tr${e.id === lastEntry ? ' class="me"' : ''}><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${esc(e.name)}</td><td class="n">${e.score}</td><td class="n">${e.from}→${e.to}</td></tr>`).join('') : '<tr><td colspan="4" style="opacity:.7">No scores yet. Be the first!</td></tr>');
+  }
   function menu(msg) {
+    const nm = document.getElementById('gName'); if (!nm.value) nm.value = localStorage.getItem('pika-game-name') || (user && !user.guest ? user.name : '');
+    drawBoard();
     document.getElementById('gMenu').hidden = false; if (msg) document.getElementById('gMsg').innerHTML = msg;
     const b = best(); document.getElementById('gBest').textContent = Object.keys(b).length ? 'Best: ' + [1, 2, 3, 4, 5].map(n => `L${n} ${b[n] || 0}`).join(' · ') : '';
   }
@@ -791,7 +810,15 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function over() {
     const b = best(), k = run.startLv + 1;
     if (run.score > (b[k] || 0)) { b[k] = run.score; try { localStorage.setItem('pika-game-best', JSON.stringify(b)); } catch {} }
-    const msg = `<b style="font-size:22px">Game over!</b><br>You caught <b>${run.score}</b> present${run.score === 1 ? '' : 's'} and reached level <b>${run.lv + 1}</b>. Play again?`;
+    const name = (document.getElementById('gName').value.trim() || (user && !user.guest ? user.name : 'Guest')).slice(0, 20);
+    try { localStorage.setItem('pika-game-name', name); } catch {}
+    let rank = 0;
+    if (run.score > 0) {
+      lastEntry = Date.now(); const all = [...board(), { id: lastEntry, name, score: run.score, from: run.startLv + 1, to: run.lv + 1 }].sort((a, b) => b.score - a.score || b.to - a.to);
+      rank = all.findIndex(e => e.id === lastEntry) + 1;
+      try { localStorage.setItem('pika-game-board', JSON.stringify(all.slice(0, 10))); } catch {}
+    }
+    const msg = (rank && rank <= 10 ? `<b style="color:#facc15">🏆 You're #${rank} on the leaderboard!</b><br>` : '') + `<b style="font-size:22px">Game over!</b><br>You caught <b>${run.score}</b> present${run.score === 1 ? '' : 's'} and reached level <b>${run.lv + 1}</b>. Play again?`;
     run = null; menu(msg);
   }
   function hud() {
@@ -853,7 +880,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   addEventListener('resize', () => { if (G.classList.contains('on')) size(); });
   function close() { run = null; cancelAnimationFrame(raf); G.classList.remove('on'); }
   document.getElementById('gClose').onclick = close;
-  document.getElementById('gameBtn').onclick = () => { size(); G.classList.add('on'); cx.clearRect(0, 0, W, H); hud(); menu(); };
+  const openGame = () => { size(); G.classList.add('on'); cx.clearRect(0, 0, W, H); hud(); lastEntry = null; menu(); };
+  for (const b of document.querySelectorAll('#gameBtn,[data-game]')) b.onclick = openGame;
 }
 let snowMode = 'on';
 document.getElementById('snowBtn').onclick = () => { snowMode = { on: 'blizzard', blizzard: 'off', off: 'on' }[snowMode]; try { localStorage.setItem('pika-snow', snowMode); } catch {} setSnow(snowMode === 'off' ? false : snowMode); };
@@ -1696,7 +1724,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v16)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v17)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
@@ -1947,7 +1975,7 @@ async function askHelp(task, auto = false) {
     showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v16)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v17)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
