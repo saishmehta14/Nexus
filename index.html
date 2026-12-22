@@ -69,7 +69,7 @@ body>.xtree{top:14px;bottom:auto;right:14px;width:min(150px,16vw)}
 #game .nm{width:100%;margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid #dc2626;background:#000;color:#fff;font:inherit}
 #game{position:fixed;inset:0;z-index:70;display:none;background:linear-gradient(#050a1c,#0b1633);color:#fff;font-family:Nunito,system-ui,sans-serif}
 #game.on{display:block}
-#game canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+#game canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:default}
 #game .hud{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:18px;font-weight:800;font-size:18px;pointer-events:none;text-shadow:0 2px 6px #000}
 #game .x{position:absolute;top:10px;right:12px;z-index:2;background:#000;color:#ef4444;border:2px solid #dc2626;border-radius:999px;font-weight:800;padding:6px 14px;cursor:pointer}
 #game .menu{position:absolute;inset:0;display:grid;place-items:center;z-index:1;background:#0009}
@@ -92,6 +92,22 @@ body>.xtree{top:14px;bottom:auto;right:14px;width:min(150px,16vw)}
 #game .mbtns{display:flex;gap:10px;justify-content:center;margin-top:14px}
 #game .mbtns button{background:#000;color:#ef4444;border:2px solid #dc2626;border-radius:999px;font:800 15px Nunito,sans-serif;padding:8px 16px;cursor:pointer}
 #game .lv button{width:58px!important;height:58px!important;font-size:20px!important}
+#game .whgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(360px,86vw)}
+#game .hole{position:relative;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 60%,#1e293b 0 45%,#e8f0ff 46% 100%);font-size:clamp(34px,10vw,56px);cursor:pointer;transition:transform .1s}
+#game .hole.up{transform:scale(1.06)}
+#game .hole.pop::after{content:attr(data-pts);position:absolute;left:50%;top:0;transform:translateX(-50%);color:#facc15;font:800 20px Nunito,sans-serif;animation:rise .7s forwards}
+@keyframes rise{to{transform:translate(-50%,-30px);opacity:0}}
+#game .wsl{font:700 clamp(26px,6vw,40px) Fredoka,sans-serif;letter-spacing:.1em;color:#facc15;margin:8px 0}
+#game .wsf{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#game .wsf input{padding:10px 12px;border-radius:12px;border:2px solid #dc2626;background:#000;color:#fff;font:700 18px Nunito,sans-serif;text-transform:uppercase;width:min(260px,80vw)}
+#game .wsf button{background:#000;color:#ef4444;border:2px solid #dc2626;border-radius:999px;font:800 15px Nunito,sans-serif;padding:8px 14px;cursor:pointer}
+#game .wsf button[type=submit]{background:#dc2626;color:#fff}
+.wbox{background:linear-gradient(135deg,#dbeafe,#e0f2fe 50%,#f0f9ff);color:#0f172a;border:2px solid #93c5fd;position:relative;overflow:hidden}
+.sec.wbox h3{color:#0f172a}.sec.wbox p{color:#334155}
+.wbox::before{content:"❄️ ❅ ❆ ❄️ ❅ ❆ ❄️";position:absolute;right:10px;top:6px;opacity:.35;letter-spacing:.3em}
+.wbox .wgames{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wbox .wgames button{background:#fff;border:2px solid #93c5fd;border-radius:14px;padding:8px 12px;font:700 14px Nunito,sans-serif;color:#0f172a;cursor:pointer}
+.wbox .wgames button:hover{border-color:#2563eb}
 :root[data-bg=galaxy]{color-scheme:dark;--bg:#140b26;--wall:radial-gradient(circle at 12% 15%,#7c3aed80,transparent 45%),radial-gradient(circle at 88% 22%,#a855f759,transparent 40%),radial-gradient(circle at 70% 90%,#4f46e559,transparent 45%),radial-gradient(circle at 20% 85%,#3b82f640,transparent 40%)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -460,6 +476,8 @@ body:not(.codeMode) #code{display:none}
         <button type="button" id="gGoCatch"><span>🎁</span><b>Catch Santa's presents</b><small id="gHubCatch"></small></button>
         <button type="button" id="gGoMem"><span>🧠</span><b>Christmas Memory</b><small id="gHubMem"></small></button>
         <button type="button" id="gGoPop"><span>🎈</span><b>Ornament Pop</b><small id="gHubPop"></small></button>
+        <button type="button" id="gGoWhack"><span>⛄</span><b>Whack-a-Snowman</b><small id="gHubWhack"></small></button>
+        <button type="button" id="gGoWords"><span>🔤</span><b>Christmas Word Scramble</b><small id="gHubWords"></small></button>
       </div>
     </div>
     <div id="gCatch" hidden>
@@ -478,6 +496,22 @@ body:not(.codeMode) #code{display:none}
     <p id="gMemInfo"></p>
     <div class="mgrid" id="gMemGrid"></div>
     <div class="mbtns"><button type="button" id="gMemAgain">🔄 New game</button><button type="button" id="gMemBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gWhack" hidden>
+    <h2>⛄ Whack-a-Snowman</h2>
+    <p>Tap the snowmen ⛄ (+1) and Santa 🎅 (+3) before they hide. Don't tap the coal 🪨 (−2)!</p>
+    <p id="gWhInfo" style="font-weight:800;font-size:18px"></p>
+    <div class="whgrid" id="gWhGrid"></div>
+    <div class="mbtns" id="gWhEnd" hidden><button type="button" id="gWhAgain">🔄 New game</button><button type="button" id="gWhBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gWords" hidden>
+    <h2>🔤 Christmas Word Scramble</h2>
+    <p id="gWsInfo" style="font-weight:700"></p>
+    <div class="wsl" id="gWsLetters"></div>
+    <p id="gWsHint" style="color:#fde68a;min-height:1.4em;margin:6px 0"></p>
+    <form id="gWsForm" class="wsf"><input id="gWsIn" autocomplete="off" aria-label="Your answer" placeholder="Type the word"><button type="submit">Check</button><button type="button" id="gWsHintBtn">💡 Hint</button><button type="button" id="gWsSkip">Skip</button></form>
+    <p id="gWsMsg" style="font-weight:800;min-height:1.4em"></p>
+    <div class="mbtns" id="gWsEnd" hidden><button type="button" id="gWsAgain">🔄 New game</button><button type="button" id="gWsBack">← All games</button></div>
   </div>
   <div class="menu" id="gPopEnd" hidden><div class="box">
     <h2>🎈 Ornament Pop</h2><p id="gPopMsg"></p>
@@ -764,6 +798,7 @@ function setSnow(on) {
   const g = box.cloneNode(true); g.removeAttribute('id'); document.getElementById('gate').prepend(g);   // snow on the sign-in screen too
 }
 document.getElementById('snowBtn').hidden = !WINTER;
+if (!WINTER) for (const b of document.querySelectorAll('.giftBtn,#gameBtn')) b.hidden = true;   // after winter the games live in the welcome screen's Winter games box
 for (const el of [...document.querySelectorAll('body > .stars, body > .xtree')].reverse()) document.getElementById('gate').prepend(el.cloneNode(true));   // sky and tree on the sign-in screen too
 
 /* ---------- Christmas extras: a forest of trees and Santa dropping presents ---------- */
@@ -828,12 +863,14 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     $g('gMenu').hidden = name === 'none'; $g('gHub').hidden = name !== 'hub'; $g('gCatch').hidden = name !== 'catch';
     if (name === 'hub') drawHub();
   }
-  function stopAll() { run = null; pop = null; cancelAnimationFrame(raf); $g('gMemory').hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
+  function stopAll() { run = null; pop = null; wh = null; ws = null; cancelAnimationFrame(raf); for (const id of ['gMemory', 'gWhack', 'gWords']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
   function drawHub() {
     const best = getJ('pika-game-best', {}), top = Math.max(0, ...Object.values(best));
     $g('gHubCatch').textContent = top ? `Best: ${top} presents` : '10 levels · leaderboard';
     const m = getJ('pika-mem-best', 0); $g('gHubMem').textContent = m ? `Best: ${m} moves` : 'Match the pairs';
     const p = getJ('pika-pop-best', 0); $g('gHubPop').textContent = p ? `Best: ${p} points` : '30 seconds · avoid the coal';
+    const w = getJ('pika-whack-best', 0); $g('gHubWhack').textContent = w ? `Best: ${w} points` : 'Quick taps · 30 seconds';
+    const ww = getJ('pika-words-best', 0); $g('gHubWords').textContent = ww ? `Best: ${ww} / 30` : 'Unscramble 10 Christmas words';
   }
 
   /* ===== Catch Santa's presents ===== */
@@ -872,7 +909,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   LV.forEach((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = l.c; b.innerHTML = `${i + 1}<small>${l.name}</small>`; b.onclick = () => startCatch(i); $g('gLv').append(b); });
   function startCatch(i) {
-    view('none');
+    view('none'); cv.style.cursor = 'none';
     run = { lv: i, startLv: i, score: 0, caught: 0, lives: 5, gifts: [], pops: [], sx: W / 2, sdir: 1, next: .8, px: W / 2, last: performance.now() };
     cancelAnimationFrame(raf); raf = requestAnimationFrame(catchLoop);
   }
@@ -986,7 +1023,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
 
   /* ===== Ornament Pop ===== */
   function startPop() {
-    view('none'); stopAll();
+    view('none'); stopAll(); cv.style.cursor = 'crosshair';
     pop = { score: 0, left: 30, items: [], pops: [], next: .3, last: performance.now() };
     raf = requestAnimationFrame(popLoop);
   }
@@ -1039,6 +1076,86 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gPopAgain').onclick = () => { $g('gPopEnd').hidden = true; startPop(); };
   $g('gPopBack').onclick = () => { $g('gPopEnd').hidden = true; view('hub'); };
 
+  /* ===== Whack-a-Snowman ===== */
+  let wh = null;
+  function startWhack() {
+    view('none'); stopAll();
+    $g('gWhack').hidden = false;
+    wh = { score: 0, left: 30, holes: Array(9).fill(null), timer: 0, last: performance.now() };
+    const grid = $g('gWhGrid'); grid.innerHTML = '';
+    for (let i = 0; i < 9; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hole'; b.setAttribute('aria-label', 'Snow hole ' + (i + 1)); b.onclick = () => whHit(i); grid.append(b); }
+    $g('gWhEnd').hidden = false; whTick();
+  }
+  function whDraw() {
+    $g('gWhInfo').textContent = `⭐ ${wh.score} points · ⏱️ ${Math.ceil(wh.left)} s`;
+    [...$g('gWhGrid').children].forEach((b, i) => { const h = wh.holes[i]; b.textContent = h ? h.e : ''; b.classList.toggle('up', !!h); });
+  }
+  function whTick() {
+    if (!wh) return;
+    const now = performance.now(), dt = (now - wh.last) / 1000; wh.last = now; wh.left -= dt;
+    const stay = Math.max(.55, 1.3 - (30 - wh.left) * .025);   // they hide faster as time goes on
+    wh.holes = wh.holes.map(h => h && now - h.t < stay * 1000 ? h : null);
+    if (Math.random() < .09 + (30 - wh.left) * .003) {
+      const free = wh.holes.map((h, i) => h ? -1 : i).filter(i => i >= 0);
+      if (free.length) { const r = Math.random(), e = r < .14 ? '🪨' : r < .26 ? '🎅' : '⛄'; wh.holes[free[Math.floor(Math.random() * free.length)]] = { e, t: now }; }
+    }
+    whDraw();
+    if (wh.left <= 0) {
+      const best = getJ('pika-whack-best', 0), nb = wh.score > best; if (nb) setJ('pika-whack-best', wh.score);
+      $g('gWhInfo').innerHTML = `<b>Time's up!</b> You scored <b>${wh.score}</b>.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`;
+      wh.holes.fill(null); [...$g('gWhGrid').children].forEach(b => { b.textContent = ''; b.classList.remove('up'); });
+      wh = null; $g('gWhEnd').hidden = false; return;
+    }
+    setTimeout(whTick, 50);
+  }
+  function whHit(i) {
+    if (!wh) return; const h = wh.holes[i]; if (!h) return;
+    const pts = h.e === '🪨' ? -2 : h.e === '🎅' ? 3 : 1; wh.score = Math.max(0, wh.score + pts); wh.holes[i] = null;
+    const b = $g('gWhGrid').children[i]; b.dataset.pts = pts > 0 ? '+' + pts : pts; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    whDraw();
+  }
+  $g('gWhAgain').onclick = startWhack;
+  $g('gWhBack').onclick = () => { wh = null; $g('gWhack').hidden = true; view('hub'); };
+
+  /* ===== Christmas Word Scramble ===== */
+  const WORDS = [['REINDEER', 'Pulls Santa\'s sleigh'], ['SNOWMAN', 'Built from snow, with a carrot nose'], ['PRESENT', 'Wrapped up under the tree'], ['CHIMNEY', 'How Santa gets into the house'], ['STOCKING', 'Hung up by the fireplace'],
+    ['ORNAMENT', 'Shiny ball on the tree'], ['SLEIGH', 'Santa\'s ride'], ['COOKIES', 'Left out for Santa with milk'], ['TINSEL', 'Sparkly strands on the tree'], ['MISTLETOE', 'Plant hung above doorways'],
+    ['GINGERBREAD', 'A cookie house or man'], ['SNOWFLAKE', 'Every one is different'], ['CANDYCANE', 'Striped red and white treat'], ['WREATH', 'Ring of green on the door'], ['ELVES', 'Santa\'s helpers'],
+    ['CAROLS', 'Songs sung at Christmas'], ['NORTHPOLE', 'Where Santa lives'], ['MITTENS', 'Keep your hands warm'], ['HOLLY', 'Green leaves with red berries'], ['SNOWBALL', 'Throw it in a snow fight']];
+  let ws = null;
+  const shuffle = w => { let s; do { s = [...w].sort(() => Math.random() - .5).join(''); } while (s === w); return s; };
+  function startWords() {
+    view('none'); stopAll();
+    $g('gWords').hidden = false;
+    ws = { list: [...WORDS].sort(() => Math.random() - .5).slice(0, 10), i: 0, score: 0, hint: false };
+    wsShow();
+  }
+  function wsShow() {
+    const [w, h] = ws.list[ws.i];
+    $g('gWsInfo').textContent = `Word ${ws.i + 1} of 10 · ⭐ ${ws.score} points`;
+    $g('gWsLetters').textContent = shuffle(w).split('').join(' ');
+    $g('gWsHint').textContent = ws.hint ? '💡 ' + h : '';
+    $g('gWsIn').value = ''; $g('gWsMsg').textContent = ''; $g('gWsIn').focus();
+    $g('gWsForm').hidden = false; $g('gWsEnd').hidden = false;
+  }
+  function wsNext() { ws.i++; ws.hint = false; if (ws.i >= ws.list.length) return wsEnd(); wsShow(); }
+  function wsEnd() {
+    const best = getJ('pika-words-best', 0), nb = ws.score > best; if (nb) setJ('pika-words-best', ws.score);
+    $g('gWsInfo').innerHTML = `<b>All done!</b> You scored <b>${ws.score}</b> out of 30.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`;
+    $g('gWsLetters').textContent = '🎄'; $g('gWsHint').textContent = ''; $g('gWsMsg').textContent = '';
+    $g('gWsForm').hidden = true; $g('gWsEnd').hidden = false;
+  }
+  $g('gWsForm').onsubmit = e => {
+    e.preventDefault(); if (!ws) return;
+    const [w] = ws.list[ws.i], guess = $g('gWsIn').value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (guess === w) { const pts = ws.hint ? 2 : 3; ws.score += pts; $g('gWsMsg').textContent = `✅ Yes! +${pts}`; setTimeout(wsNext, 700); }
+    else { $g('gWsMsg').textContent = '❌ Not quite, try again!'; }
+  };
+  $g('gWsHintBtn').onclick = () => { if (ws) { ws.hint = true; $g('gWsHint').textContent = '💡 ' + ws.list[ws.i][1] + ' (hint: this word now gives 2 points)'; } };
+  $g('gWsSkip').onclick = () => { if (ws) { $g('gWsMsg').textContent = `The word was ${ws.list[ws.i][0]}`; setTimeout(wsNext, 900); } };
+  $g('gWsAgain').onclick = startWords;
+  $g('gWsBack').onclick = () => { ws = null; $g('gWords').hidden = true; view('hub'); };
+
   /* ===== Shared controls ===== */
   cv.addEventListener('pointermove', e => { if (run) run.px = e.clientX; });
   cv.addEventListener('pointerdown', e => { if (run) run.px = e.clientX; if (pop) popAt(e.clientX, e.clientY); });
@@ -1051,8 +1168,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gGoCatch').onclick = () => { lastEntry = null; catchMenu(); };
   $g('gGoMem').onclick = startMemory;
   $g('gGoPop').onclick = startPop;
+  $g('gGoWhack').onclick = startWhack;
+  $g('gGoWords').onclick = startWords;
   const openGame = () => { size(); G.classList.add('on'); stopAll(); $g('gPopEnd').hidden = true; view('hub'); };
-  for (const b of document.querySelectorAll('#gameBtn,[data-game]')) b.onclick = openGame;
+  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords' };
+  document.addEventListener('click', e => { const b = e.target.closest('#gameBtn,[data-game]'); if (!b) return; openGame(); if (GO[b.dataset.game]) $g(GO[b.dataset.game]).click(); });
 }
 
 let snowMode = 'on';
@@ -1347,6 +1467,7 @@ function hello() {
     <div class="sec"><h3>✨ Or ask me anything</h3><p>Explanations, writing, code, plans and ideas.</p><div class="chips"></div></div>
     <div class="sec"><h3>💻 Code with Nexus</h3><p>Pick your type of code, write it in the editor and get help: explain, find bugs, improve or finish it. Web pages show live as you type.</p><button type="button" class="btn" id="goCode">Open Code mode</button></div>
     <div class="sec"><h3>📎 Upload files</h3><p>Attach text, code, CSV, JSON or PDF files (or drop them here) and ask Nexus about them.</p></div>
+    ${WINTER ? '' : '<div class="sec wbox"><h3>❄️ Winter games</h3><p>Christmas is over, but the winter fun is still here! Catch presents, match pairs, pop ornaments and more.</p><div class="wgames"><button type="button" data-game="catch">🎁 Catch presents</button><button type="button" data-game="mem">🧠 Memory</button><button type="button" data-game="pop">🎈 Ornament Pop</button><button type="button" data-game="whack">⛄ Whack-a-Snowman</button><button type="button" data-game="words">🔤 Word Scramble</button></div></div>'}
     <div class="hint"></div></div>`;
   log.querySelector('#goCode').onclick = () => setMode(true);
   log.querySelector('h2').textContent = user?.guest ? `${greeting()}!` : `${greeting()}, ${user?.name || 'friend'}!`;
