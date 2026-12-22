@@ -52,9 +52,11 @@ body>.xtree{top:14px;bottom:auto;right:14px;width:min(150px,16vw)}
 .xtree .light:nth-child(3n){animation-delay:-.5s}.xtree .light:nth-child(3n+1){animation-delay:-1.1s}
 .xtree .topstar{animation:twinkle 2.4s ease-in-out infinite alternate;transform-origin:100px 22px}
 @keyframes twinkle{from{opacity:.35}to{opacity:1}}
-.xcount{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;display:inline-flex;gap:8px;align-items:center;padding:6px 16px;border-radius:999px;font-weight:800;font-size:15px;background:#000;color:#ef4444;border:2px solid #dc2626;box-shadow:0 4px 16px #0008;pointer-events:none;white-space:nowrap}
-@media (min-width:800px){body:not(:has(#gate.on)) .xcount{left:calc(50% + 135px)}}
-@media (max-width:520px){.xcount{font-size:12px;padding:4px 10px;top:auto;bottom:6px}}
+.xcount{position:fixed;top:auto;bottom:6px;left:50%;transform:translateX(-50%);z-index:60;display:inline-flex;gap:8px;align-items:center;padding:6px 16px;border-radius:999px;font-weight:800;font-size:15px;background:#000;color:#ef4444;border:2px solid #dc2626;box-shadow:0 4px 16px #0008;pointer-events:none;white-space:nowrap}
+@media (min-width:700px){#xsign{left:16px;transform:none;bottom:16px}}
+body:not(:has(#gate.on)) #xsign{display:none}
+.xcount.inapp{position:static;transform:none;margin:4px auto 6px;width:max-content;max-width:calc(100% - 16px);flex:none;z-index:auto}
+@media (max-width:520px){.xcount{font-size:12px;padding:4px 10px}}
 .xcount .t{font-variant-numeric:tabular-nums}
 #gate>.card{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.xtree .light,.xtree .topstar{animation:none}}
@@ -92,6 +94,7 @@ body>.xtree{top:14px;bottom:auto;right:14px;width:min(150px,16vw)}
 #game .mbtns{display:flex;gap:10px;justify-content:center;margin-top:14px}
 #game .mbtns button{background:#000;color:#ef4444;border:2px solid #dc2626;border-radius:999px;font:800 15px Nunito,sans-serif;padding:8px 16px;cursor:pointer}
 #game .lv button{width:58px!important;height:58px!important;font-size:20px!important}
+.pyask{background:transparent;border:0;border-bottom:2px solid #a78bfa;color:inherit;font:inherit;outline:none;min-width:12ch;width:50%;padding:0 2px}
 #game .whgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(360px,86vw)}
 #game .hole{position:relative;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 60%,#1e293b 0 45%,#e8f0ff 46% 100%);font-size:clamp(34px,10vw,56px);cursor:pointer;transition:transform .1s}
 #game .hole.up{transform:scale(1.06)}
@@ -633,7 +636,7 @@ body:not(.codeMode) #code{display:none}
   <div id="projs"></div>
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
-  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
+  <div class="set"><span id="bgLabel">Background</span><div class="bgs" role="group" aria-labelledby="bgLabel"></div><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><button type="button" class="tog" id="santaBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎅 Santa: on</button><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
   <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
@@ -644,6 +647,7 @@ body:not(.codeMode) #code{display:none}
 <div class="main">
   <div class="top"><button id="menu" type="button" aria-label="Open chats" style="width:44px;font-size:22px">☰</button><svg width="32" height="32"><use href="#mascot"/></svg><b>Nexus</b><button type="button" class="giftBtn" data-game title="Christmas games" aria-label="Christmas games">🎁</button></div>
   <main id="scroller"><div id="log"></div></main>
+  <div class="xcount inapp" role="status">🎄 <span class="t"></span></div>
   <form id="f">
     <div class="box">
       <div id="files"></div>
@@ -682,7 +686,7 @@ body:not(.codeMode) #code{display:none}
         <div class="panel" id="outPanel">
           <h4>▶ Output <small id="outNote"></small></h4>
           <iframe id="out" title="Output of your code" sandbox="allow-scripts allow-modals allow-forms"></iframe>
-          <div id="pyIn" hidden><label for="stdin">Input for <code>input()</code>: one line per call</label><textarea id="stdin" rows="2" spellcheck="false" placeholder="For example:&#10;Sam&#10;12"></textarea></div>
+          <div id="pyIn" hidden data-unused><label for="stdin">Input for <code>input()</code>: one line per call</label><textarea id="stdin" rows="2" spellcheck="false" placeholder="For example:&#10;Sam&#10;12"></textarea></div>
           <pre id="console" aria-live="polite"></pre>
           <div id="noRun" hidden></div>
         </div>
@@ -829,8 +833,16 @@ function makeForest() {
 }
 document.body.prepend(makeForest()); document.getElementById('gate').prepend(makeForest());
 const SANTA = `<svg viewBox="0 0 400 90">${[0, 1, 2, 3].map(k => reindeer(30 + k * 58, 66, 1.05, k === 3)).join('')}<path d="M48 48 L236 50 M106 48 L236 52 M164 48 L236 54" stroke="#facc15" stroke-width="1.6" fill="none"/><g class="sleigh"><path d="M240 46 h100 q16 0 21 -18 l5 7 q-5 32 -36 32 h-84 q-12 0 -6 -21z" fill="#dc2626"/><path d="M236 74 h118 q10 0 12 -8" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="300" y="22" width="30" height="26" rx="4" fill="#16a34a"/><rect x="312" y="22" width="6" height="26" fill="#facc15"/><rect x="330" y="30" width="18" height="18" rx="3" fill="#2563eb"/><circle cx="274" cy="30" r="14" fill="#dc2626"/><circle cx="274" cy="22" r="8.5" fill="#fcd9b6"/><path d="M265 25 q9 14 18 0" fill="#fff"/><path d="M265 18 q10 -17 22 -3 l8 -5" fill="#dc2626" stroke="#dc2626" stroke-width="2"/><circle cx="296" cy="9" r="3.5" fill="#fff"/><circle cx="271" cy="21" r="1.2" fill="#111"/><circle cx="278" cy="21" r="1.2" fill="#111"/></g></svg>`;
+let santaOff = localStorage.getItem('pika-santa') === 'off';
+function drawSantaBtn() { const b = document.getElementById('santaBtn'); b.textContent = santaOff ? '🎅 Santa: off' : '🎅 Santa: on'; b.setAttribute('aria-pressed', !santaOff); }
+document.getElementById('santaBtn').onclick = () => {
+  santaOff = !santaOff; try { localStorage.setItem('pika-santa', santaOff ? 'off' : 'on'); } catch {}
+  if (santaOff) document.querySelectorAll('.santa,.gift').forEach(x => x.remove());   // he leaves right away
+  drawSantaBtn();
+};
+drawSantaBtn();
 function flySanta() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
+  if (santaOff || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
   const host = document.getElementById('gate').classList.contains('on') ? document.getElementById('gate') : document.body;
   const s = document.createElement('div'); s.className = 'santa'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = SANTA; host.append(s);
   const drop = setInterval(() => {
@@ -1188,7 +1200,7 @@ function xmasText() {
   const ms = new Date(y, 11, 25) - now, d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1000) % 60;
   return `${d} day${d === 1 ? '' : 's'}, ${h} h ${String(m).padStart(2, '0')} m ${String(sec).padStart(2, '0')} s until Christmas`;
 }
-const xsign = document.getElementById('xsign'); const tickX = () => { xsign.querySelector('.t').textContent = xmasText(); }; tickX(); setInterval(tickX, 1000);
+const xsign = document.getElementById('xsign'); const tickX = () => { const t = xmasText(); for (const el of document.querySelectorAll('.xcount .t')) el.textContent = t; }; tickX(); setInterval(tickX, 1000);
 
 /* ---------- Storage ---------- */
 const store = {
@@ -2036,7 +2048,7 @@ const STARTER = {
   html: '<!DOCTYPE html>\n<html>\n<head>\n  <title>My page</title>\n  <style>\n    body { font-family: sans-serif; background: linear-gradient(135deg, #ffcf1f, #ff5fa2); min-height: 100vh; margin: 0; display: grid; place-items: center; }\n    h1 { color: white; font-size: 48px; }\n  </style>\n</head>\n<body>\n  <h1>Hello from Nexus! ⚡</h1>\n</body>\n</html>\n',
   css: 'h1 {\n  color: #8b5cf6;\n}\n\nbutton {\n  background: #ffcf1f;\n  border: none;\n  border-radius: 12px;\n  padding: 10px 18px;\n}\n',
   javascript: '// Press Run to see the output below\nfunction greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("Nexus"));\n',
-  python: '# Press Run! Type answers for input() in the Input box first.\nname = input("What is your name? ")\nprint(f"Hello, {name}! ⚡")\n\nfor i in range(1, 6):\n    print(i, "squared is", i * i)\n',
+  python: '# Press Run! When the program asks a question, type your answer in the output and press Enter.\nname = input("What is your name? ")\nprint(f"Hello, {name}! ⚡")\n\nfor i in range(1, 6):\n    print(i, "squared is", i * i)\n',
 };
 const RUNNABLE = new Set(['html', 'css', 'javascript', 'python']);
 const langName = id => LANGS.find(l => l[0] === id)?.[1] || id;
@@ -2099,7 +2111,7 @@ function layoutCode() {
   $('runBtn').disabled = !runnable;
   const py = langSel.value === 'python';
   $('outPanel').classList.toggle('py', py);
-  $('out').hidden = !runnable || py; $('console').hidden = !runnable; $('pyIn').hidden = !py;
+  $('out').hidden = !runnable || py; $('console').hidden = !runnable; $('pyIn').hidden = true;
   $('noRun').hidden = runnable;
   $('noRun').textContent = `${langName(langSel.value)} can't run inside the browser (only HTML, CSS, JavaScript and Python can), but Nexus can still explain it, find bugs and improve it. Download it with ⬇ to run it on your computer.`;
   $('outNote').textContent = langSel.value === 'javascript' || py ? 'Press Run' : runnable ? 'Updates as you type' : '';
@@ -2139,20 +2151,24 @@ function consoleLine(kind, text) {
 const PYODIDE = self.NEXUS_PYODIDE || 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/';   // NEXUS_PYODIDE: lets tests load Python from elsewhere
 const PY_WORKER = `let py = null;
 self.onmessage = async e => {
-  const { code, stdin, base } = e.data;
+  const { code, stdin, base, seed } = e.data;
   try {
     if (!py) { const { loadPyodide } = await import(base + 'pyodide.mjs'); py = await loadPyodide({ indexURL: base }); postMessage({ k: 'ready' }); }
     const lines = stdin.replace(/\\r/g, '').split('\\n'); if (lines.at(-1) === '') lines.pop(); let i = 0;
     const dec = new TextDecoder();
-    py.setStdin({ stdin: () => { if (i >= lines.length) return null; postMessage({ k: 'out', t: lines[i] + '\\n' }); return lines[i++]; } });   // echo answers like a terminal
+    let need = false;   // input() asked for an answer we don't have yet: stop and ask the person
+    py.setStdin({ stdin: () => { if (i >= lines.length) { need = true; throw new Error('Nexus is waiting for your answer'); } postMessage({ k: 'out', t: lines[i] + '\\n' }); return lines[i++]; } });   // echo answers like a terminal
     py.setStdout({ write: buf => { postMessage({ k: 'out', t: dec.decode(buf) }); return buf.length; } });
     py.setStderr({ batched: t => postMessage({ k: 'error', t }) });
     const g = py.globals.get('dict')();   // a fresh, empty program each run
-    try { await py.runPythonAsync(code, { globals: g }); } finally { g.destroy(); }
+    try { py.runPython('import random as _r; _r.seed(' + seed + ')'); await py.runPythonAsync(code, { globals: g }); }   // same seed on every replay, so random results stay the same
+    catch (err) { if (!need) throw err; }
+    finally { g.destroy(); }
+    if (need) { postMessage({ k: 'done', need: true }); return; }
   } catch (err) { postMessage({ k: 'error', t: String(err && err.message || err) }); }
   postMessage({ k: 'done' });
 };`;
-let pyWorker = null, pyRunning = false, pyReady = false;
+let pyWorker = null, pyRunning = false, pyReady = false, pyAnswers = [], pySeed = 1;
 function tidyTraceback(t) {   // hide Pyodide's own internal lines, keep the parts about the user's code
   if (!/Traceback/.test(t)) return t;
   const keep = []; let skip = false;
@@ -2172,8 +2188,9 @@ function drawRunBtn() {
   const py = langSel.value === 'python';
   $('runBtn').textContent = py && pyRunning ? '■ Stop' : '▶ Run';
 }
-function runPython() {
+function runPython(replay = false) {
   if (pyRunning) return stopPython('Stopped.');
+  if (!replay) { pyAnswers = []; pySeed = Math.floor(Math.random() * 1e9); }
   $('console').textContent = '';
   if (!pyWorker) {
     pyWorker = new Worker(URL.createObjectURL(new Blob([PY_WORKER], { type: 'text/javascript' })), { type: 'module' });
@@ -2183,13 +2200,23 @@ function runPython() {
       else if (k === 'log') consoleLine('log', t);
       else if (k === 'out') consoleOut(t);
       else if (k === 'error') consoleLine('error', tidyTraceback(t));
+      else if (k === 'done' && e.data.need) { pyRunning = false; drawRunBtn(); askPython(); }
       else if (k === 'done') { pyRunning = false; if (!pyReady) { pyWorker?.terminate(); pyWorker = null; } drawRunBtn(); if (!$('console').textContent.trim()) consoleLine('info', '(Your program finished without printing anything.)'); }
     };
     pyWorker.onerror = () => stopPython("Python couldn't start. Check your internet connection for the first run, then press Run again.");
   }
   if (!pyReady) { consoleLine('info', 'Starting Python… (the first time it downloads about 10 MB, then it is quick)'); $('console').lastChild.classList.add('loading'); }
-  pyRunning = true; drawRunBtn(); track('runs');
-  pyWorker.postMessage({ code: ed.value, stdin: $('stdin').value, base: PYODIDE });
+  pyRunning = true; drawRunBtn(); if (!replay) track('runs');
+  pyWorker.postMessage({ code: ed.value, stdin: pyAnswers.map(a => a + '\n').join(''), base: PYODIDE, seed: pySeed });
+}
+// Live input(): the program waits for you. Type in the box that appears in the output and press Enter.
+// (Nexus then runs the program again with all your answers so far, so it continues where it left off.)
+function askPython() {
+  const c = $('console'), inp = document.createElement('input');
+  inp.className = 'pyask'; inp.setAttribute('aria-label', 'Your answer for the program'); inp.placeholder = 'Type your answer, then press Enter';
+  let line = c.lastElementChild; if (!line || !line.classList.contains('o') || line.dataset.done) { line = document.createElement('div'); line.className = 'o'; c.append(line); }
+  line.append(inp); c.scrollTop = 1e9; inp.focus();
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pyAnswers.push(inp.value); runPython(true); } });
 }
 $('runBtn').onclick = () => { if (langSel.value === 'javascript') track('runs'); refreshOutput(true); };
 langSel.addEventListener('change', () => { if (pyRunning) stopPython('Stopped.'); drawRunBtn(); });
