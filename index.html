@@ -38,8 +38,15 @@ aside,.main{position:relative;z-index:1}
 :root[data-bg=christmas] .stars::after{background-image:radial-gradient(2.4px 2.4px at 131px 97px,#fff,transparent),radial-gradient(2.4px 2.4px at 463px 281px,#bfe0ff,transparent),radial-gradient(2.4px 2.4px at 311px 433px,#fff,transparent),radial-gradient(2.4px 2.4px at 37px 389px,#ffd9f0,transparent);background-size:520px 520px}
 .xtree{display:none;position:fixed;right:2vw;bottom:0;width:min(230px,28vw);pointer-events:none;z-index:0}
 :root[data-bg=christmas] .xtree{display:block}
+.xforest,.santa,.gift{display:none}
+:root[data-bg=christmas] .xforest{display:block;position:fixed;left:0;right:0;bottom:0;height:150px;pointer-events:none;z-index:0}
+:root[data-bg=christmas] .santa{display:block;position:fixed;top:9vh;left:0;width:260px;pointer-events:none;z-index:0;animation:fly 16s linear forwards}
+@keyframes fly{from{transform:translateX(-300px) translateY(0)}25%{transform:translateX(22vw) translateY(-14px)}50%{transform:translateX(48vw) translateY(10px)}75%{transform:translateX(74vw) translateY(-10px)}to{transform:translateX(calc(100vw + 40px)) translateY(4px)}}
+:root[data-bg=christmas] .gift{display:block;position:fixed;width:22px;height:22px;pointer-events:none;z-index:0;animation:drop 3.2s cubic-bezier(.4,0,.9,.6) forwards}
+@keyframes drop{to{transform:translate(var(--dx),78vh) rotate(var(--rot));opacity:0}}
+body>.xforest{height:110px;opacity:.6}
 body>.xtree{top:14px;bottom:auto;right:14px;width:min(150px,16vw)}
-.xtree .light{animation:twinkle 1.6s ease-in-out infinite alternate}
+.xforest .light,.xtree .light{animation:twinkle 1.6s ease-in-out infinite alternate}
 .xtree .light:nth-child(3n){animation-delay:-.5s}.xtree .light:nth-child(3n+1){animation-delay:-1.1s}
 .xtree .topstar{animation:twinkle 2.4s ease-in-out infinite alternate;transform-origin:100px 22px}
 @keyframes twinkle{from{opacity:.35}to{opacity:1}}
@@ -683,6 +690,37 @@ function setSnow(on) {
 }
 document.getElementById('snowBtn').hidden = !WINTER;
 for (const el of [...document.querySelectorAll('body > .stars, body > .xtree')].reverse()) document.getElementById('gate').prepend(el.cloneNode(true));   // sky and tree on the sign-in screen too
+
+/* ---------- Christmas extras: a forest of trees and Santa dropping presents ---------- */
+function makeForest() {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 1000 150'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
+  let h = '<path d="M0 150 V128 Q250 112 500 126 T1000 122 V150z" fill="#e8f0ff" opacity=".9"/>';
+  const cols = ['#ef4444', '#facc15', '#38bdf8', '#f472b6', '#a3e635'];
+  for (let k = 0; k < 34; k++) {
+    const x = (k * 31 + (k % 3) * 9) % 1000, t = 40 + ((k * 37) % 70), w = t * .42, g = k % 2 ? '#166534' : '#15803d', base = 130 - (k % 4) * 3;
+    h += `<polygon points="${x},${base - t} ${x + w},${base} ${x - w},${base}" fill="${g}"/><rect x="${x - 3}" y="${base}" width="6" height="8" fill="#713f12"/>`;
+    if (k % 2 === 0) h += `<circle class="light" cx="${x}" cy="${base - t * .45}" r="2.5" fill="${cols[k % 5]}"/><circle class="light" cx="${x - w * .4}" cy="${base - t * .15}" r="2.5" fill="${cols[(k + 2) % 5]}"/>`;
+  }
+  svg.innerHTML = h; const d = document.createElement('div'); d.className = 'xforest xtree-lights'; d.setAttribute('aria-hidden', 'true'); d.append(svg); return d;
+}
+document.body.prepend(makeForest()); document.getElementById('gate').prepend(makeForest());
+const SANTA = `<svg viewBox="0 0 260 80"><g fill="#8b5a2b"><ellipse cx="22" cy="44" rx="16" ry="8"/><ellipse cx="62" cy="44" rx="16" ry="8"/><ellipse cx="102" cy="44" rx="16" ry="8"/></g><g stroke="#8b5a2b" stroke-width="3"><path d="M12 50v14M30 50v14M52 50v14M70 50v14M92 50v14M110 50v14"/><path d="M36 38l8-14M44 24l-6-6M44 24l6-6M76 38l8-14M84 24l-6-6M84 24l6-6M116 38l8-14M124 24l-6-6M124 24l6-6" stroke-linecap="round"/></g><circle cx="38" cy="40" r="3.5" fill="#ef4444"/><circle cx="78" cy="40" r="2.5" fill="#111"/><circle cx="118" cy="40" r="2.5" fill="#111"/><path d="M118 44 Q140 56 160 50" stroke="#facc15" stroke-width="2" fill="none"/><path d="M150 46 h80 q14 0 18 -14 l4 6 q-4 26 -30 26 h-66 q-10 0 -6 -18z" fill="#dc2626"/><path d="M150 64 h90" stroke="#facc15" stroke-width="4" stroke-linecap="round"/><rect x="196" y="26" width="26" height="22" rx="4" fill="#16a34a"/><rect x="206" y="26" width="5" height="22" fill="#facc15"/><circle cx="182" cy="28" r="11" fill="#dc2626"/><circle cx="182" cy="22" r="7" fill="#fcd9b6"/><path d="M175 30 q7 10 14 0" fill="#fff"/><path d="M174 18 q8 -14 18 -2 l6 -4" fill="#dc2626" stroke="#dc2626" stroke-width="2"/><circle cx="199" cy="12" r="3" fill="#fff"/></svg>`;
+function flySanta() {
+  if (document.documentElement.dataset.bg !== 'christmas' || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
+  const host = document.getElementById('gate').classList.contains('on') ? document.getElementById('gate') : document.body;
+  const s = document.createElement('div'); s.className = 'santa'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = SANTA; host.append(s);
+  const drop = setInterval(() => {
+    const r = s.getBoundingClientRect(); if (r.left < 0 || r.left > innerWidth - 80) return;
+    const gft = document.createElement('div'); gft.className = 'gift'; gft.setAttribute('aria-hidden', 'true');
+    const c = ['#dc2626', '#16a34a', '#2563eb', '#a855f7', '#f59e0b'][Math.floor(Math.random() * 5)];
+    gft.innerHTML = `<svg viewBox="0 0 22 22"><rect x="1" y="6" width="20" height="15" rx="2" fill="${c}"/><rect x="9" y="6" width="4" height="15" fill="#fde68a"/><rect x="0" y="4" width="22" height="5" rx="1" fill="${c}"/><path d="M11 4 q-6 -6 -7 0 M11 4 q6 -6 7 0" stroke="#fde68a" stroke-width="2" fill="none"/></svg>`;
+    gft.style.cssText = `left:${r.left + 200}px;top:${r.top + 40}px;--dx:${Math.round(Math.random() * 60 + 20)}px;--rot:${Math.round(Math.random() * 360 - 180)}deg`;
+    host.append(gft); setTimeout(() => gft.remove(), 3300);
+  }, 900);
+  setTimeout(() => { clearInterval(drop); s.remove(); }, 16100);
+}
+setTimeout(flySanta, 2500); setInterval(flySanta, 24000);
 let snowMode = 'on';
 document.getElementById('snowBtn').onclick = () => { snowMode = { on: 'blizzard', blizzard: 'off', off: 'on' }[snowMode]; try { localStorage.setItem('pika-snow', snowMode); } catch {} setSnow(snowMode === 'off' ? false : snowMode); };
 if (WINTER) { let v = null; try { v = localStorage.getItem('pika-snow'); } catch {} snowMode = v === 'false' || v === 'off' ? 'off' : v === 'blizzard' ? 'blizzard' : 'on'; setSnow(snowMode === 'off' ? false : snowMode); }
@@ -696,7 +734,7 @@ function xmasText() {
   const ms = new Date(y, 11, 25) - now, d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1000) % 60;
   return `${d} day${d === 1 ? '' : 's'}, ${h} h ${String(m).padStart(2, '0')} m ${String(sec).padStart(2, '0')} s until Christmas`;
 }
-setInterval(() => { const on = document.documentElement.dataset.bg === 'christmas'; for (const el of document.querySelectorAll('.xcount')) { el.hidden = !on; if (on) el.querySelector('.t').textContent = xmasText(); } }, 1000);
+setInterval(() => { const on = document.documentElement.dataset.bg === 'christmas'; for (const el of document.querySelectorAll('.xcount')) { el.hidden = !on; if (on) el.querySelector('.t').textContent = xmasText(); } }, 250);
 
 /* ---------- Storage ---------- */
 const store = {
