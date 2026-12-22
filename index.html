@@ -18,7 +18,7 @@
 :root[data-bg=ocean]{--wall:radial-gradient(circle at 10% 15%,#38bdf866,transparent 45%),radial-gradient(circle at 90% 25%,#14b8a659,transparent 42%),radial-gradient(circle at 70% 90%,#6366f14d,transparent 45%),radial-gradient(circle at 20% 85%,#a5f3fc66,transparent 42%)}
 :root[data-bg=sunset]{--wall:radial-gradient(circle at 10% 15%,#ff8a3d66,transparent 45%),radial-gradient(circle at 90% 20%,#ff5fa259,transparent 42%),radial-gradient(circle at 70% 92%,#a855f74d,transparent 45%),radial-gradient(circle at 20% 85%,#ffd16666,transparent 42%)}
 :root[data-bg=rainbow]{--wall:radial-gradient(circle at 50% 50%,var(--bg) 0,transparent 60%),linear-gradient(135deg,#ff6b6b4d,#ffd1664d 20%,#84cc164d 40%,#38bdf84d 60%,#a855f74d 80%,#ff5fa24d)}
-:root[data-bg=galaxy]{color-scheme:dark;--bg:#120d1f;--wall:radial-gradient(circle at 12% 15%,#8b5cf680,transparent 45%),radial-gradient(circle at 88% 22%,#ff5fa259,transparent 40%),radial-gradient(circle at 70% 90%,#14b8a659,transparent 45%),radial-gradient(circle at 20% 85%,#38bdf84d,transparent 40%)}
+:root[data-bg=galaxy]{color-scheme:dark;--bg:#140b26;--wall:radial-gradient(circle at 12% 15%,#7c3aed80,transparent 45%),radial-gradient(circle at 88% 22%,#a855f759,transparent 40%),radial-gradient(circle at 70% 90%,#4f46e559,transparent 45%),radial-gradient(circle at 20% 85%,#3b82f640,transparent 40%)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -617,7 +617,7 @@ for (const [id, label, sw] of BGS) {
   b.setAttribute('aria-label', label + ' background'); b.style.setProperty('--sw', sw);
   b.onclick = () => setBg(id); document.querySelector('.bgs').append(b);
 }
-try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'sunshine'); } catch { setBg('sunshine'); }
+try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'galaxy'); } catch { setBg('galaxy'); }
 
 /* ---------- Storage ---------- */
 const store = {
@@ -1029,6 +1029,7 @@ $('newProj').onclick = newProject;
 /* ---------- Model lineup: smartest to smallest ---------- */
 const MODELS = [
   { id: 'Qwen3.5-9B-q4f16_1-MLC', name: 'Nyx Max', base: 'Qwen 3.5 · 9B', tier: 'Max · Smartest', use: 'big', c: '#8b5cf6', smart: 5, speed: 2, mem: '≈ 7 GB graphics memory', best: 'Big projects: full websites and games, tricky code, long explanations.' },
+  { id: 'Qwen3-8B-q4f16_1-MLC#55', name: 'Nyx 5.5', base: 'Qwen 3 · 8B · always reasons', tier: '5.5 · Deep thinker', use: 'big', c: '#7c3aed', smart: 5, speed: 1, mem: '≈ 6 GB graphics memory (same download as Nyx Very High)', best: 'Hard problems: always thinks step by step before answering, and gives longer, more careful answers. Slower than Very High.' },
   { id: 'Qwen3-8B-q4f16_1-MLC', name: 'Nyx Very High', base: 'Qwen 3 · 8B', tier: 'Very High', use: 'big', c: '#a855f7', smart: 5, speed: 2, mem: '≈ 6 GB graphics memory', best: 'Big projects and hard questions, with strong step-by-step reasoning.' },
   { id: 'Qwen3.5-4B-q4f16_1-MLC', name: 'Nyx High', base: 'Qwen 3.5 · 4B', tier: 'High · Recommended', use: 'every', c: '#ff5fa2', smart: 4, speed: 3, mem: '≈ 4 GB graphics memory', best: 'Everyday use: homework, writing, web pages and coding help.' },
   { id: 'Phi-4-mini-instruct-q4f16_1-MLC', name: 'Nyx High Code', base: 'Microsoft Phi-4 mini · 3.8B', tier: 'High · Code & math', use: 'every', c: '#14b8a6', smart: 4, speed: 3, mem: '≈ 3.5 GB graphics memory', best: 'Coding and math: explaining code, fixing bugs, solving problems.' },
@@ -1155,7 +1156,9 @@ document.querySelectorAll('.mfilter button').forEach(b => b.onclick = () => {
 });
 
 // "f32" builds work on graphics cards that lack (or mishandle) 16-bit float support.
-const realId = () => sel.value === 'cpu' ? 'cpu' : useF32 ? sel.value.replace('q4f16_1', 'q4f32_1') : sel.value;
+const baseId = () => sel.value.split('#')[0];   // Nyx 5.5 is Qwen3-8B with its own settings
+const realId = () => sel.value === 'cpu' ? 'cpu' : useF32 ? baseId().replace('q4f16_1', 'q4f32_1') : baseId();
+const NYX55 = 'Qwen3-8B-q4f16_1-MLC#55';
 // Backup brain that runs on the processor (CPU) with wllama, for computers whose graphics card can't run Nexus.
 const WLLAMA = '4.1.0';
 const CPU_MODELS = [   // tried in order until one downloads
@@ -1390,9 +1393,9 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     if (webPage) msgs[msgs.length - 1] = { role: 'user', content: msgs[msgs.length - 1].content + WEB_HINT };
     const chunks = await engine.chat.completions.create({
       messages: msgs, stream: true,
-      max_tokens: Math.min(quick ? (webPage ? 2500 : 450) : fast ? (webPage ? 3500 : 700) : webPage || thinkHard ? 4000 : 2000, ctxSize - 1000),
+      max_tokens: Math.min(quick ? (webPage ? 2500 : 450) : fast ? (webPage ? 3500 : 700) : webPage || thinkHard || sel.value === NYX55 ? 4000 : 2000, ctxSize - 1000),
       temperature: fast || quick ? 0.5 : thinkHard ? 0.6 : 0.7,
-      ...(isQwen() ? { extra_body: { enable_thinking: thinkHard && !fast && !quick } } : {}),
+      ...(isQwen() ? { extra_body: { enable_thinking: (thinkHard || sel.value === NYX55) && !fast && !quick } } : {}),
     });
     const t0 = performance.now(); let tFirst = 0;
     for await (const ch of chunks) {
@@ -1442,7 +1445,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       return send(text === 'Please read the attached file and tell me what is in it.' ? '' : text, webPage);
     }
     out.classList.remove('thinking'); out.classList.add('err');
-    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v13)';
+    body.textContent = e?.stopped ? 'Stopped.' : 'Nexus couldn\'t answer: ' + (e?.message || e) + '. If this keeps happening, pick "Nyx Anywhere" in Compare models. (Nexus v14)';
   }
   busy = false; go.textContent = '↑'; go.setAttribute('aria-label', 'Send'); sel.disabled = false; t.focus();
   if (user?.guest && guestUsed() >= GUEST_LIMIT) $('left').textContent = 'No free questions left. Sign up to keep going!';
@@ -1693,7 +1696,7 @@ async function askHelp(task, auto = false) {
     showHelp((auto ? '**Quick check:** ' : '') + (answer || 'Nexus had nothing to add.'), true);
   } catch (e) {
     if (!auto && user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
-    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v13)'; box.append(p);
+    box.innerHTML = ''; const p = document.createElement('p'); p.style.color = 'var(--coral)'; p.textContent = "Nexus couldn't help: " + (e?.message || e) + ' (Nexus v14)'; box.append(p);
   }
   busy = false; helpBusy = false; sel.disabled = false; acts.forEach(b => b.disabled = false);
 }
@@ -1763,7 +1766,7 @@ for (const [id, k] of [['pfLikes', 'likes'], ['pfDislikes', 'dislikes'], ['pfAbo
 const b64u = str => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
 const unb64u = str => new TextDecoder().decode(Uint8Array.from(atob(str), c => c.charCodeAt(0)));
 $('pfCopy').onclick = async () => {
-  const data = { v: 1, name: user.name, profile: prof, settings: { bg: store.get('pika-bg', 'sunshine'), model: sel.value === MAX_ID ? 'Qwen3.5-4B-q4f16_1-MLC' : sel.value, quick: quickOn, help: helpOn } };
+  const data = { v: 1, name: user.name, profile: prof, settings: { bg: store.get('pika-bg', 'galaxy'), model: sel.value === MAX_ID ? 'Qwen3.5-4B-q4f16_1-MLC' : sel.value, quick: quickOn, help: helpOn } };
   const code = 'NEXUS1-' + b64u(JSON.stringify(data));
   $('pfCode').hidden = false; $('pfCode').value = code; $('pfCode').select();
   try { await navigator.clipboard.writeText(code); $('pfMsg').textContent = '✓ Copied! Paste it in Profile on your other computer.'; }

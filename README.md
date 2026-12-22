@@ -37,6 +37,7 @@ Nexus runs on the Nyx family of models. Open **🔍 Compare models** in the side
 | Model | Based on | Best for | Needs |
 | --- | --- | --- | --- |
 | Nyx Max (smartest) | Qwen 3.5, 9B | Big projects, full websites and games, tricky code. Locked with a special code (🔒) until unlocked. Comes with its own black starry background | ≈ 7 GB graphics memory |
+| Nyx 5.5 | Qwen 3, 8B, always reasons | Hard problems; thinks step by step every time (same download as Nyx Very High) |
 | Nyx Very High | Qwen 3, 8B | Big projects and hard questions | ≈ 6 GB |
 | Nyx High (recommended) | Qwen 3.5, 4B | Everyday use | ≈ 4 GB |
 | Nyx High Code | Microsoft Phi-4 mini, 3.8B | Coding and math | ≈ 3.5 GB |
