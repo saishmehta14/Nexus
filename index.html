@@ -915,14 +915,14 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   function catchMenu(msg) {
     const nm = $g('gName'); if (!nm.value) nm.value = localStorage.getItem('pika-game-name') || (user && !user.guest ? user.name : '');
-    $g('gMsg').innerHTML = msg || `Santa is dropping presents. Move your sack with the mouse, your finger or the ← → keys and catch as many as you can. Miss 5 and the game ends. Catch 15 to go up a level, all the way to level ${LV.length}.`;
+    $g('gMsg').innerHTML = msg || `Santa is dropping presents. Move Santa's sack with the mouse, your finger or the arrow keys (↑ to reach up and grab presents early) and catch as many as you can. Catch an elf 🧝 for an extra heart! Miss 5 and the game ends. Catch 15 to go up a level, all the way to level ${LV.length}.`;
     const b = getJ('pika-game-best', {}); $g('gBest').textContent = Object.keys(b).length ? 'Best: ' + LV.map((_, n) => `L${n + 1} ${b[n + 1] || 0}`).join(' · ') : '';
     drawBoard(); loadWorld(); view('catch');
   }
   LV.forEach((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = l.c; b.innerHTML = `${i + 1}<small>${l.name}</small>`; b.onclick = () => startCatch(i); $g('gLv').append(b); });
   function startCatch(i) {
     view('none'); cv.style.cursor = 'none';
-    run = { lv: i, startLv: i, score: 0, caught: 0, lives: 5, gifts: [], pops: [], sx: W / 2, sdir: 1, next: .8, px: W / 2, last: performance.now() };
+    run = { lv: i, startLv: i, score: 0, caught: 0, lives: 5, gifts: [], pops: [], sx: W / 2, sdir: 1, next: .8, px: W / 2, py: H - 125, elfNext: 7, last: performance.now() };
     cancelAnimationFrame(raf); raf = requestAnimationFrame(catchLoop);
   }
   function catchOver() {
@@ -941,7 +941,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function hud() {
     $g('gLevel').textContent = run ? `Level ${run.lv + 1} · ${LV[run.lv].name}` : pop ? '🎈 Ornament Pop' : '';
     $g('gScore').textContent = run ? `🎁 ${run.score}` : pop ? `⭐ ${pop.score}` : '';
-    $g('gLives').textContent = run ? '❤️'.repeat(run.lives) + '🖤'.repeat(5 - run.lives) : pop ? `⏱️ ${Math.ceil(pop.left)} s` : '';
+    $g('gLives').textContent = run ? '❤️'.repeat(run.lives) + '🖤'.repeat(Math.max(0, 5 - run.lives)) : pop ? `⏱️ ${Math.ceil(pop.left)} s` : '';
   }
   function gift(x, y, s, c, r) {
     cx.save(); cx.translate(x, y); cx.rotate(r); cx.fillStyle = c; cx.fillRect(-s / 2, -s / 2 + s * .15, s, s * .85);
@@ -953,9 +953,22 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     cx.save(); cx.translate(x, y); cx.scale(-dir, 1); cx.font = '44px serif'; cx.textBaseline = 'middle'; cx.textAlign = 'center';
     cx.fillText('🛷', 0, 4); cx.fillText('🎅', 4, -14); cx.fillText('🦌🦌🦌', -120, 0); cx.restore();
   }
-  function sack(x) {
-    const y = H - 70; cx.fillStyle = '#7c2d12'; cx.beginPath(); cx.moveTo(x - 55, y); cx.quadraticCurveTo(x - 62, y + 55, x, y + 58); cx.quadraticCurveTo(x + 62, y + 55, x + 55, y); cx.closePath(); cx.fill();
-    cx.fillStyle = '#dc2626'; cx.fillRect(x - 58, y - 8, 116, 14); cx.fillStyle = '#fff'; cx.fillRect(x - 58, y - 12, 116, 6);
+  function sack(x, y) {   // Santa's sack: a full red bag, gathered at the neck with a gold rope, open ruffled top
+    const body = cx.createLinearGradient(x - 70, 0, x + 70, 0); body.addColorStop(0, '#7f1d1d'); body.addColorStop(.4, '#ef4444'); body.addColorStop(1, '#7f1d1d');
+    cx.fillStyle = body; cx.beginPath(); cx.moveTo(x - 20, y + 8);
+    cx.bezierCurveTo(x - 84, y + 34, x - 78, y + 104, x - 30, y + 110); cx.quadraticCurveTo(x, y + 116, x + 30, y + 110);
+    cx.bezierCurveTo(x + 78, y + 104, x + 84, y + 34, x + 20, y + 8); cx.closePath(); cx.fill();
+    cx.strokeStyle = '#7f1d1d'; cx.lineWidth = 2; cx.globalAlpha = .6;   // cloth folds
+    for (const k of [-1, 1]) { cx.beginPath(); cx.moveTo(x + k * 12, y + 14); cx.quadraticCurveTo(x + k * 34, y + 50, x + k * 26, y + 98); cx.stroke(); }
+    cx.globalAlpha = 1;
+    cx.fillStyle = '#b91c1c'; cx.beginPath(); cx.moveTo(x - 20, y + 8); cx.lineTo(x - 46, y - 18);   // ruffle above the tie
+    for (let k = 0; k <= 8; k++) cx.lineTo(x - 46 + k * 11.5, y - 18 - (k % 2 ? 7 : 0));
+    cx.lineTo(x + 20, y + 8); cx.closePath(); cx.fill();
+    cx.fillStyle = '#2a0a05'; cx.beginPath(); cx.ellipse(x, y - 18, 42, 9, 0, 0, 7); cx.fill();   // the open top
+    cx.strokeStyle = '#facc15'; cx.lineWidth = 6; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x - 22, y + 7); cx.quadraticCurveTo(x, y + 13, x + 22, y + 7); cx.stroke();   // gold rope
+    cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x + 10, y + 11); cx.quadraticCurveTo(x + 16, y + 26, x + 8, y + 36); cx.moveTo(x + 14, y + 11); cx.quadraticCurveTo(x + 26, y + 24, x + 24, y + 34); cx.stroke(); cx.lineCap = 'butt';
+    cx.fillStyle = '#facc15'; cx.beginPath(); cx.arc(x + 8, y + 37, 3.5, 0, 7); cx.arc(x + 24, y + 35, 3.5, 0, 7); cx.fill();
+    cx.fillStyle = '#16a34a'; cx.fillRect(x - 34, y + 62, 22, 20); cx.strokeStyle = '#fde68a'; cx.lineWidth = 1.5; cx.setLineDash([3, 3]); cx.strokeRect(x - 34, y + 62, 22, 20); cx.setLineDash([]);   // patch
   }
   function snowBg(now) {
     cx.clearRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.globalAlpha = .5;
@@ -972,28 +985,34 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     const dt = Math.min(.05, (now - run.last) / 1000); run.last = now; const L = LV[run.lv];
     const sp = 1300 + run.lv * 140;   // the sack moves faster on higher levels
     if (keys.ArrowLeft || keys.a) run.px -= sp * dt; if (keys.ArrowRight || keys.d) run.px += sp * dt; run.px = Math.max(55, Math.min(W - 55, run.px));
+    if (keys.ArrowUp || keys.w) run.py -= sp * .8 * dt; if (keys.ArrowDown || keys.s) run.py += sp * .8 * dt;   // the sack can go up to grab presents early
+    run.py = Math.max(H * .38, Math.min(H - 125, run.py));
     // Santa turns around before he leaves the screen, so presents always land on the board.
     const edge = Math.min(120, W * .12);
     run.sx += run.sdir * L.santa * W * dt * 1.6; if (run.sx > W - edge) { run.sx = W - edge; run.sdir = -1; } if (run.sx < edge) { run.sx = edge; run.sdir = 1; }
     run.next -= dt;
+    run.elfNext -= dt;
+    if (run.elfNext <= 0) { run.elfNext = 9 + Math.random() * 7; run.gifts.push({ x: run.sx, y: 110, r: 0, vr: 0, elf: true, s: 40, vx: (Math.random() - .5) * 60 }); }   // an elf = an extra heart
     if (run.next <= 0) { run.next = L.every * (.75 + Math.random() * .5); run.gifts.push({ x: run.sx, y: 110, r: 0, vr: (Math.random() - .5) * 4, c: COLS[Math.floor(Math.random() * COLS.length)], s: 30 + Math.random() * 10, vx: (Math.random() - .5) * 40 }); }
     for (const g of run.gifts) {
-      g.y += L.fall * H * dt; g.x += g.vx * dt; g.r += g.vr * dt;
+      g.y += L.fall * H * dt * (g.elf ? .7 : 1); g.x += g.vx * dt; g.r += g.vr * dt;
       if (g.x < 30) { g.x = 30; g.vx = Math.abs(g.vx); } if (g.x > W - 30) { g.x = W - 30; g.vx = -Math.abs(g.vx); }   // bounce off the sides
     }
-    const sy = H - 70;
+    const sy = run.py;
     run.gifts = run.gifts.filter(g => {
-      if (g.y > sy - 10 && g.y < sy + 30 && Math.abs(g.x - run.px) < 62 + run.lv * 3) {
+      if (g.y > sy - 36 && g.y < sy + 6 && Math.abs(g.x - run.px) < 50 + run.lv * 3) {
+        if (g.elf) { run.lives = Math.min(8, run.lives + 1); run.pops.push({ x: g.x, y: sy - 30, t: 0, txt: '+❤️ Elf!' }); return false; }
         run.score++; run.caught++; run.pops.push({ x: g.x, y: sy - 20, t: 0, txt: '+1' });
         if (run.caught >= 15 && run.lv < MAXLV) { run.lv++; run.caught = 0; run.pops.push({ x: W / 2, y: H / 2, t: 0, txt: `Level ${run.lv + 1}!`, big: true }); }
         return false;
       }
+      if (g.y > H - 20 && g.elf) return false;   // a missed elf just walks away
       if (g.y > H - 20) { run.lives--; run.pops.push({ x: g.x, y: H - 30, t: 0, txt: 'Missed!', bad: true }); return false; }
       return true;
     });
     snowBg(now); santa(run.sx, 90, run.sdir);
-    for (const g of run.gifts) gift(g.x, g.y, g.s, g.c, g.r);
-    sack(run.px); pops(dt); hud();
+    for (const g of run.gifts) { if (g.elf) { cx.font = '40px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('🧝', g.x, g.y); cx.font = '20px serif'; cx.fillText('❤️', g.x + 22, g.y - 20); cx.textAlign = 'start'; cx.textBaseline = 'alphabetic'; } else gift(g.x, g.y, g.s, g.c, g.r); }
+    sack(run.px, run.py); pops(dt); hud();
     if (run.lives <= 0) return catchOver();
     raf = requestAnimationFrame(catchLoop);
   }
@@ -1169,8 +1188,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gWsBack').onclick = () => { ws = null; $g('gWords').hidden = true; view('hub'); };
 
   /* ===== Shared controls ===== */
-  cv.addEventListener('pointermove', e => { if (run) run.px = e.clientX; });
-  cv.addEventListener('pointerdown', e => { if (run) run.px = e.clientX; if (pop) popAt(e.clientX, e.clientY); });
+  cv.addEventListener('pointermove', e => { if (run) { run.px = e.clientX; run.py = e.clientY; } });
+  cv.addEventListener('pointerdown', e => { if (run) { run.px = e.clientX; run.py = e.clientY; } if (pop) popAt(e.clientX, e.clientY); });
   addEventListener('keydown', e => { if (!G.classList.contains('on')) return; if (e.key === 'Escape') close(); keys[e.key] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
   addEventListener('keyup', e => { keys[e.key] = false; });
   addEventListener('resize', () => { if (G.classList.contains('on')) size(); });
