@@ -146,7 +146,6 @@ aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transpa
 .chat:hover{background:light-dark(#ffe79a,#2f2642)}
 .chat.on{background:light-dark(#ffe07a,#3b2f55)}
 .bgs{display:flex;flex-wrap:wrap;gap:8px}
-#prof .set .tog{display:inline-flex;width:auto!important;margin-right:6px}
 .bgs button{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);background:var(--sw)}
 .bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--violet)}
 .set{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:700}
@@ -596,7 +595,7 @@ body:not(.codeMode) #code{display:none}
   <div class="mwin pwin">
     <div class="mhead"><span class="av-me big" id="profAv"></span><div style="flex:1;min-width:0"><h2 id="profTitle" class="grad"></h2><div class="msub" id="profSub" style="margin:0"></div></div><button type="button" id="profClose" class="ghost">✕ Close</button></div>
 
-    <h3 class="psec" id="bgLabel">🎨 Background</h3><div class="set" style="margin:0 0 14px"><div class="bgs" role="group" aria-labelledby="bgLabel"></div><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><button type="button" class="tog" id="santaBtn" style="margin-top:6px;margin-left:4px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎅 Santa: on</button><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
+    <h3 class="psec" id="bgLabel">🎨 Background</h3><div class="set" style="margin:0 0 14px"><div class="bgs" role="group" aria-labelledby="bgLabel"></div><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
     <h3 class="psec">📊 Your usage</h3>
     <div class="tiles4" id="uTiles"></div>
     <div class="uchart">
@@ -664,6 +663,7 @@ body:not(.codeMode) #code{display:none}
   <div id="projs"></div>
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
+  <div class="set" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><button type="button" class="tog" id="santaBtn" style="margin-top:6px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎅 Santa: on</button></div>
   <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
@@ -1255,12 +1255,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   };
   function startRun() {
     view('none'); stopAll(); cv.style.cursor = 'pointer';
-    rr = { y: 0, vy: 0, obs: [], next: 1.2, speed: 330, dist: 0, last: performance.now(), dead: false, pops: [], stars: [], nextStar: 4, shield: 0, flip: 0, flips: 0, bonus: 0 };
+    rr = { y: 0, vy: 0, obs: [], next: 1.2, speed: 330, dist: 0, last: performance.now(), dead: false, pops: [], stars: [], nextStar: 4, shield: 0, slow: 0, dbl: 0, boost: 0, lives: 0, flip: 0, flips: 0, bonus: 0 };
     raf = requestAnimationFrame(runLoop);
   }
   function rrJump() {
     if (!rr) return;
-    if (rr.y === 0) rr.vy = 720;
+    if (rr.y === 0) rr.vy = rr.boost > 0 ? 980 : 720;
     else if (rr.flip === 0) rr.flip = 0.0001;   // trick: tap again in the air to do a flip
   }
   const rrPop = (t, x, y, c) => rr.pops.push({ t, x, y, c, life: 1 });
@@ -1268,7 +1268,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     if (!rr) return;
     const dt = Math.min(.04, (now - rr.last) / 1000); rr.last = now;
     const ground = H - 80, rx = Math.min(160, W * .2);
-    rr.speed += 9 * dt; rr.dist += rr.speed * dt;
+    rr.speed += 9 * dt; const spd = rr.slow > 0 ? rr.speed * .55 : rr.speed; rr.dist += spd * dt * (rr.dbl > 0 ? 2 : 1);
     rr.vy -= 2000 * dt; rr.y = Math.max(0, rr.y + rr.vy * dt); if (rr.y === 0) rr.vy = 0;
     rr.next -= dt;
     if (rr.next <= 0) {
@@ -1276,17 +1276,22 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       rr.obs.push({ x: W + 40, e, s: big ? 54 : 42 });
       rr.next = Math.max(.55, 1.5 - rr.speed / 900) * (.7 + Math.random() * .8);
     }
-    for (const o of rr.obs) o.x -= rr.speed * dt;
+    for (const o of rr.obs) o.x -= spd * dt;
     rr.obs = rr.obs.filter(o => o.x > -60 && !o.gone);
     // Stars: +50 metres and a shield
     rr.nextStar -= dt;
-    if (rr.nextStar <= 0) { rr.stars.push({ x: W + 40, h: 90 + Math.random() * 90 }); rr.nextStar = 7 + Math.random() * 6; }
-    for (const st of rr.stars) st.x -= rr.speed * dt;
+    if (rr.nextStar <= 0) { rr.stars.push({ x: W + 40, h: 90 + Math.random() * 90, k: ['⭐', '⭐', '🍪', '🔔', '🔴', '❤️'][Math.floor(Math.random() * 6)] }); rr.nextStar = 5 + Math.random() * 5; }
+    for (const st of rr.stars) st.x -= spd * dt;
     for (const st of rr.stars) if (!st.got && Math.abs(st.x - rx) < 40 && Math.abs((ground - rr.y - 30) - (ground - st.h)) < 50) {
-      st.got = true; rr.bonus += 50; rr.shield = 6; rrPop('⭐ +50 m & shield!', rx, ground - rr.y - 90, '#facc15');
+      st.got = true; const py = ground - rr.y - 90;
+      if (st.k === '⭐') { rr.bonus += 50; rr.shield = 6; rrPop('⭐ +50 m & shield!', rx, py, '#facc15'); }
+      else if (st.k === '🍪') { rr.slow = 6; rrPop('🍪 Slow motion!', rx, py, '#f59e0b'); }
+      else if (st.k === '🔔') { rr.dbl = 8; rrPop('🔔 Double metres!', rx, py, '#fbbf24'); }
+      else if (st.k === '🔴') { rr.boost = 8; rrPop("🔴 Rudolph's super jump!", rx, py, '#ef4444'); }
+      else { rr.lives++; rrPop('❤️ Extra life!', rx, py, '#f43f5e'); }
     }
     rr.stars = rr.stars.filter(st => st.x > -40 && !st.got);
-    rr.shield = Math.max(0, rr.shield - dt);
+    rr.shield = Math.max(0, rr.shield - dt); rr.slow = Math.max(0, rr.slow - dt); rr.dbl = Math.max(0, rr.dbl - dt); rr.boost = Math.max(0, rr.boost - dt);
     // Flip trick: spin while in the air, land it for bonus metres
     if (rr.flip > 0) {
       rr.flip += dt * 2.6;
@@ -1298,7 +1303,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     cx.fillStyle = '#e8f0ff'; cx.fillRect(0, ground + 20, W, H - ground);
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     for (const o of rr.obs) { cx.font = `${o.s}px serif`; cx.fillText(o.e, o.x, ground - o.s / 2 + 22); }
-    cx.font = '40px serif'; for (const st of rr.stars) cx.fillText('⭐', st.x, ground - st.h + Math.sin(now / 200 + st.x) * 6);
+    cx.font = '40px serif'; for (const st of rr.stars) cx.fillText(st.k, st.x, ground - st.h + Math.sin(now / 200 + st.x) * 6);
     cx.save(); cx.translate(rx, ground - rr.y - 30); cx.rotate(-rr.flip * Math.PI * 2); cx.translate(-rx, -(ground - rr.y - 30));
     if (avImg) { const h = 76, w = Math.min(110, h * avImg.width / avImg.height); cx.drawImage(avImg, rx - w / 2, ground - rr.y - h + 26, w, h); }   // your own picture
     else { cx.save(); cx.translate(rx, ground - rr.y); cx.scale(-1, 1); cx.font = '58px serif'; cx.fillText('🦌', 0, -6); cx.restore(); }
@@ -1309,10 +1314,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     cx.globalAlpha = 1; rr.pops = rr.pops.filter(q => q.life > 0);
     cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
     const score = Math.floor(rr.dist / 40) + rr.bonus;
-    $g('gLevel').textContent = '🦌 Reindeer Run'; $g('gScore').textContent = `⭐ ${score}`; $g('gLives').textContent = rr.shield > 0 ? `🛡️ Shield ${Math.ceil(rr.shield)}s` : 'Jump: Space / ↑ / tap · tap again in the air to flip';
+    $g('gLevel').textContent = '🦌 Reindeer Run'; $g('gScore').textContent = `⭐ ${score}`; { const fx = [rr.lives ? '❤️'.repeat(rr.lives) : '', rr.shield > 0 ? `🛡️ ${Math.ceil(rr.shield)}s` : '', rr.slow > 0 ? `🍪 ${Math.ceil(rr.slow)}s` : '', rr.dbl > 0 ? `🔔 x2 ${Math.ceil(rr.dbl)}s` : '', rr.boost > 0 ? `🔴 ${Math.ceil(rr.boost)}s` : ''].filter(Boolean).join('  ');
+      $g('gLives').textContent = fx || 'Jump: Space / ↑ / tap · tap again in the air to flip'; }
     for (const o of rr.obs) {   // hit test: reindeer box vs obstacle box
       if (Math.abs(o.x - rx) < (o.s * .45 + 18) && rr.y < o.s * .8) {
         if (rr.shield > 0) { o.gone = true; rrPop('💥 Smash!', rx, ground - 80, '#38bdf8'); continue; }
+        if (rr.lives > 0) { rr.lives--; rr.shield = 1.5; o.gone = true; rrPop('❤️ Saved!', rx, ground - 80, '#f43f5e'); continue; }
         const best = getJ('pika-run-best', 0), nb = score > best; if (nb) setJ('pika-run-best', score);
         rr = null; hud();
         return endScreen('🦌 Reindeer Run', `<b style="font-size:22px">Bonk! 💥</b><br>You ran <b>${score}</b> metres.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`, startRun);
