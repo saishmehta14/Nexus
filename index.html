@@ -606,7 +606,7 @@ body:not(.codeMode) #code{display:none}
     <div class="mbtns"><button type="button" id="gHlAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
   </div>
   <div class="memory" id="gBake" hidden>
-    <h2><span id="gBkSecret">🍪</span> Cookie Bakery <small style="font-size:11px;opacity:.6">v3</small></h2>
+    <h2><span id="gBkSecret">🍪</span> Cookie Bakery <small style="font-size:11px;opacity:.6">v4</small></h2>
     <p id="gBkInfo" style="font-weight:800;font-size:20px"></p>
     <p id="gBkAway" style="color:#fde68a;font-weight:700;min-height:1.2em;margin:0"></p>
     <button type="button" id="gBkVault" class="bkvault" hidden>🔐 Secret: Nyx Max unlocked for 30 min</button>
@@ -1664,10 +1664,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function bkDraw() {
     $g('gBkInfo').textContent = bkLine(); $g('gBkAway').textContent = bk.msg || ''; bkEpic();
     const sh = $g('gBkShop'); sh.innerHTML = '';
-    SHOP.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.disabled = bk.c < bkCost(i);
+    SHOP.forEach((it, i) => { if (i >= 10 && !bk.epic) return;   // the 5 biggest helpers are secret-mode only
+      const b = document.createElement('button'); b.type = 'button'; b.disabled = bk.c < bkCost(i);
       b.innerHTML = `<span style="font-size:24px">${it[0]}</span><b>${it[1]}</b><small>Owned: ${bk.own[i]} · +${it[3] < 1 ? it[3] : fmt(it[3])}/s</small><small>Cost: ${fmt(bkCost(i))} 🍪</small>`;
       b.onclick = () => { if (bk.c < bkCost(i)) return; bk.c -= bkCost(i); bk.own[i]++; bkSave(); bkDraw(); }; sh.append(b); });
-    BOOSTS.forEach(([ic, name, cost], i) => { if (bk.boosts.includes(i)) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'boost'; b.disabled = bk.c < cost;
+    BOOSTS.forEach(([ic, name, cost], i) => { if (bk.boosts.includes(i) || !bk.epic) return;   // boosts are secret-mode only
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'boost'; b.disabled = bk.c < cost;
       b.innerHTML = `<span style="font-size:24px">${ic}</span><b>${name}</b><small>⚡ Doubles ALL helpers (one time)</small><small>Cost: ${fmt(cost)} 🍪</small>`;
       b.onclick = () => { if (bk.c < cost) return; bk.c -= cost; bk.boosts.push(i); bkSave(); bkDraw(); }; sh.append(b); });
     const up = document.createElement('button'); up.type = 'button'; const uc = 50 * Math.pow(4, bk.click - 1); up.disabled = bk.c < uc;
@@ -1698,7 +1700,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     const sc = document.getElementById('scam'); sc.hidden = false; let left = 30; document.getElementById('scamT').textContent = left;
     const iv = setInterval(() => { left--; document.getElementById('scamT').textContent = left; if (left <= 0) { clearInterval(iv); sc.hidden = true; } }, 1000);
   };
-  $g('gBkSecret').onclick = () => { if (!bk) return; bk.c += 75000000; bk.msg = '🤫 Secret found! +75,000,000 cookies'; bkSave(); bkDraw(); };
+  $g('gBkSecret').onclick = () => { if (!bk) return; const gift = bk.epic ? 1e12 : 75000000; bk.c += gift; bk.msg = bk.epic ? '🤫 Secret mode bonus! +1 trillion cookies' : '🤫 Secret found! +75,000,000 cookies'; bkSave(); bkDraw(); };
 
   for (const b of document.querySelectorAll('.gBack')) b.onclick = () => { stopAll(); view('hub'); };
 
