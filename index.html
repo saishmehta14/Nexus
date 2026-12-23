@@ -1424,10 +1424,10 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     }
     for (const o of rr.obs) o.x -= spd * dt;
     rr.obs = rr.obs.filter(o => o.x > -60 && !o.gone);
-    // Stars: +50 metres and a shield
+    // Mystery presents hold a random power-up (⭐🍪🔔🔴❤️). About 1 in 3 is tied to a balloon and floats away: you can't catch those.
     rr.nextStar -= dt;
-    if (rr.nextStar <= 0) { rr.stars.push({ x: W + 40, h: 90 + Math.random() * 90, k: ['⭐', '⭐', '🍪', '🔔', '🔴', '❤️'][Math.floor(Math.random() * 6)] }); rr.nextStar = 5 + Math.random() * 5; }
-    for (const st of rr.stars) st.x -= spd * dt;
+    if (rr.nextStar <= 0) { rr.stars.push({ x: W + 40, h: 90 + Math.random() * 90, k: ['⭐', '⭐', '🍪', '🔔', '🔴', '❤️'][Math.floor(Math.random() * 6)], c: COLS[Math.floor(Math.random() * COLS.length)], away: Math.random() < .3 }); rr.nextStar = 5 + Math.random() * 5; }
+    for (const st of rr.stars) { st.x -= spd * dt; if (st.away && st.x - rx < 170) st.h += 520 * dt; }   // balloon presents fly up out of reach
     for (const st of rr.stars) if (!st.got && Math.abs(st.x - rx) < 40 && Math.abs((ground - rr.y - 30) - (ground - st.h)) < 50) {
       st.got = true; const py = ground - rr.y - 90;
       if (st.k === '⭐') { rr.bonus += 50; rr.shield = 6; rrPop('⭐ +50 m & shield!', rx, py, '#facc15'); }
@@ -1449,7 +1449,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     cx.fillStyle = '#e8f0ff'; cx.fillRect(0, ground + 20, W, H - ground);
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     for (const o of rr.obs) { cx.font = `${o.s}px serif`; cx.fillText(o.e, o.x, ground - o.s / 2 + 22); }
-    cx.font = '40px serif'; for (const st of rr.stars) cx.fillText(st.k, st.x, ground - st.h + Math.sin(now / 200 + st.x) * 6);
+    for (const st of rr.stars) { const y = ground - st.h + Math.sin(now / 200 + st.x) * 6;
+      if (st.away) { cx.strokeStyle = '#e5e7eb'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(st.x, y - 16); cx.lineTo(st.x, y - 40); cx.stroke(); cx.font = '30px serif'; cx.fillText('🎈', st.x, y - 52); }
+      gift(st.x, y, 34, st.c, 0); cx.font = 'bold 16px system-ui,sans-serif'; cx.fillStyle = '#fff'; cx.fillText('?', st.x, y + 2); }
     cx.save(); cx.translate(rx, ground - rr.y - 30); cx.rotate(-rr.flip * Math.PI * 2); cx.translate(-rx, -(ground - rr.y - 30));
     if (avImg) { const h = 76, w = Math.min(110, h * avImg.width / avImg.height); cx.drawImage(avImg, rx - w / 2, ground - rr.y - h + 26, w, h); }   // your own picture
     else { cx.save(); cx.translate(rx, ground - rr.y); cx.scale(-1, 1); cx.font = '58px serif'; cx.fillText('🦌', 0, -6); cx.restore(); }
