@@ -92,6 +92,9 @@ body:not(:has(#gate.on)) #xsign{display:none}
 #game #gBake,#game #gSleigh{justify-content:flex-start}
 .rebtn{width:min(420px,90%);height:180px;border-radius:24px;border:3px solid #fff;background:#1d4ed8;color:#fff;font-size:24px;font-weight:900;cursor:pointer}
 .rebtn.wait{background:#7c2d12}.rebtn.go{background:#dc2626;box-shadow:0 0 40px #ef4444}.rebtn.early{background:#475569}
+.sgfxbtn{margin:6px auto;padding:8px 16px;border-radius:999px;border:2px solid #facc15;background:#1f1020;color:#fde68a;font-weight:800;cursor:pointer}
+.sgfx{max-width:640px;text-align:left;background:rgba(0,0,0,.45);border:1px solid #facc15;border-radius:14px;padding:10px 14px;margin:4px auto;font-size:14px}
+.sgfx h4{margin:0 0 4px;color:#fde68a}.sgfx div{padding:3px 0}.sgfx .off{opacity:.55}
 .sgh{margin:10px 0 4px;font:700 20px Fredoka,sans-serif;color:#fde68a}
 #gSgJobs{display:flex;flex-direction:column;gap:6px;max-width:680px;width:100%}
 .sgrow{display:grid;grid-template-columns:150px repeat(5,1fr);gap:5px;align-items:center;text-align:left}
@@ -675,6 +678,8 @@ body:not(.codeMode) #code{display:none}
     <h2><span id="gSgSecret">🛷</span> Santa's Sleigh Garage</h2>
     <p id="gSgMoney" style="font-weight:800;font-size:22px;margin:6px 0"></p>
     <p id="gSgMsg" style="color:#fde68a;font-weight:700;min-height:1.2em;margin:0"></p>
+    <button type="button" id="gSgFxBtn" class="sgfxbtn">👀 What my upgrades do</button>
+    <div id="gSgFx" class="sgfx" hidden></div>
     <canvas id="gSgPrev" width="420" height="140" style="position:static;max-width:100%;width:420px;height:140px;inset:auto"></canvas>
     <h3 class="sgh">💼 Jobs: earn money</h3>
     <div id="gSgJobs"></div>
@@ -1827,9 +1832,18 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
 
   /* ===== Santa's Sleigh Garage: do jobs to earn money, spend it on sleigh upgrades ===== */
   const SG_LV = [['Easy', 100], ['Medium', 1000], ['Hard', 10000], ['Expert', 100000], ['Insane', 1000000]];
-  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled']];
-  const SG_UP = [['🎨', 'Shiny red paint', 500], ['⛸️', 'Golden runners', 5000], ['🦌', 'Bigger reindeer team', 25000], ['🔴', "Rudolph's headlight", 100000],
-    ['🔥', 'Rocket boosters', 500000], ['🌈', 'Rainbow trail', 2000000], ['💎', 'Diamond sleigh', 10000000], ['💫', 'Warp drive', 50000000], ['👑', 'Royal crown', 250000000]];
+  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive']];
+  // [icon, name, cost, what it does]. Every upgrade changes the look of the sleigh or how a job plays.
+  const SG_UP = [['🎨', 'Shiny red paint', 500, 'Red sleigh · all jobs pay 5% more'], ['⛸️', 'Golden runners', 5000, 'Gold runners · Downhill sled: steer 25% faster'],
+    ['🦌', 'Bigger reindeer team', 25000, '4 reindeer · Chimney drop: drop presents twice as fast'], ['🔴', "Rudolph's headlight", 100000, 'Glowing nose · Red light stop: green zone 30% bigger'],
+    ['🔥', 'Rocket boosters', 500000, 'Flames · Rooftop landing: 50% more fuel and stronger thrust'], ['🌈', 'Rainbow trail', 2000000, 'Rainbow · all jobs pay 10% more'],
+    ['💎', 'Diamond sleigh', 10000000, 'Diamond body · Parallel park: parking space 15% bigger'], ['💫', 'Warp drive', 50000000, 'Speed lines · Rush-hour drive: traffic 15% slower'],
+    ['👑', 'Royal crown', 250000000, 'Crown on Santa · all jobs pay DOUBLE'], ['🧭', 'GPS autopilot', 750000, 'Jet landing: runway 30% wider'],
+    ['🛞', 'Snow tires', 2500, 'Parallel park & Red light stop: stronger brakes'], ['🔭', 'Periscope sonar', 3000000, 'Submarine: mines glow and the tunnel is 15% wider'],
+    ['🛡️', 'Force field', 25000000, 'Rush-hour, Downhill sled & Submarine: survive one crash per job'], ['🧊', 'Ice cannon', 120000000, 'Rush-hour & Downhill sled: everything 20% slower'],
+    ['🎵', 'Jingle radio', 15000, 'All jobs pay 5% more'], ['⭐', 'Star engine', 1000000000, 'All jobs pay TRIPLE']];
+  const sgHas = i => !!(sgd && sgd.up.includes(i));
+  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0)) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1);
   let sgd = null, sgt = null;
   const money = n => '$' + Math.floor(n).toLocaleString();
   const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [] }; };
@@ -1858,41 +1872,55 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     c.clearRect(0, 0, pc.width, pc.height); drawSleigh(c, 150, 92, sgd.up, now); sgPrevRaf = requestAnimationFrame(sgPrev);
   }
   function sgDraw(msg) {
-    $g('gSgMoney').textContent = `💰 ${money(sgd.m)} · Sleigh level ${sgd.up.length + 1}`; if (msg !== undefined) $g('gSgMsg').textContent = msg;
+    $g('gSgMoney').textContent = `💰 ${money(sgd.m)} · Sleigh level ${sgd.up.length + 1} · Pay ×${payMult().toFixed(2).replace(/\.?0+$/, '')}`; if (msg !== undefined) $g('gSgMsg').textContent = msg;
     const sh = $g('gSgShop'); sh.innerHTML = '';
-    SG_UP.forEach(([ic, name, cost], i) => { const b = document.createElement('button'); b.type = 'button'; const own = sgd.up.includes(i); b.disabled = own || sgd.m < cost;
-      b.innerHTML = `<span style="font-size:24px">${ic}</span><b>${name}</b><small>${own ? '✅ Installed' : 'Cost: ' + money(cost)}</small>`;
+    SG_UP.map((u, i) => [u, i]).sort((a, b) => a[0][2] - b[0][2]).forEach(([[ic, name, cost, what], i]) => { const b = document.createElement('button'); b.type = 'button'; const own = sgd.up.includes(i); b.disabled = own || sgd.m < cost;
+      b.innerHTML = `<span style="font-size:24px">${ic}</span><b>${name}</b><small style="color:#cbd5e1">${what}</small><small>${own ? '✅ Installed' : 'Cost: ' + money(cost)}</small>`;
       b.onclick = () => { if (own || sgd.m < cost) return; sgd.m -= cost; sgd.up.push(i); sgSave(); sgDraw(`${ic} ${name} installed!`); }; sh.append(b); });
     const jb = $g('gSgJobs'); jb.innerHTML = '';
     for (const [id, ic, name] of SG_JOBS) { const row = document.createElement('div'); row.className = 'sgrow'; row.innerHTML = `<b>${ic} ${name}</b>`;
-      SG_LV.forEach(([lv, pay], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lv' + k; b.innerHTML = `${lv}<small>${money(pay)}</small>`; b.onclick = () => sgStart(id, k); row.append(b); });
+      SG_LV.forEach(([lv, pay], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lv' + k; b.innerHTML = `${lv}<small>${money(pay * payMult())}</small>`; b.onclick = () => sgStart(id, k); row.append(b); });
       jb.append(row); }
   }
-  function openGarage(msg) { view('none'); stopAll(); if (!sgd) sgLoad(); $g('gSleigh').hidden = false; sgDraw(msg || ''); cancelAnimationFrame(sgPrevRaf); sgPrevRaf = requestAnimationFrame(sgPrev); }
+  $g('gSgFxBtn').onclick = () => {
+    const box = $g('gSgFx'); box.hidden = !box.hidden; if (box.hidden) return;
+    const own = SG_UP.map((u, i) => [u, i]).filter(([, i]) => sgHas(i));
+    box.innerHTML = `<h4>Your sleigh: level ${sgd.up.length + 1} · jobs pay ×${payMult().toFixed(2).replace(/\.?0+$/, '')}</h4>` +
+      (own.length ? own.map(([[ic, n, , w]]) => `<div class="on">✅ ${ic} <b>${n}</b>: ${w}</div>`).join('') : '<div>You have no upgrades yet. Do jobs to earn money!</div>') +
+      `<h4 style="margin-top:8px">Still to unlock</h4>` + SG_UP.map((u, i) => [u, i]).filter(([, i]) => !sgHas(i)).sort((a, b) => a[0][2] - b[0][2]).map(([[ic, n, c, w]]) => `<div class="off">🔒 ${ic} <b>${n}</b> (${money(c)}): ${w}</div>`).join('');
+  };
+  function openGarage(msg) { if ($g('gSgFx')) $g('gSgFx').hidden = true; view('none'); stopAll(); if (!sgd) sgLoad(); $g('gSleigh').hidden = false; sgDraw(msg || ''); cancelAnimationFrame(sgPrevRaf); sgPrevRaf = requestAnimationFrame(sgPrev); }
   $g('gSgSecret').onclick = () => { sgd.m += 20000000; sgSave(); sgDraw('🤫 Secret found! +$20,000,000'); };
 
   // --- jobs ---
   const pad = on => { $g('gPad').hidden = !on; };
   function sgStart(type, lv) {
     view('none'); stopAll(); cv.style.cursor = 'default'; size();
-    sgt = { type, lv, t: 0, last: performance.now(), hold: 0 };
+    if (!sgd) sgLoad(); sgt = { type, lv, t: 0, last: performance.now(), hold: 0, field: sgHas(12), inv: 0 };
     if (type === 'park') {
-      const carL = 64, carW = 32, curbY = H * .32, laneH = 56, L = carL * [2.6, 2, 1.7, 1.5, 1.35][lv], spotX = W / 2 - L / 2;
+      const carL = 64, carW = 32, curbY = H * .32, laneH = 56, L = carL * [2.6, 2, 1.7, 1.5, 1.35][lv] * (sgHas(6) ? 1.15 : 1), spotX = W / 2 - L / 2;
       const cy = curbY + laneH / 2, cars = [];
       for (let k = 0; k < 3; k++) { cars.push({ x: spotX - (k + 1) * (carL + 14) + 14, c: COLS[k] }); cars.push({ x: spotX + L + k * (carL + 14), c: COLS[k + 3] }); }
       Object.assign(sgt, { carL, carW, curbY, laneH, L, spotX, cy, cars, x: spotX + L + carL * .7, y: curbY + laneH + 46, a: 0, v: 0, limit: [0, 60, 45, 35, 25][lv] });
     } else if (type === 'traffic') {
       const lanes = [3, 3, 4, 4, 5][lv], roadW = Math.min(W * .9, lanes * 95);
-      Object.assign(sgt, { lanes, roadW, roadX: (W - roadW) / 2, x: W / 2, tx: null, cars: [], next: .5, sp: [230, 310, 390, 470, 570][lv], goal: [15, 20, 25, 30, 40][lv], dash: 0 });
+      Object.assign(sgt, { lanes, roadW, roadX: (W - roadW) / 2, x: W / 2, tx: null, cars: [], next: .5, sp: [230, 310, 390, 470, 570][lv] * (sgHas(7) ? .85 : 1) * (sgHas(13) ? .8 : 1), goal: [15, 20, 25, 30, 40][lv], dash: 0 });
     } else if (type === 'land') {
       const pw = [220, 160, 120, 90, 64][lv];
-      Object.assign(sgt, { x: W * .15, y: 90, vx: 60, vy: 0, wind: [0, 12, 25, 40, 60][lv] * (Math.random() < .5 ? -1 : 1), fuel: [Infinity, 100, 70, 50, 36][lv], pad: { x: W * (.5 + Math.random() * .3) - pw / 2, w: pw, y: H - 130 }, safe: [120, 95, 80, 65, 52][lv] });
+      Object.assign(sgt, { x: W * .15, y: 90, vx: 60, vy: 0, wind: [0, 12, 25, 40, 60][lv] * (Math.random() < .5 ? -1 : 1), fuel: [Infinity, 100, 70, 50, 36][lv] * (sgHas(4) ? 1.5 : 1), pad: { x: W * (.5 + Math.random() * .3) - pw / 2, w: pw, y: H - 130 }, safe: [120, 95, 80, 65, 52][lv] });
     } else if (type === 'light') {
       const n = [3, 4, 5, 6, 8][lv], lights = []; let lx = 700;
       for (let k = 0; k < n; k++) { lights.push({ x: lx, red: k === 0 || Math.random() < .65, wait: 0 }); lx += 520 + Math.random() * 300; }
-      Object.assign(sgt, { lights, pos: 0, v: 0, max: [200, 260, 320, 380, 450][lv], zone: [100, 70, 50, 36, 24][lv], end: lx });
+      Object.assign(sgt, { lights, pos: 0, v: 0, max: [200, 260, 320, 380, 450][lv], zone: [100, 70, 50, 36, 24][lv] * (sgHas(3) ? 1.3 : 1), end: lx });
+    } else if (type === 'jet') {
+      Object.assign(sgt, { D: 2600, h: 160, x: (Math.random() < .5 ? -1 : 1) * [40, 60, 80, 100, 120][lv], vx: 0, vs: 6, v: 115, wind: [0, 4, 8, 12, 16][lv] * (Math.random() < .5 ? -1 : 1),
+        hw: [70, 55, 45, 36, 28][lv] * (sgHas(9) ? 1.3 : 1), L: [900, 800, 700, 600, 500][lv], safe: [10, 8.5, 7.5, 6.5, 5.5][lv] });
+    } else if (type === 'sub') {
+      Object.assign(sgt, { pos: 0, y: H / 2, vy: 0, ty: null, mines: [], next: 2, sp: [170, 220, 270, 320, 380][lv], gap: [300, 250, 215, 185, 160][lv] * (sgHas(11) ? 1.15 : 1),
+        goal: [15, 20, 25, 30, 40][lv], a: Math.random() * 6, b: Math.random() * 6, bub: [] });
+      sgt.y = H / 2 + Math.sin(W * .25 / 400 + sgt.a) * H * .15 + Math.sin(W * .25 / 170 + sgt.b) * H * .05;   // start in the middle of the tunnel
     } else if (type === 'sled') {
-      Object.assign(sgt, { x: W / 2, tx: null, obs: [], next: .3, sp: [220, 300, 380, 460, 560][lv], goal: [15, 20, 25, 30, 40][lv] });
+      Object.assign(sgt, { x: W / 2, tx: null, obs: [], next: .3, sp: [220, 300, 380, 460, 560][lv] * (sgHas(13) ? .8 : 1), goal: [15, 20, 25, 30, 40][lv] });
     } else {
       const M = [6, 8, 9, 10, 12][lv], houses = []; let hx = W + 100;
       for (let k = 0; k < M; k++) { const w = 140 + Math.random() * 60, h = 110 + Math.random() * 110; houses.push({ x: hx, w, h, cx: 20 + Math.random() * (w - 60), c: COLS[k % COLS.length] }); hx += w + 140 + Math.random() * 140; }
@@ -1900,10 +1928,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     }
     pad(type !== 'chimney'); raf = requestAnimationFrame(sgLoop);
   }
+  // Force field upgrade: the first crash in a job is blocked.
+  function sgShield(s) { if (!s.field) return false; s.field = false; s.inv = 1.2; return true; }
   function sgEnd(win, why) {
     const t = sgt; sgt = null; pad(false); cancelAnimationFrame(raf); if (!sgd) sgLoad();
     const [lv, pay] = SG_LV[t.lv], job = SG_JOBS.find(j => j[0] === t.type);
-    if (win) { sgd.m += pay; sgSave(); endScreen('🛷 Job done!', `<b style="font-size:22px">${job[1]} ${job[2]} (${lv}) ✅</b><br>You earned <b style="color:#4ade80">${money(pay)}</b>!<br>Bank: ${money(sgd.m)}`, () => openGarage(), '🛷 Back to garage'); }
+    if (win) { const got = Math.round(pay * payMult()); sgd.m += got; sgSave(); endScreen('🛷 Job done!', `<b style="font-size:22px">${job[1]} ${job[2]} (${lv}) ✅</b><br>You earned <b style="color:#4ade80">${money(got)}</b>!${payMult() > 1 ? ` <small>(upgrades ×${payMult().toFixed(2).replace(/\.?0+$/, '')})</small>` : ''}<br>Bank: ${money(sgd.m)}`, () => openGarage(), '🛷 Back to garage'); }
     else endScreen('💥 Job failed', `<b style="font-size:20px">${why}</b><br>No money this time. Try again!`, () => sgStart(t.type, t.lv), '🔄 Try again');
   }
   function carRect(c, x, y, a, L, Wd, col, me) {
@@ -1914,11 +1944,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   function sgLoop(now) {
     const s = sgt; if (!s) return;
-    const dt = Math.min(.05, (now - s.last) / 1000); s.last = now; s.t += dt;
+    const dt = Math.min(.05, (now - s.last) / 1000); s.last = now; s.t += dt; s.inv = Math.max(0, s.inv - dt);
     const K = k => keys[k] || keys[{ ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[k]];
     cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
     if (s.type === 'park') {
-      if (K('ArrowUp')) s.v = Math.min(150, s.v + 220 * dt); else if (K('ArrowDown')) s.v = Math.max(-90, s.v - 220 * dt); else { s.v *= 1 - 3 * dt; if (Math.abs(s.v) < 3) s.v = 0; }
+      if (K('ArrowUp')) s.v = Math.min(150, s.v + 220 * dt); else if (K('ArrowDown')) s.v = Math.max(-90, s.v - 220 * dt); else { s.v *= 1 - (sgHas(10) ? 6 : 3) * dt; if (Math.abs(s.v) < 3) s.v = 0; }
       const steer = K('ArrowLeft') ? -.6 : K('ArrowRight') ? .6 : 0;
       s.a += s.v / 46 * Math.tan(steer) * dt; s.x += Math.cos(s.a) * s.v * dt; s.y += Math.sin(s.a) * s.v * dt;
       cx.fillStyle = '#94a3b8'; cx.fillRect(0, 0, W, s.curbY - 6); cx.fillStyle = '#e5e7eb'; cx.fillRect(0, s.curbY - 6, W, 6);
@@ -1953,12 +1983,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       cx.setLineDash([]); cx.lineDashOffset = 0;
       for (const c of s.cars) carRect(cx, c.x, c.y, Math.PI / 2, 70, 38, c.c);
       const py = H - 110; carRect(cx, s.x, py, -Math.PI / 2, 70, 38, '#ef4444', true);
-      for (const c of s.cars) if (Math.abs(c.x - s.x) < 34 && Math.abs(c.y - py) < 62) return sgEnd(false, '💥 Crash! You hit another car.');
+      for (const c of s.cars) if (s.inv <= 0 && Math.abs(c.x - s.x) < 34 && Math.abs(c.y - py) < 62) { if (sgShield(s)) { c.y = H + 200; break; } return sgEnd(false, '💥 Crash! You hit another car.'); }
       if (s.t >= s.goal) return sgEnd(true);
       $g('gLevel').textContent = `🚗 Rush-hour drive · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.goal - s.t)}s left`; $g('gLives').textContent = '← → or move the mouse to dodge';
     } else if (s.type === 'land') {
       const up = K('ArrowUp') && s.fuel > 0;
-      s.vy += 130 * dt; if (up) { s.vy -= 300 * dt; s.fuel -= 20 * dt; }
+      s.vy += 130 * dt; if (up) { s.vy -= (sgHas(4) ? 380 : 300) * dt; s.fuel -= 20 * dt; }
       if (K('ArrowLeft')) s.vx -= 120 * dt; if (K('ArrowRight')) s.vx += 120 * dt;
       s.vx += s.wind * dt * .5; s.x += s.vx * dt; s.y += s.vy * dt;
       const ground = H - 40;
@@ -1978,7 +2008,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       $g('gScore').textContent = `⬇️ ${Math.max(0, Math.round(s.vy))} ${s.vy < s.safe ? '✅' : '⚠️'}${s.fuel !== Infinity ? ` · ⛽ ${Math.max(0, Math.ceil(s.fuel))}` : ''}${s.wind ? ` · 💨 wind ${s.wind > 0 ? '→' : '←'}` : ''}`;
       $g('gLives').textContent = '↑ slow down · ← → move · land gently on the green pad';
     } else if (s.type === 'light') {
-      if (K('ArrowUp')) s.v = Math.min(s.max, s.v + 240 * dt); else if (K('ArrowDown')) s.v = Math.max(0, s.v - 420 * dt); else s.v = Math.max(0, s.v - 40 * dt);
+      if (K('ArrowUp')) s.v = Math.min(s.max, s.v + 240 * dt); else if (K('ArrowDown')) s.v = Math.max(0, s.v - (sgHas(10) ? 650 : 420) * dt); else s.v = Math.max(0, s.v - 40 * dt);
       s.pos += s.v * dt; const carX = W * .3, front = s.pos + 34, off = s.pos - carX, roadY = H * .55;
       cx.fillStyle = '#166534'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#374151'; cx.fillRect(0, roadY - 50, W, 100);
       cx.strokeStyle = '#facc15'; cx.lineWidth = 3; cx.setLineDash([30, 24]); cx.lineDashOffset = off % 54; cx.beginPath(); cx.moveTo(0, roadY); cx.lineTo(W, roadY); cx.stroke(); cx.setLineDash([]); cx.lineDashOffset = 0;
@@ -1999,8 +2029,63 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const nextRed = s.lights.find(L => L.red && L.x > front);
       $g('gLevel').textContent = `🚦 Red light stop · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🚦 ${s.lights.filter(L => L.x < front).length} / ${s.lights.length}`;
       $g('gLives').textContent = nextRed && front >= nextRed.x - s.zone ? (s.v ? 'Stop in the green zone!' : '✅ Wait for green…') : '↑ go · ↓ brake · stop in the green zone at red lights';
+    } else if (s.type === 'jet') {
+      if (K('ArrowUp')) s.vs += 12 * dt; if (K('ArrowDown')) s.vs -= 12 * dt; s.vs = Math.max(-8, Math.min(30, s.vs));
+      if (K('ArrowLeft')) s.vx -= 30 * dt; if (K('ArrowRight')) s.vx += 30 * dt; s.vx += s.wind * dt * .3; s.vx *= 1 - .3 * dt; s.x += s.vx * dt;
+      s.D -= s.v * dt; s.h -= s.vs * dt;
+      const hy = H * .42 + s.vs * 3, f = W * .9, P = (u, z) => [W / 2 + (u - s.x) * f / z - s.vx * 2, hy + s.h * f / z];
+      const sky = cx.createLinearGradient(0, 0, 0, hy); sky.addColorStop(0, '#1e3a8a'); sky.addColorStop(1, '#93c5fd'); cx.fillStyle = sky; cx.fillRect(0, 0, W, hy);
+      cx.fillStyle = '#e2e8f0'; cx.fillRect(0, hy, W, H - hy);
+      for (let z = 120; z < 4000; z *= 1.35) { const [, yy] = P(0, z); cx.fillStyle = 'rgba(148,163,184,.25)'; cx.fillRect(0, yy, W, 2); }
+      const zN = Math.max(s.D, 8), zF = s.D + s.L;
+      if (zF > 8) {
+        const q = [P(-s.hw, zN), P(s.hw, zN), P(s.hw, zF), P(-s.hw, zF)]; cx.fillStyle = '#475569'; cx.beginPath(); q.forEach(([a, b], k) => k ? cx.lineTo(a, b) : cx.moveTo(a, b)); cx.closePath(); cx.fill();
+        cx.strokeStyle = '#fff'; cx.lineWidth = 2; for (let z = Math.max(zN, s.D + 40); z < zF; z += 70) { const [a1, b1] = P(0, z), [a2, b2] = P(0, Math.min(zF, z + 30)); cx.beginPath(); cx.moveTo(a1, b1); cx.lineTo(a2, b2); cx.stroke(); }
+        if (s.D > 8) { cx.fillStyle = '#fff'; for (let k = -3; k <= 3; k++) { if (!k) continue; const u = k * s.hw / 4, [a1, b1] = P(u - s.hw / 12, s.D), [a2, b2] = P(u + s.hw / 12, s.D + 40); cx.fillRect(a1, b2, Math.max(1, a2 - a1), Math.max(1, b1 - b2)); } }
+        for (let z = Math.max(s.D - 400, 8); z < s.D; z += 50) for (const u of [-s.hw - 10, s.hw + 10]) { const [a, b] = P(u, z); cx.fillStyle = '#facc15'; cx.beginPath(); cx.arc(a, b, Math.max(1.5, 400 / z), 0, 7); cx.fill(); }
+      }
+      cx.fillStyle = '#111827'; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(W * .08, 0); cx.lineTo(W * .14, H * .75); cx.lineTo(0, H * .75); cx.fill();
+      cx.beginPath(); cx.moveTo(W, 0); cx.lineTo(W * .92, 0); cx.lineTo(W * .86, H * .75); cx.lineTo(W, H * .75); cx.fill(); cx.fillRect(0, H * .75, W, H * .25);
+      const ok = s.vs < s.safe; cx.font = 'bold 18px ui-monospace,monospace'; cx.fillStyle = '#4ade80';
+      cx.fillText(`ALT  ${Math.max(0, Math.round(s.h))} m`, W * .18, H * .83); cx.fillText(`DIST ${Math.max(0, Math.round(s.D))} m`, W * .18, H * .89);
+      cx.fillStyle = ok ? '#4ade80' : '#f87171'; cx.fillText(`SINK ${s.vs.toFixed(1)} m/s ${ok ? 'OK' : 'TOO FAST'}`, W * .5, H * .83);
+      cx.fillStyle = Math.abs(s.x) < s.hw ? '#4ade80' : '#facc15'; cx.fillText(`LINE ${Math.abs(s.x) < s.hw ? 'ON RUNWAY' : (s.x > 0 ? '◀ steer left' : 'steer right ▶')}`, W * .5, H * .89);
+      if (s.wind) { cx.fillStyle = '#93c5fd'; cx.fillText(`WIND ${s.wind > 0 ? '→' : '←'}`, W * .18, H * .95); }
+      cx.strokeStyle = '#4ade80'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(W / 2 - 30, H * .42); cx.lineTo(W / 2 - 8, H * .42); cx.moveTo(W / 2 + 8, H * .42); cx.lineTo(W / 2 + 30, H * .42); cx.stroke();
+      if (s.h <= 0) {
+        if (s.D > 0) return sgEnd(false, '💥 You landed short of the runway!');
+        if (Math.abs(s.x) >= s.hw) return sgEnd(false, '💥 You missed the runway to the side!');
+        if (s.vs >= s.safe) return sgEnd(false, `💥 Hard landing! You hit at ${s.vs.toFixed(1)} m/s (safe is under ${s.safe}).`);
+        return sgEnd(true);
+      }
+      if (s.D < -s.L) return sgEnd(false, '🛫 You flew past the whole runway!');
+      $g('gLevel').textContent = `✈️ Jet landing · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = ''; $g('gLives').textContent = '↑ nose down · ↓ nose up · ← → line up · touch down gently';
+    } else if (s.type === 'sub') {
+      if (K('ArrowUp')) { s.vy -= 520 * dt; s.ty = null; } else if (K('ArrowDown')) { s.vy += 520 * dt; s.ty = null; } else s.vy *= 1 - 2.5 * dt;
+      if (s.ty != null) s.vy += Math.sign(s.ty - s.y) * Math.min(Math.abs(s.ty - s.y) * 6, 520) * dt;
+      s.vy = Math.max(-230, Math.min(230, s.vy)); s.y += s.vy * dt; s.pos += s.sp * dt;
+      const mid = x => H / 2 + Math.sin(x / 400 + s.a) * H * .15 + Math.sin(x / 170 + s.b) * H * .05, sx = W * .25, wx = s.pos + sx;
+      const g = Math.max(120, s.gap - s.t * 1.5);
+      const bg = cx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0e7490'); bg.addColorStop(1, '#082f49'); cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = '#3f2a1d'; cx.beginPath(); cx.moveTo(0, 0); for (let x = 0; x <= W; x += 8) cx.lineTo(x, mid(s.pos + x) - g / 2); cx.lineTo(W, 0); cx.fill();
+      cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W; x += 8) cx.lineTo(x, mid(s.pos + x) + g / 2); cx.lineTo(W, H); cx.fill();
+      s.next -= dt; if (s.next <= 0) { s.next = Math.max(.5, 1.6 - s.lv * .22) * (.7 + Math.random() * .6); const mx = s.pos + W + 40; s.mines.push({ x: mx, y: mid(mx) + (Math.random() - .5) * g * .55, ph: Math.random() * 6 }); }
+      s.mines = s.mines.filter(m => m.x > s.pos - 60 && !m.gone);
+      for (const m of s.mines) { const mx = m.x - s.pos, my = m.y + Math.sin(s.t * 2 + m.ph) * 8;
+        if (sgHas(11)) { cx.strokeStyle = 'rgba(248,113,113,.6)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(mx, my, 30 + Math.sin(s.t * 6) * 4, 0, 7); cx.stroke(); }
+        cx.fillStyle = '#111'; cx.beginPath(); cx.arc(mx, my, 14, 0, 7); cx.fill(); cx.strokeStyle = '#111'; cx.lineWidth = 3; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; cx.beginPath(); cx.moveTo(mx + Math.cos(a) * 12, my + Math.sin(a) * 12); cx.lineTo(mx + Math.cos(a) * 20, my + Math.sin(a) * 20); cx.stroke(); }
+        if (s.inv <= 0 && Math.hypot(mx - sx, my - s.y) < 34) { if (sgShield(s)) { m.gone = true; continue; } return sgEnd(false, '💥 Boom! You hit a sea mine.'); } }
+      if (Math.random() < .3) s.bub.push({ x: sx - 34, y: s.y, r: 2 + Math.random() * 3 }); for (const b of s.bub) { b.x -= 60 * dt; b.y -= 40 * dt; } s.bub = s.bub.filter(b => b.y > 0 && b.x > 0).slice(-40);
+      cx.fillStyle = 'rgba(255,255,255,.5)'; for (const b of s.bub) { cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill(); }
+      cx.fillStyle = '#facc15'; cx.beginPath(); cx.ellipse(sx, s.y, 34, 14, 0, 0, 7); cx.fill(); cx.fillRect(sx - 8, s.y - 24, 18, 12); cx.fillRect(sx + 2, s.y - 32, 3, 10);
+      cx.fillStyle = '#0ea5e9'; for (const k of [-14, 0, 14]) { cx.beginPath(); cx.arc(sx + k, s.y, 4, 0, 7); cx.fill(); }
+      cx.fillStyle = '#a16207'; cx.fillRect(sx - 40, s.y - 6 + Math.sin(s.t * 30) * 4, 5, 12);
+      if (s.inv > 0) { cx.strokeStyle = '#38bdf8'; cx.lineWidth = 3; cx.beginPath(); cx.arc(sx, s.y, 46, 0, 7); cx.stroke(); }
+      for (const dx of [-30, 0, 30]) { const m = mid(wx + dx); if (s.inv <= 0 && (s.y - 13 < m - g / 2 || s.y + 13 > m + g / 2)) { if (sgShield(s)) { s.y = m; s.vy = 0; break; } return sgEnd(false, '💥 Crunch! You scraped the rocks.'); } }
+      if (s.t >= s.goal) return sgEnd(true);
+      $g('gLevel').textContent = `🚢 Submarine dive · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.goal - s.t)}s left${s.field ? ' · 🛡️' : ''}`; $g('gLives').textContent = '↑ ↓ or move the mouse up and down · avoid rocks and mines';
     } else if (s.type === 'sled') {
-      if (K('ArrowLeft')) { s.x -= 430 * dt; s.tx = null; } if (K('ArrowRight')) { s.x += 430 * dt; s.tx = null; }
+      const st = sgHas(1) ? 540 : 430; if (K('ArrowLeft')) { s.x -= st * dt; s.tx = null; } if (K('ArrowRight')) { s.x += st * dt; s.tx = null; }
       if (s.tx != null) s.x += Math.sign(s.tx - s.x) * Math.min(Math.abs(s.tx - s.x), 520 * dt);
       s.x = Math.max(30, Math.min(W - 30, s.x));
       s.next -= dt; if (s.next <= 0) { s.next = Math.max(.18, .7 - s.lv * .1 - s.t / 100) * (.6 + Math.random() * .8); s.obs.push({ x: 30 + Math.random() * (W - 60), y: H + 40, e: ['🌲', '🌲', '🌲', '⛄', '🪨'][Math.floor(Math.random() * 5)] }); }
@@ -2009,7 +2094,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       cx.strokeStyle = 'rgba(148,163,184,.35)'; cx.lineWidth = 2; for (let k = 0; k < 8; k++) { const yy = ((k * 120 - s.t * s.sp) % (H + 120) + H + 120) % (H + 120) - 60; cx.beginPath(); cx.moveTo(0, yy); cx.lineTo(W, yy + 40); cx.stroke(); }
       cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = '40px serif'; for (const o of s.obs) cx.fillText(o.e, o.x, o.y);
       const py = H * .25; cx.font = '44px serif'; cx.fillText('🛷', s.x, py + 10); cx.font = '30px serif'; cx.fillText('🎅', s.x, py - 14); cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
-      for (const o of s.obs) if (Math.abs(o.x - s.x) < 34 && Math.abs(o.y - py) < 30) return sgEnd(false, `💥 You crashed into a ${o.e === '⛄' ? 'snowman' : o.e === '🪨' ? 'rock' : 'tree'}!`);
+      for (const o of s.obs) if (s.inv <= 0 && Math.abs(o.x - s.x) < 34 && Math.abs(o.y - py) < 30) { if (sgShield(s)) { o.y = -200; break; } return sgEnd(false, `💥 You crashed into a ${o.e === '⛄' ? 'snowman' : o.e === '🪨' ? 'rock' : 'tree'}!`); }
       if (s.t >= s.goal) return sgEnd(true);
       $g('gLevel').textContent = `⛷️ Downhill sled · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.goal - s.t)}s left`; $g('gLives').textContent = '← → or move the mouse to dodge';
     } else {
@@ -2039,9 +2124,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     }
     raf = requestAnimationFrame(sgLoop);
   }
-  const sgDrop = () => { if (sgt && sgt.type === 'chimney' && sgt.cool <= 0) { sgt.cool = .35; sgt.drops.push({ x: W * .28 - 10, y: 140, vy: 60 }); } };
+  const sgDrop = () => { if (sgt && sgt.type === 'chimney' && sgt.cool <= 0) { sgt.cool = sgHas(2) ? .18 : .35; sgt.drops.push({ x: W * .28 - 10, y: 140, vy: 60 }); } };
   cv.addEventListener('pointerdown', sgDrop);
-  cv.addEventListener('pointermove', e => { if (sgt && (sgt.type === 'traffic' || sgt.type === 'sled')) sgt.tx = e.clientX; });
+  cv.addEventListener('pointermove', e => { if (sgt && (sgt.type === 'traffic' || sgt.type === 'sled')) sgt.tx = e.clientX; if (sgt && sgt.type === 'sub') sgt.ty = e.clientY; });
   addEventListener('keydown', e => { if (sgt && e.key === ' ') { e.preventDefault(); sgDrop(); } });
   for (const b of document.querySelectorAll('#gPad [data-k]')) {
     const k = b.dataset.k, set = v => { keys[k] = v; };
