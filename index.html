@@ -1832,7 +1832,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
 
   /* ===== Santa's Sleigh Garage: do jobs to earn money, spend it on sleigh upgrades ===== */
   const SG_LV = [['Easy', 100], ['Medium', 1000], ['Hard', 10000], ['Expert', 100000], ['Insane', 1000000]];
-  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive'], ['heli', '🚁', 'Helicopter hover'], ['train', '🚂', 'Train station stop'], ['cannon', '🎯', 'Present cannon'], ['dock', '🛰️', 'Space docking']];
+  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive'], ['heli', '🚁', 'Helicopter hover'], ['train', '🚂', 'Train station stop'], ['cannon', '🎯', 'Present cannon'], ['dock', '🛰️', 'Space docking'], ['boat', '🚤', 'Speedboat slalom'], ['crane', '🏗️', 'Crane stacking'], ['katana', '⚔️', 'Katana duel']];
   // [icon, name, cost, what it does]. Every upgrade changes the look of the sleigh or how a job plays.
   const SG_UP = [['🎨', 'Shiny red paint', 500, 'Red sleigh · all jobs pay 5% more'], ['⛸️', 'Golden runners', 5000, 'Gold runners · Downhill sled: steer 25% faster'],
     ['🦌', 'Bigger reindeer team', 25000, '4 reindeer · Chimney drop: drop presents twice as fast'], ['🔴', "Rudolph's headlight", 100000, 'Glowing nose · Red light stop: green zone 30% bigger'],
@@ -1846,11 +1846,14 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     ['🔔', 'Golden bell', 40000000, 'All jobs pay 15% more'], ['🍀', 'Lucky clover', 60000, 'All jobs pay 10% more'],
     ['⏳', 'Time stretcher', 1500000, 'Parallel park, Helicopter & Train: 30% more time'], ['🌙', 'Moon engine', 10000000000, 'All jobs pay ×4'],
     ['📐', 'Laser sight', 6000000, 'Present cannon: see where your present will fly'], ['🖥️', 'Docking computer', 20000000, 'Space docking: speed guide and a 25% bigger port'],
-    ['💼', 'Business suit', 300000, 'All jobs pay 10% more'], ['🏦', 'Bank of the North Pole', 100000000000, 'All jobs pay ×5'], ['🧝', 'Elf helper', 1000, 'All jobs pay 3% more']];
+    ['💼', 'Business suit', 300000, 'All jobs pay 10% more'], ['🏦', 'Bank of the North Pole', 100000000000, 'All jobs pay ×5'], ['🧝', 'Elf helper', 1000, 'All jobs pay 3% more'],
+    ['🛟', 'Boat turbo', 4000000, 'Speedboat slalom: gates 20% wider and one extra miss allowed'], ['🪝', 'Steady hook', 12000000, 'Crane stacking: swing 25% slower and 30% more room to land'],
+    ['✍️', "Santa's autograph", 250000000, 'All jobs pay 20% more'], ['🌌', 'Galaxy engine', 5000000000000, 'All jobs pay ×6'], ['☕', 'Hot cocoa', 8000, 'All jobs pay 4% more'],
+    ['🗡️', 'Sharp katana', 9000000, 'Katana duel: your hits knock 30% harder'], ['🥋', 'Dojo training', 45000, 'Katana duel: move faster and block longer']];
   // Which upgrade makes each job easier (used by the "can your sleigh do it all?" test flight).
-  const SG_NEED = { park: 6, traffic: 7, chimney: 2, land: 4, light: 3, sled: 1, jet: 9, sub: 11, heli: 16, train: 17, cannon: 22, dock: 23 };
+  const SG_NEED = { park: 6, traffic: 7, chimney: 2, land: 4, light: 3, sled: 1, jet: 9, sub: 11, heli: 16, train: 17, cannon: 22, dock: 23, boat: 27, crane: 28, katana: 32 };
   const sgHas = i => !!(sgd && sgd.up.includes(i));
-  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0)) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
+  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0) + (sgHas(29) ? .2 : 0) + (sgHas(31) ? .04 : 0)) * (sgHas(30) ? 6 : 1) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
   let sgd = null, sgt = null;
   const money = n => '$' + Math.floor(n).toLocaleString();
   const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [] }; };
@@ -1959,7 +1962,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       sgt.y = H / 2 + Math.sin(W * .25 / 400 + sgt.a) * H * .15 + Math.sin(W * .25 / 170 + sgt.b) * H * .05;   // start in the middle of the tunnel
     } else if (type === 'heli') {
       const bw = [170, 140, 115, 95, 75][lv] * (sgHas(16) ? 1.2 : 1);
-      Object.assign(sgt, { x: W * .15, y: H * .4, vx: 0, vy: 0, A: [0, 30, 60, 90, 120][lv] * (sgHas(16) ? .6 : 1), box: { x: W * (.55 + Math.random() * .25) - bw / 2, y: H * .35 + Math.random() * H * .2, w: bw, h: bw * .8 },
+      Object.assign(sgt, { x: W * .15, y: H * .4, vx: 0, vy: 0, mx: null, my: null, A: [0, 30, 60, 90, 120][lv] * (sgHas(16) ? .6 : 1), box: { x: W * (.55 + Math.random() * .25) - bw / 2, y: H * .35 + Math.random() * H * .2, w: bw, h: bw * .8 },
         need: [2, 3, 4, 5, 6][lv], hold2: 0, limit: 40 * (sgHas(20) ? 1.3 : 1), gust: 0 });
     } else if (type === 'train') {
       const n = [2, 3, 3, 4, 5][lv], st = []; let x = 900;
@@ -1971,6 +1974,15 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     } else if (type === 'dock') {
       Object.assign(sgt, { x: W * .12, y: H * .5, vx: 0, vy: 0, fuel: [Infinity, 140, 110, 90, 70][lv], port: [130, 95, 72, 56, 44][lv] * (sgHas(23) ? 1.25 : 1), safe: [70, 55, 45, 36, 28][lv],
         sy: H * (.35 + Math.random() * .3), amp: [0, 0, 40, 70, 95][lv] });
+    } else if (type === 'boat') {
+      Object.assign(sgt, { x: W / 2, tx: null, gates: [], next: 1, sp: [200, 260, 320, 370, 420][lv], gap: [210, 170, 140, 115, 95][lv] * (sgHas(27) ? 1.2 : 1),
+        goal: [8, 10, 12, 14, 16][lv], made: 0, miss: 0, misses: [2, 1, 1, 0, 0][lv] + (sgHas(27) ? 1 : 0), wake: [] });
+    } else if (type === 'crane') {
+      Object.assign(sgt, { stack: [W / 2], crate: null, need: [5, 6, 7, 8, 10][lv], lives: [3, 2, 2, 1, 1][lv], tol: [60, 46, 36, 28, 22][lv] * (sgHas(28) ? 1.3 : 1),
+        w: [1.4, 1.8, 2.2, 2.6, 3.1][lv] * (sgHas(28) ? .75 : 1), fall: [] });
+    } else if (type === 'katana') {
+      const L = W * .2, R = W * .8, mk = (x, face, col) => ({ x, y: 0, vx: 0, vy: 0, face, col, cd: 0, sl: 0, hit: false, blk: 0, wind: 0, dmg: 0 });
+      Object.assign(sgt, { L, R, me: mk(W * .38, 1, '#dc2626'), cpu: mk(W * .62, -1, '#1f2937'), ai: { react: [.55, .42, .32, .24, .17][lv], block: [.1, .25, .4, .55, .7][lv], knock: [360, 400, 450, 500, 560][lv], wind: [.45, .38, .3, .24, .18][lv] }, end: 0, msg: '' });
     } else if (type === 'sled') {
       Object.assign(sgt, { x: W / 2, tx: null, obs: [], next: .3, sp: [220, 300, 380, 460, 560][lv] * (sgHas(13) ? .8 : 1), goal: [15, 20, 25, 30, 40][lv] });
     } else {
@@ -1978,7 +1990,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       for (let k = 0; k < M; k++) { const w = 140 + Math.random() * 60, h = 110 + Math.random() * 110; houses.push({ x: hx, w, h, cx: 20 + Math.random() * (w - 60), c: COLS[k % COLS.length] }); hx += w + 140 + Math.random() * 140; }
       Object.assign(sgt, { houses, need: [3, 5, 6, 8, 10][lv], hits: 0, sp: [150, 200, 260, 330, 420][lv], cw: [56, 44, 36, 28, 22][lv], drops: [], cool: 0 });
     }
-    pad(type !== 'chimney'); raf = requestAnimationFrame(sgLoop);
+    pad(type !== 'chimney' && type !== 'crane'); raf = requestAnimationFrame(sgLoop);
   }
   // Force field upgrade: the first crash in a job is blocked.
   function sgShield(s) { if (!s.field) return false; s.field = false; s.inv = 1.2; return true; }
@@ -2138,9 +2150,20 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       $g('gLevel').textContent = `🚢 Submarine dive · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.goal - s.t)}s left${s.field ? ' · 🛡️' : ''}`; $g('gLives').textContent = '↑ ↓ or move the mouse up and down · avoid rocks and mines';
     } else if (s.type === 'heli') {
       s.gust = s.A * Math.sin(s.t * .8) + s.A * .5 * Math.sin(s.t * 2.3 + 1);
-      s.vy += 200 * dt; if (K('ArrowUp')) s.vy -= 420 * dt; if (K('ArrowDown')) s.vy += 150 * dt;
-      if (K('ArrowLeft')) s.vx -= 230 * dt; if (K('ArrowRight')) s.vx += 230 * dt;
-      s.vx += s.gust * dt; s.vx *= 1 - 1.2 * dt; s.vy *= 1 - (s.lv < 2 && !K('ArrowUp') && !K('ArrowDown') ? 2.5 : .8) * dt;
+      const keyed = K('ArrowUp') || K('ArrowDown') || K('ArrowLeft') || K('ArrowRight');
+      if (keyed) s.mx = null;
+      if (s.mx != null) {
+        // Mouse flying: the helicopter flies toward your pointer and slows down when it gets there.
+        s.vx += Math.max(-260, Math.min(260, (s.mx - s.x) * 2.2 - s.vx * 1.6)) * dt * 2;
+        s.vy += Math.max(-260, Math.min(260, (s.my - s.y) * 2.2 - s.vy * 1.6)) * dt * 2;
+      } else {
+        const assist = s.lv < 3 && !K('ArrowUp') && !K('ArrowDown');
+        if (!assist) s.vy += 200 * dt; if (K('ArrowUp')) s.vy -= 420 * dt; if (K('ArrowDown')) s.vy += 150 * dt;
+        if (assist) s.vy *= 1 - 5 * dt;
+        if (K('ArrowLeft')) s.vx -= 230 * dt; if (K('ArrowRight')) s.vx += 230 * dt;
+        if (s.lv < 3 && !K('ArrowLeft') && !K('ArrowRight')) s.vx *= 1 - 3 * dt;
+      }
+      s.vx += s.gust * dt; s.vx *= 1 - 1.2 * dt; s.vy *= 1 - .8 * dt;
       // (Easy/Medium have hover assist: falling slows down when you let go.)
       s.x += s.vx * dt; s.y += s.vy * dt;
       const ground = H - 60; if (s.y > ground - 20) { if (s.vy > 260) return sgEnd(false, '💥 You crashed into the ground!'); s.y = ground - 20; s.vy = 0; s.vx *= .8; }
@@ -2159,7 +2182,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       cx.strokeStyle = '#111'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-20, 22); cx.lineTo(24, 22); cx.moveTo(-10, 14); cx.lineTo(-10, 22); cx.moveTo(14, 14); cx.lineTo(14, 22); cx.stroke();
       cx.fillRect(-2, -22, 4, 8); const r = 44 * Math.abs(Math.cos(s.t * 40)); cx.beginPath(); cx.moveTo(-r, -22); cx.lineTo(r, -22); cx.stroke(); cx.restore(); cx.textAlign = 'start';
       $g('gLevel').textContent = `🚁 Helicopter hover · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.limit - s.t)}s · hover ${s.hold2.toFixed(1)} / ${s.need}s`;
-      $g('gLives').textContent = '↑ lift · ← → move · hover inside the box' + (s.A ? ' · watch the wind!' : '');
+      $g('gLives').textContent = (s.lv < 3 ? 'Easiest: point the mouse inside the box · or ↑ up ↓ down ← → (it holds its height)' : 'Mouse or ↑ lift · ← → move') + ' · stay in the box until the green bar fills' + (s.A ? ' · watch the wind!' : '');
     } else if (s.type === 'train') {
       if (K('ArrowUp')) s.v = Math.min(s.max, s.v + 110 * dt); else if (K('ArrowDown')) s.v = Math.max(0, s.v - s.brake * dt); else s.v = Math.max(0, s.v - 8 * dt);
       s.pos += s.v * dt; const tx = W * .35, front = s.pos + 150, off = s.pos - tx + 150, ry = H * .6;
@@ -2221,6 +2244,81 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       $g('gLevel').textContent = `🛰️ Space docking · ${SG_LV[s.lv][0]}`;
       $g('gScore').textContent = `🚀 speed ${Math.round(sp)} ${s.vx < s.safe ? '✅' : '⚠️'}${s.fuel !== Infinity ? ` · ⛽ ${Math.max(0, Math.ceil(s.fuel))}` : ''}`;
       $g('gLives').textContent = sgHas(23) ? `🖥️ ${Math.abs(s.y - py) > 8 ? (s.y < py ? 'go DOWN ↓' : 'go UP ↑') : 'height OK'} · ${s.vx > s.safe * .8 ? 'SLOW DOWN ←' : s.vx < 15 ? 'go forward →' : 'speed OK'}` : 'Arrow keys fire thrusters · glide slowly into the green port';
+    } else if (s.type === 'boat') {
+      if (K('ArrowLeft')) { s.x -= 600 * dt; s.tx = null; } if (K('ArrowRight')) { s.x += 600 * dt; s.tx = null; }
+      if (s.tx != null) s.x += Math.sign(s.tx - s.x) * Math.min(Math.abs(s.tx - s.x), 650 * dt); s.x = Math.max(30, Math.min(W - 30, s.x));
+      const by = H * .75; s.next -= dt;
+      if (s.next <= 0 && s.made + s.miss + s.gates.length < s.goal + s.misses + 2) { s.next = Math.max(1.2, 1.8 - s.lv * .12); const last = s.gates.length ? s.gates[s.gates.length - 1].x : W / 2; const lo = Math.max(s.gap / 2 + 40, last - 320), hi = Math.min(W - s.gap / 2 - 40, last + 320); const gx = lo + Math.random() * Math.max(0, hi - lo); s.gates.push({ x: gx, y: -40 }); }
+      for (const g of s.gates) g.y += s.sp * dt;
+      cx.fillStyle = '#0369a1'; cx.fillRect(0, 0, W, H); cx.strokeStyle = 'rgba(255,255,255,.18)'; cx.lineWidth = 2;
+      for (let k = 0; k < 14; k++) { const yy = ((k * 70 + s.t * s.sp) % (H + 70)) - 35; cx.beginPath(); cx.moveTo((k * 173) % W, yy); cx.quadraticCurveTo((k * 173) % W + 20, yy - 8, (k * 173) % W + 40, yy); cx.stroke(); }
+      for (const g of s.gates) {
+        if (!g.done && g.y >= by) { g.done = true; if (Math.abs(s.x - g.x) < s.gap / 2 - 12) { s.made++; g.ok = true; } else { s.miss++; g.ok = false; } }
+        for (const sx of [g.x - s.gap / 2, g.x + s.gap / 2]) { cx.fillStyle = g.done ? (g.ok ? '#22c55e' : '#ef4444') : '#f97316'; cx.beginPath(); cx.arc(sx, g.y, 12, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.fillRect(sx - 12, g.y - 2, 24, 4); }
+        if (!g.done) { cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.setLineDash([6, 8]); cx.beginPath(); cx.moveTo(g.x - s.gap / 2 + 12, g.y); cx.lineTo(g.x + s.gap / 2 - 12, g.y); cx.stroke(); cx.setLineDash([]); }
+      }
+      s.gates = s.gates.filter(g => g.y < H + 40);
+      s.wake.push({ x: s.x, y: by + 24, a: 1 }); for (const w of s.wake) { w.y += s.sp * dt; w.a -= dt; } s.wake = s.wake.filter(w => w.a > 0);
+      for (const w of s.wake) { cx.fillStyle = `rgba(255,255,255,${w.a * .6})`; cx.beginPath(); cx.arc(w.x, w.y, 6 * (2 - w.a), 0, 7); cx.fill(); }
+      cx.fillStyle = '#f8fafc'; cx.beginPath(); cx.moveTo(s.x, by - 30); cx.lineTo(s.x + 16, by - 4); cx.lineTo(s.x + 14, by + 24); cx.lineTo(s.x - 14, by + 24); cx.lineTo(s.x - 16, by - 4); cx.closePath(); cx.fill();
+      cx.fillStyle = '#dc2626'; cx.fillRect(s.x - 10, by + 2, 20, 12); cx.font = '18px serif'; cx.textAlign = 'center'; cx.fillText('🎅', s.x, by + 2); cx.textAlign = 'start';
+      if (s.miss > s.misses) return sgEnd(false, `🚩 You missed ${s.miss} gates!`);
+      if (s.made >= s.goal) return sgEnd(true);
+      $g('gLevel').textContent = `🚤 Speedboat slalom · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🚩 ${s.made} / ${s.goal} · misses ${s.miss} / ${s.misses}`; $g('gLives').textContent = '← → or the mouse · drive between the orange buoys';
+    } else if (s.type === 'crane') {
+      const ground = H - 50, ch = 40, cw = 90, hookY = 110, hx = W / 2 + Math.sin(s.t * s.w) * Math.min(W * .35, 320), topY = ground - s.stack.length * ch;
+      cx.fillStyle = '#fde68a'; cx.fillRect(0, 0, W, H); const sk = cx.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#fb923c'); sk.addColorStop(1, '#fde68a'); cx.fillStyle = sk; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = '#78716c'; cx.fillRect(0, ground, W, H - ground);
+      cx.fillStyle = '#facc15'; cx.fillRect(40, 60, W - 80, 14); cx.fillRect(40, 60, 18, ground - 60);
+      s.stack.forEach((x, k) => { if (!k) { cx.fillStyle = '#57534e'; cx.fillRect(x - cw / 2 - 10, ground - 8, cw + 20, 8); return; } cx.fillStyle = ['#dc2626', '#16a34a', '#2563eb', '#a855f7', '#f59e0b'][k % 5]; cx.fillRect(x - cw / 2, ground - k * ch, cw, ch - 2); cx.fillStyle = '#fde68a'; cx.fillRect(x - 6, ground - k * ch, 12, ch - 2); });
+      if (!s.crate) { cx.strokeStyle = '#111'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(hx, 74); cx.lineTo(hx, hookY); cx.stroke(); cx.fillStyle = '#ea580c'; cx.fillRect(hx - cw / 2, hookY, cw, ch - 2); cx.fillStyle = '#fde68a'; cx.fillRect(hx - 6, hookY, 12, ch - 2); }
+      else { const c = s.crate; c.vy += 900 * dt; c.y += c.vy * dt; cx.fillStyle = '#ea580c'; cx.fillRect(c.x - cw / 2, c.y, cw, ch - 2);
+        cx.strokeStyle = '#111'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(hx, 74); cx.lineTo(hx, hookY); cx.stroke();
+        const top = s.stack[s.stack.length - 1];
+        if (c.y >= topY) { if (Math.abs(c.x - top) < s.tol) s.stack.push(c.x); else { s.lives--; s.fall.push({ x: c.x, y: topY - ch, vy: 0, r: 0, d: Math.sign(c.x - top) || 1 }); } s.crate = null; } }
+      for (const f of s.fall) { f.vy += 900 * dt; f.y += f.vy * dt; f.r += f.d * 3 * dt; cx.save(); cx.translate(f.x, f.y); cx.rotate(f.r); cx.fillStyle = '#ea580c'; cx.fillRect(-cw / 2, 0, cw, ch - 2); cx.restore(); } s.fall = s.fall.filter(f => f.y < H + 60);
+      const got = s.stack.length - 1;
+      if (got >= s.need) return sgEnd(true);
+      if (s.lives <= 0 && !s.fall.length) return sgEnd(false, `📦 Crates tumbled! You stacked ${got} of ${s.need}.`);
+      $g('gLevel').textContent = `🏗️ Crane stacking · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `📦 ${got} / ${s.need} · ${'❤️'.repeat(Math.max(0, s.lives))}`; $g('gLives').textContent = 'Space / click to drop the crate onto the stack';
+    } else if (s.type === 'katana') {
+      const me = s.me, cp = s.cpu, ground = H * .62, fast = sgHas(33);
+      const slash = f => { if (f.cd <= 0 && f.sl <= 0 && f.blk <= 0) { f.sl = .28; f.hit = false; f.cd = .55; } };
+      if (!s.end) {
+        if (me.y === 0) { if (K('ArrowLeft')) { me.vx -= (fast ? 1500 : 1100) * dt; me.face = -1; } if (K('ArrowRight')) { me.vx += (fast ? 1500 : 1100) * dt; me.face = 1; } }
+        if (K('ArrowUp') || keys[' ']) slash(me);
+        me.blk = K('ArrowDown') && me.sl <= 0 ? (fast ? .5 : .3) : Math.max(0, me.blk - dt);
+        // computer samurai
+        const d = me.x - cp.x, ad = Math.abs(d); cp.face = Math.sign(d) || cp.face;
+        if (cp.y === 0) { const edge = cp.x < s.L + 50 ? 1 : cp.x > s.R - 50 ? -1 : 0; if (edge) cp.vx += edge * 900 * dt; else if (ad > 70) cp.vx += Math.sign(d) * 700 * dt; else if (ad < 45) cp.vx -= Math.sign(d) * 400 * dt; }
+        if (me.sl > .18 && ad < 110 && !cp.seen) { cp.seen = true; if (Math.random() < s.ai.block) cp.blkT = s.ai.react * .6; }
+        if (me.sl <= 0) cp.seen = false;
+        if (cp.blkT != null) { cp.blkT -= dt; if (cp.blkT <= 0) { cp.blk = .35; cp.blkT = null; } } cp.blk = Math.max(0, cp.blk - dt);
+        if (ad < 95 && cp.cd <= 0 && cp.sl <= 0 && !cp.wind) cp.wind = s.ai.wind; if (cp.wind) { cp.wind -= dt; if (cp.wind <= 0) { cp.wind = 0; slash(cp); } }
+      }
+      for (const [f, o, kb] of [[me, cp, 430 * (sgHas(32) ? 1.3 : 1)], [cp, me, s.ai.knock]]) {
+        f.cd -= dt; if (f.sl > 0) { f.sl -= dt; if (!f.hit && f.sl < .16) { f.hit = true; const dx = o.x - f.x; if (Math.abs(dx) < 95 && Math.sign(dx) === f.face && o.y === 0) {
+          if (o.blk > 0 && o.face === -f.face) { o.vx += f.face * kb * .25; f.vx -= f.face * 160; s.msg = o === me ? '🛡️ Blocked!' : '🛡️ They blocked!'; }
+          else { o.vx += f.face * kb * (1 + o.dmg); o.dmg += .35; s.msg = o === me ? '💥 You got hit!' : '💥 Great hit!'; } } } }
+        f.vx *= 1 - 5 * dt; f.x += f.vx * dt;
+        if (f.y === 0 && (f.x < s.L || f.x > s.R)) f.vy = 1; if (f.vy) { f.vy += 1200 * dt; f.y += f.vy * dt; }
+      }
+      if (!s.end && cp.y > 0) s.end = { win: true, t: s.t }; if (!s.end && me.y > 0) s.end = { win: false, t: s.t };
+      if (s.end && s.t - s.end.t > 1.1) return s.end.win ? sgEnd(true) : sgEnd(false, '🌊 You were knocked off the arena!');
+      const bg = cx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fca5a5'); bg.addColorStop(.6, '#fde68a'); bg.addColorStop(1, '#1e3a8a'); cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = '#ffffff'; cx.beginPath(); cx.arc(W * .5, H * .3, 70, 0, 7); cx.fill(); cx.fillStyle = '#1e40af'; cx.fillRect(0, ground + 60, W, H);
+      cx.fillStyle = '#92400e'; cx.fillRect(s.L, ground, s.R - s.L, 26); cx.fillStyle = '#78350f'; for (const x of [s.L + 20, s.R - 30]) cx.fillRect(x, ground + 26, 12, 80);
+      cx.strokeStyle = '#fbbf24'; cx.lineWidth = 3; cx.strokeRect(s.L, ground, s.R - s.L, 26);
+      for (const f of [me, cp]) { const fx = f.x, fy = ground + f.y;
+        cx.fillStyle = f.col; cx.fillRect(fx - 14, fy - 62, 28, 44); cx.fillStyle = '#fcd9b6'; cx.beginPath(); cx.arc(fx, fy - 74, 13, 0, 7); cx.fill();
+        cx.fillStyle = f === me ? '#facc15' : '#ef4444'; cx.fillRect(fx - 14, fy - 82, 28, 5); cx.fillStyle = '#111'; cx.fillRect(fx - 12, fy - 18, 9, 18); cx.fillRect(fx + 3, fy - 18, 9, 18);
+        const ang = f.blk > 0 ? -Math.PI / 2 * .9 : f.sl > 0 ? (-.9 + (1 - f.sl / .28) * 1.9) : f.wind ? -1.2 : .5;
+        cx.save(); cx.translate(fx + f.face * 10, fy - 50); cx.scale(f.face, 1); cx.rotate(ang); cx.strokeStyle = '#e5e7eb'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(62, 0); cx.stroke(); cx.strokeStyle = '#111'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(-10, 0); cx.lineTo(4, 0); cx.stroke(); cx.restore();
+        if (f.wind) { cx.fillStyle = '#ef4444'; cx.font = 'bold 22px system-ui'; cx.textAlign = 'center'; cx.fillText('!', fx, fy - 98); cx.textAlign = 'start'; }
+        cx.fillStyle = f.dmg > 1 ? '#dc2626' : f.dmg > .5 ? '#ea580c' : '#111'; cx.font = 'bold 16px system-ui'; cx.textAlign = 'center'; cx.fillText(Math.round(f.dmg * 100) + '%', fx, fy - 112); cx.textAlign = 'start';
+        if (f.blk > 0) { cx.strokeStyle = 'rgba(56,189,248,.8)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(fx + f.face * 20, fy - 50, 36, -1.2, 1.2); cx.stroke(); } }
+      $g('gLevel').textContent = `⚔️ Katana duel · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = s.msg;
+      $g('gLives').textContent = '← → move · ↑ or Space slash · ↓ block · every hit raises the % so they fly farther!';
     } else if (s.type === 'sled') {
       const st = sgHas(1) ? 540 : 430; if (K('ArrowLeft')) { s.x -= st * dt; s.tx = null; } if (K('ArrowRight')) { s.x += st * dt; s.tx = null; }
       if (s.tx != null) s.x += Math.sign(s.tx - s.x) * Math.min(Math.abs(s.tx - s.x), 520 * dt);
@@ -2262,9 +2360,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     raf = requestAnimationFrame(sgLoop);
   }
   const sgFire = () => { if (sgt && sgt.type === 'cannon' && !sgt.ball && sgt.shots > 0) { sgt.shots--; const r = sgt.ang * Math.PI / 180; sgt.ball = { x: 90 + Math.cos(r) * 56, y: H - 90 - Math.sin(r) * 56, vx: Math.cos(r) * sgt.pow, vy: -Math.sin(r) * sgt.pow }; } };
-  const sgDrop = () => { sgFire(); if (sgt && sgt.type === 'chimney' && sgt.cool <= 0) { sgt.cool = sgHas(2) ? .18 : .35; sgt.drops.push({ x: W * .28 - 10, y: 140, vy: 60 }); } };
+  const sgDrop = () => { sgFire(); if (sgt && sgt.type === 'crane' && !sgt.crate) { const hx = W / 2 + Math.sin(sgt.t * sgt.w) * Math.min(W * .35, 320); sgt.crate = { x: hx, y: 110, vy: 0 }; } if (sgt && sgt.type === 'chimney' && sgt.cool <= 0) { sgt.cool = sgHas(2) ? .18 : .35; sgt.drops.push({ x: W * .28 - 10, y: 140, vy: 60 }); } };
   cv.addEventListener('pointerdown', sgDrop);
-  cv.addEventListener('pointermove', e => { if (sgt && (sgt.type === 'traffic' || sgt.type === 'sled')) sgt.tx = e.clientX; if (sgt && sgt.type === 'sub') sgt.ty = e.clientY; });
+  cv.addEventListener('pointermove', e => { if (sgt && sgt.type === 'heli') { sgt.mx = e.clientX; sgt.my = e.clientY; } if (sgt && (sgt.type === 'traffic' || sgt.type === 'sled' || sgt.type === 'boat')) sgt.tx = e.clientX; if (sgt && sgt.type === 'sub') sgt.ty = e.clientY; });
   addEventListener('keydown', e => { if (sgt && e.key === ' ') { e.preventDefault(); sgDrop(); } });
   for (const b of document.querySelectorAll('#gPad [data-k]')) {
     const k = b.dataset.k, set = v => { keys[k] = v; };
