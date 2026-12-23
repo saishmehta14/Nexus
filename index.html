@@ -87,7 +87,9 @@ body:not(:has(#gate.on)) #xsign{display:none}
 #game .gcards span{grid-row:span 2;font-size:34px}
 #game .gcards b{font-size:17px}#game .gcards small{opacity:.75}
 #game .back{background:none;border:0;color:#fca5a5;font:700 14px Nunito,sans-serif;cursor:pointer;padding:0;margin-bottom:4px;display:block}
-#game .memory{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 12px;text-align:center}
+#game .memory{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 12px;text-align:center;overflow-y:auto}
+#game .memory>*{flex-shrink:0}
+#game #gBake{justify-content:flex-start}
 #game .memory h2{margin:0;font:700 30px Fredoka,sans-serif;color:#ef4444}
 #game .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(440px,92vw)}
 #game .mcardx{aspect-ratio:1;border-radius:14px;border:2px solid #dc2626;background:linear-gradient(135deg,#1e3a8a,#312e81);font-size:clamp(28px,8vw,48px);cursor:pointer;transition:transform .2s}
@@ -606,7 +608,7 @@ body:not(.codeMode) #code{display:none}
     <div class="mbtns"><button type="button" id="gHlAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
   </div>
   <div class="memory" id="gBake" hidden>
-    <h2><span id="gBkSecret">🍪</span> Cookie Bakery <small style="font-size:11px;opacity:.6">v4</small></h2>
+    <h2><span id="gBkSecret">🍪</span> Cookie Bakery <small style="font-size:11px;opacity:.6">v5</small></h2>
     <p id="gBkInfo" style="font-weight:800;font-size:20px"></p>
     <p id="gBkAway" style="color:#fde68a;font-weight:700;min-height:1.2em;margin:0"></p>
     <button type="button" id="gBkVault" class="bkvault" hidden>🔐 Secret: Nyx Max unlocked for 30 min</button>
@@ -1664,7 +1666,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function bkDraw() {
     $g('gBkInfo').textContent = bkLine(); $g('gBkAway').textContent = bk.msg || ''; bkEpic();
     const sh = $g('gBkShop'); sh.innerHTML = '';
-    SHOP.forEach((it, i) => { if (i >= 10 && !bk.epic) return;   // the 5 biggest helpers are secret-mode only
+    SHOP.forEach((it, i) => { if ((i >= 10 && !bk.epic) || (i < 4 && bk.epic)) return;   // secret mode hides the 4 smallest helpers   // the 5 biggest helpers are secret-mode only
       const b = document.createElement('button'); b.type = 'button'; b.disabled = bk.c < bkCost(i);
       b.innerHTML = `<span style="font-size:24px">${it[0]}</span><b>${it[1]}</b><small>Owned: ${bk.own[i]} · +${it[3] < 1 ? it[3] : fmt(it[3])}/s</small><small>Cost: ${fmt(bkCost(i))} 🍪</small>`;
       b.onclick = () => { if (bk.c < bkCost(i)) return; bk.c -= bkCost(i); bk.own[i]++; bkSave(); bkDraw(); }; sh.append(b); });
