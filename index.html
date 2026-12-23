@@ -1827,7 +1827,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
 
   /* ===== Santa's Sleigh Garage: do jobs to earn money, spend it on sleigh upgrades ===== */
   const SG_LV = [['Easy', 100], ['Medium', 1000], ['Hard', 10000], ['Expert', 100000], ['Insane', 1000000]];
-  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop']];
+  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled']];
   const SG_UP = [['🎨', 'Shiny red paint', 500], ['⛸️', 'Golden runners', 5000], ['🦌', 'Bigger reindeer team', 25000], ['🔴', "Rudolph's headlight", 100000],
     ['🔥', 'Rocket boosters', 500000], ['🌈', 'Rainbow trail', 2000000], ['💎', 'Diamond sleigh', 10000000], ['💫', 'Warp drive', 50000000], ['👑', 'Royal crown', 250000000]];
   let sgd = null, sgt = null;
@@ -1884,6 +1884,15 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     } else if (type === 'traffic') {
       const lanes = [3, 3, 4, 4, 5][lv], roadW = Math.min(W * .9, lanes * 95);
       Object.assign(sgt, { lanes, roadW, roadX: (W - roadW) / 2, x: W / 2, tx: null, cars: [], next: .5, sp: [230, 310, 390, 470, 570][lv], goal: [15, 20, 25, 30, 40][lv], dash: 0 });
+    } else if (type === 'land') {
+      const pw = [220, 160, 120, 90, 64][lv];
+      Object.assign(sgt, { x: W * .15, y: 90, vx: 60, vy: 0, wind: [0, 12, 25, 40, 60][lv] * (Math.random() < .5 ? -1 : 1), fuel: [Infinity, 100, 70, 50, 36][lv], pad: { x: W * (.5 + Math.random() * .3) - pw / 2, w: pw, y: H - 130 }, safe: [120, 95, 80, 65, 52][lv] });
+    } else if (type === 'light') {
+      const n = [3, 4, 5, 6, 8][lv], lights = []; let lx = 700;
+      for (let k = 0; k < n; k++) { lights.push({ x: lx, red: k === 0 || Math.random() < .65, wait: 0 }); lx += 520 + Math.random() * 300; }
+      Object.assign(sgt, { lights, pos: 0, v: 0, max: [200, 260, 320, 380, 450][lv], zone: [100, 70, 50, 36, 24][lv], end: lx });
+    } else if (type === 'sled') {
+      Object.assign(sgt, { x: W / 2, tx: null, obs: [], next: .3, sp: [220, 300, 380, 460, 560][lv], goal: [15, 20, 25, 30, 40][lv] });
     } else {
       const M = [6, 8, 9, 10, 12][lv], houses = []; let hx = W + 100;
       for (let k = 0; k < M; k++) { const w = 140 + Math.random() * 60, h = 110 + Math.random() * 110; houses.push({ x: hx, w, h, cx: 20 + Math.random() * (w - 60), c: COLS[k % COLS.length] }); hx += w + 140 + Math.random() * 140; }
@@ -1947,6 +1956,62 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       for (const c of s.cars) if (Math.abs(c.x - s.x) < 34 && Math.abs(c.y - py) < 62) return sgEnd(false, '💥 Crash! You hit another car.');
       if (s.t >= s.goal) return sgEnd(true);
       $g('gLevel').textContent = `🚗 Rush-hour drive · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.goal - s.t)}s left`; $g('gLives').textContent = '← → or move the mouse to dodge';
+    } else if (s.type === 'land') {
+      const up = K('ArrowUp') && s.fuel > 0;
+      s.vy += 130 * dt; if (up) { s.vy -= 300 * dt; s.fuel -= 20 * dt; }
+      if (K('ArrowLeft')) s.vx -= 120 * dt; if (K('ArrowRight')) s.vx += 120 * dt;
+      s.vx += s.wind * dt * .5; s.x += s.vx * dt; s.y += s.vy * dt;
+      const ground = H - 40;
+      cx.fillStyle = '#0b1026'; cx.fillRect(0, 0, W, H); snowBg(now); cx.fillStyle = '#e8f0ff'; cx.fillRect(0, ground, W, H - ground);
+      cx.fillStyle = '#1e3a8a'; cx.fillRect(s.pad.x - 30, s.pad.y, s.pad.w + 60, ground - s.pad.y);
+      cx.fillStyle = '#4ade80'; cx.fillRect(s.pad.x, s.pad.y - 6, s.pad.w, 6); cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText('🎯 LAND HERE', s.pad.x + s.pad.w / 2, s.pad.y + 22); cx.textAlign = 'start';
+      if (up) { cx.font = '26px serif'; cx.textAlign = 'center'; cx.fillText('🔥', s.x, s.y + 34); cx.textAlign = 'start'; }
+      cx.save(); cx.translate(s.x - 40, s.y); cx.scale(.4, .4); drawSleigh(cx, 0, 0, sgd ? sgd.up : [], now); cx.restore();
+      const bottom = s.y + 12;
+      if (s.x < -60 || s.x > W + 60) return sgEnd(false, '🌌 You flew off the map!');
+      if (bottom >= s.pad.y - 6 && s.x > s.pad.x && s.x < s.pad.x + s.pad.w && s.vy >= 0) {
+        if (s.vy < s.safe && Math.abs(s.vx) < 80) return sgEnd(true);
+        return sgEnd(false, `💥 Too fast! You hit the roof at ${Math.round(s.vy)} (safe is under ${s.safe}).`);
+      }
+      if (bottom >= ground || (bottom >= s.pad.y && s.x > s.pad.x - 30 && s.x < s.pad.x + s.pad.w + 30)) return sgEnd(false, '💥 You missed the landing pad!');
+      $g('gLevel').textContent = `🛬 Rooftop landing · ${SG_LV[s.lv][0]}`;
+      $g('gScore').textContent = `⬇️ ${Math.max(0, Math.round(s.vy))} ${s.vy < s.safe ? '✅' : '⚠️'}${s.fuel !== Infinity ? ` · ⛽ ${Math.max(0, Math.ceil(s.fuel))}` : ''}${s.wind ? ` · 💨 wind ${s.wind > 0 ? '→' : '←'}` : ''}`;
+      $g('gLives').textContent = '↑ slow down · ← → move · land gently on the green pad';
+    } else if (s.type === 'light') {
+      if (K('ArrowUp')) s.v = Math.min(s.max, s.v + 240 * dt); else if (K('ArrowDown')) s.v = Math.max(0, s.v - 420 * dt); else s.v = Math.max(0, s.v - 40 * dt);
+      s.pos += s.v * dt; const carX = W * .3, front = s.pos + 34, off = s.pos - carX, roadY = H * .55;
+      cx.fillStyle = '#166534'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#374151'; cx.fillRect(0, roadY - 50, W, 100);
+      cx.strokeStyle = '#facc15'; cx.lineWidth = 3; cx.setLineDash([30, 24]); cx.lineDashOffset = off % 54; cx.beginPath(); cx.moveTo(0, roadY); cx.lineTo(W, roadY); cx.stroke(); cx.setLineDash([]); cx.lineDashOffset = 0;
+      for (const L of s.lights) {
+        const sx = L.x - off; if (sx < -200 || sx > W + 200) continue;
+        if (L.red) { cx.fillStyle = 'rgba(74,222,128,.25)'; cx.fillRect(sx - s.zone, roadY - 50, s.zone, 100); }
+        cx.fillStyle = '#fff'; cx.fillRect(sx - 3, roadY - 50, 6, 100);
+        cx.fillStyle = '#111'; cx.fillRect(sx + 10, roadY - 150, 26, 70); cx.fillStyle = '#111'; cx.fillRect(sx + 20, roadY - 80, 6, 30);
+        cx.fillStyle = L.red ? '#ef4444' : '#3f1d1d'; cx.beginPath(); cx.arc(sx + 23, roadY - 135, 9, 0, 7); cx.fill();
+        cx.fillStyle = L.red ? '#14532d' : '#22c55e'; cx.beginPath(); cx.arc(sx + 23, roadY - 98, 9, 0, 7); cx.fill();
+        if (L.red) {
+          if (front > L.x) return sgEnd(false, '🚨 You ran a red light!');
+          if (front >= L.x - s.zone && s.v === 0) { L.wait += dt; if (L.wait > .7) L.red = false; } else L.wait = 0;
+        }
+      }
+      carRect(cx, carX, roadY + 24, 0, 68, 34, '#ef4444', true);
+      if (s.pos > s.end) return sgEnd(true);
+      const nextRed = s.lights.find(L => L.red && L.x > front);
+      $g('gLevel').textContent = `🚦 Red light stop · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🚦 ${s.lights.filter(L => L.x < front).length} / ${s.lights.length}`;
+      $g('gLives').textContent = nextRed && front >= nextRed.x - s.zone ? (s.v ? 'Stop in the green zone!' : '✅ Wait for green…') : '↑ go · ↓ brake · stop in the green zone at red lights';
+    } else if (s.type === 'sled') {
+      if (K('ArrowLeft')) { s.x -= 430 * dt; s.tx = null; } if (K('ArrowRight')) { s.x += 430 * dt; s.tx = null; }
+      if (s.tx != null) s.x += Math.sign(s.tx - s.x) * Math.min(Math.abs(s.tx - s.x), 520 * dt);
+      s.x = Math.max(30, Math.min(W - 30, s.x));
+      s.next -= dt; if (s.next <= 0) { s.next = Math.max(.18, .7 - s.lv * .1 - s.t / 100) * (.6 + Math.random() * .8); s.obs.push({ x: 30 + Math.random() * (W - 60), y: H + 40, e: ['🌲', '🌲', '🌲', '⛄', '🪨'][Math.floor(Math.random() * 5)] }); }
+      for (const o of s.obs) o.y -= s.sp * dt; s.obs = s.obs.filter(o => o.y > -60);
+      cx.fillStyle = '#eef6ff'; cx.fillRect(0, 0, W, H);
+      cx.strokeStyle = 'rgba(148,163,184,.35)'; cx.lineWidth = 2; for (let k = 0; k < 8; k++) { const yy = ((k * 120 - s.t * s.sp) % (H + 120) + H + 120) % (H + 120) - 60; cx.beginPath(); cx.moveTo(0, yy); cx.lineTo(W, yy + 40); cx.stroke(); }
+      cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = '40px serif'; for (const o of s.obs) cx.fillText(o.e, o.x, o.y);
+      const py = H * .25; cx.font = '44px serif'; cx.fillText('🛷', s.x, py + 10); cx.font = '30px serif'; cx.fillText('🎅', s.x, py - 14); cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
+      for (const o of s.obs) if (Math.abs(o.x - s.x) < 34 && Math.abs(o.y - py) < 30) return sgEnd(false, `💥 You crashed into a ${o.e === '⛄' ? 'snowman' : o.e === '🪨' ? 'rock' : 'tree'}!`);
+      if (s.t >= s.goal) return sgEnd(true);
+      $g('gLevel').textContent = `⛷️ Downhill sled · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.goal - s.t)}s left`; $g('gLives').textContent = '← → or move the mouse to dodge';
     } else {
       const ground = H - 50, sx = W * .28, sy = 120 + Math.sin(s.t * 2) * 8;
       s.cool -= dt; for (const h of s.houses) h.x -= s.sp * dt;
@@ -1976,7 +2041,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   const sgDrop = () => { if (sgt && sgt.type === 'chimney' && sgt.cool <= 0) { sgt.cool = .35; sgt.drops.push({ x: W * .28 - 10, y: 140, vy: 60 }); } };
   cv.addEventListener('pointerdown', sgDrop);
-  cv.addEventListener('pointermove', e => { if (sgt && sgt.type === 'traffic') sgt.tx = e.clientX; });
+  cv.addEventListener('pointermove', e => { if (sgt && (sgt.type === 'traffic' || sgt.type === 'sled')) sgt.tx = e.clientX; });
   addEventListener('keydown', e => { if (sgt && e.key === ' ') { e.preventDefault(); sgDrop(); } });
   for (const b of document.querySelectorAll('#gPad [data-k]')) {
     const k = b.dataset.k, set = v => { keys[k] = v; };
