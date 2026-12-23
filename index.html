@@ -164,6 +164,10 @@ aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transpa
 .bkshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:640px;margin:10px auto}
 .bkshop button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:12px;border:2px solid #dc2626;background:#1f1020;color:#fff;cursor:pointer}
 .bkshop button:disabled{opacity:.45;cursor:default}
+.slgrid{display:grid;grid-template-columns:repeat(3,76px);gap:6px;justify-content:center;margin:8px auto}
+.slgrid button{width:76px;height:76px;font-size:40px;border-radius:12px;border:2px solid #dc2626;background:#1f1020;cursor:pointer;padding:0}.slgrid button.gap{background:transparent;border-style:dashed;opacity:.4}
+.mtkeys{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:520px;margin:6px auto}
+.mtkeys button{width:34px;height:38px;border-radius:8px;border:2px solid #dc2626;background:#1f1020;color:#fff;font-weight:800;cursor:pointer}.mtkeys button:disabled{opacity:.3;cursor:default}
 .bkshop button.boost{border-color:#facc15;background:#2a1f05}
 .bkvault{display:block;margin:6px auto;padding:10px 18px;border-radius:999px;border:2px solid #facc15;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:900;cursor:pointer;animation:bkglow 1.2s infinite alternate}
 @keyframes bkglow{to{box-shadow:0 0 22px #facc15}}
@@ -532,6 +536,9 @@ body:not(.codeMode) #code{display:none}
         <button type="button" id="gGoElf"><span>🧝</span><b>Find the Elf</b><small id="gHubElf"></small></button>
         <button type="button" id="gGoType"><span>⌨️</span><b>Christmas Typing Race</b><small id="gHubType"></small></button>
         <button type="button" id="gGoHl"><span>🎴</span><b>Higher or Lower</b><small id="gHubHl"></small></button>
+        <button type="button" id="gGoSlide"><span>🧩</span><b>Sliding Puzzle</b><small id="gHubSlide"></small></button>
+        <button type="button" id="gGoMelt"><span>☃️</span><b>Save the Snowman</b><small id="gHubMelt"></small></button>
+        <button type="button" id="gGoRps"><span>✊</span><b>Snowball, Sled, Mitten</b><small id="gHubRps"></small></button>
         <button type="button" id="gGoBake"><span>🍪</span><b>Cookie Bakery</b><small id="gHubBake"></small></button>
       </div>
     </div>
@@ -606,6 +613,31 @@ body:not(.codeMode) #code{display:none}
     <div class="mbtns" id="gHlBtns"><button type="button" id="gHlUp">⬆️ Higher</button><button type="button" id="gHlDown">⬇️ Lower</button></div>
     <p id="gHlMsg" style="font-weight:800;min-height:1.4em"></p>
     <div class="mbtns"><button type="button" id="gHlAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gSlide" hidden>
+    <h2>🧩 Sliding Puzzle</h2>
+    <p id="gSlInfo" style="font-weight:700"></p>
+    <div class="slgrid" id="gSlGrid"></div>
+    <p id="gSlMsg" style="font-weight:800;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gSlAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gMelt" hidden>
+    <h2>☃️ Save the Snowman</h2>
+    <p id="gMtSnow" style="font-size:60px;margin:4px 0"></p>
+    <p id="gMtInfo" style="font-weight:700"></p>
+    <p id="gMtWord" style="font-size:34px;font-weight:900;letter-spacing:8px;margin:6px 0"></p>
+    <div class="mtkeys" id="gMtKeys"></div>
+    <p id="gMtMsg" style="font-weight:800;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gMtAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gRps" hidden>
+    <h2>✊ Snowball, Sled, Mitten</h2>
+    <p>❄️ Snowball beats 🧤 Mitten (it gets soggy) · 🧤 Mitten beats 🛷 Sled (you grab the rope) · 🛷 Sled beats ❄️ Snowball (you zoom past). First to 5 wins!</p>
+    <p id="gRpInfo" style="font-weight:800;font-size:20px"></p>
+    <div class="mbtns" id="gRpBtns"><button type="button" data-rp="0">❄️ Snowball</button><button type="button" data-rp="1">🛷 Sled</button><button type="button" data-rp="2">🧤 Mitten</button></div>
+    <p id="gRpShow" style="font-size:54px;margin:8px 0;min-height:1.2em"></p>
+    <p id="gRpMsg" style="font-weight:800;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gRpAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
   </div>
   <div class="memory" id="gBake" hidden>
     <h2><span id="gBkSecret">🍪</span> Cookie Bakery <small style="font-size:11px;opacity:.6">v5</small></h2>
@@ -871,7 +903,7 @@ if (!store0('pika-v10-reset')) {
     localStorage.setItem('pika-v10-reset', 'true');
   } catch {}
 }
-let engine = null, forceSmall = store0('pika-small'), useF32 = store0('pika-f32'), gpuRetries = 0, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, previewHtml = '';
+let engine = null, forceSmall = store0('pika-small'), useF32 = store0('pika-f32'), gpuRetries = 0, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, fromCache = null, previewHtml = '';
 
 /* ---------- Background colors ---------- */
 const BGS = [
@@ -1010,7 +1042,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     $g('gMenu').hidden = name === 'none'; $g('gHub').hidden = name !== 'hub'; $g('gCatch').hidden = name !== 'catch';
     if (name === 'hub') drawHub();
   }
-  function stopAll() { run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; if (ty) clearInterval(ty.timer); ty = null; hl = null; if (bk) { clearInterval(bk.timer); bkSave(); } bk = null; for (const id of ['gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf', 'gType', 'gHl', 'gBake']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
+  function stopAll() { run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; if (ty) clearInterval(ty.timer); ty = null; hl = null; sl = null; mt = null; rp = null; if (bk) { clearInterval(bk.timer); bkSave(); } bk = null; for (const id of ['gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf', 'gType', 'gHl', 'gBake', 'gSlide', 'gMelt', 'gRps']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
   function drawHub() {
     const best = getJ('pika-game-best', {}), top = Math.max(0, ...Object.values(best));
     $g('gHubCatch').textContent = top ? `Best: ${top} presents` : '10 levels · leaderboard';
@@ -1026,6 +1058,10 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const ty = getJ('pika-type-best', 0), hl = getJ('pika-hl-best', 0), bk = getJ('pika-bake', null);
       $g('gHubType').textContent = ty ? `Best: ${ty} words` : 'Type Christmas words fast · 30 seconds';
       $g('gHubHl').textContent = hl ? `Best streak: ${hl}` : 'Guess if the next card is higher or lower';
+      { const a = getJ('pika-slide-best', 0), b = getJ('pika-melt-wins', 0), c = getJ('pika-rps-wins', 0);
+        $g('gHubSlide').textContent = a ? `Best: ${a} moves` : 'Slide the tiles into order';
+        $g('gHubMelt').textContent = b ? `Snowmen saved: ${b}` : 'Guess the word before he melts';
+        $g('gHubRps').textContent = c ? `Wins: ${c}` : 'A wintry rock, paper, scissors'; }
       $g('gHubBake').textContent = bk ? `${Math.floor(bk.c)} cookies baked` : 'Bake cookies, hire elves, grow your bakery'; }
     const jbb = getJ('pika-jingle-best', 0); $g('gHubJingle').textContent = jbb ? `Best: ${jbb} rounds` : 'Remember the bell pattern';
     const ww = getJ('pika-words-best', 0); $g('gHubWords').textContent = ww ? `Best: ${ww} / 30` : 'Unscramble 10 Christmas words';
@@ -1653,6 +1689,71 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gHlUp').onclick = () => hlGuess(true); $g('gHlDown').onclick = () => hlGuess(false);
   $g('gGoHl').onclick = startHl; $g('gHlAgain').onclick = startHl;
 
+  /* ===== Sliding Puzzle (3×3) ===== */
+  const SLT = ['🎅', '🎄', '⛄', '🦌', '🎁', '🔔', '⭐', '🍪'];
+  let sl = null;
+  function startSlide() {
+    view('none'); stopAll(); $g('gSlide').hidden = false; $g('gSlMsg').textContent = 'Put them in order: 🎅 🎄 ⛄ / 🦌 🎁 🔔 / ⭐ 🍪 and the gap last.';
+    sl = { t: [1, 2, 3, 4, 5, 6, 7, 8, 0], moves: 0, done: false };
+    for (let k = 0; k < 200; k++) { const z = sl.t.indexOf(0), nb = [z - 3, z + 3, z % 3 ? z - 1 : -1, z % 3 < 2 ? z + 1 : -1].filter(n => n >= 0 && n < 9); const n = nb[Math.floor(Math.random() * nb.length)]; [sl.t[z], sl.t[n]] = [sl.t[n], sl.t[z]]; }
+    slDraw();
+  }
+  function slDraw() {
+    $g('gSlInfo').textContent = `Moves: ${sl.moves}`; const g = $g('gSlGrid'); g.innerHTML = '';
+    sl.t.forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v ? SLT[v - 1] : ''; b.className = v ? '' : 'gap'; b.setAttribute('aria-label', v ? 'Tile ' + v : 'Empty space'); b.onclick = () => slMove(i); g.append(b); });
+  }
+  function slMove(i) {
+    if (!sl || sl.done) return; const z = sl.t.indexOf(0);
+    if (!(Math.abs(i - z) === 3 || (Math.abs(i - z) === 1 && Math.floor(i / 3) === Math.floor(z / 3)))) return;
+    [sl.t[z], sl.t[i]] = [sl.t[i], sl.t[z]]; sl.moves++; slDraw();
+    if (sl.t.join() === '1,2,3,4,5,6,7,8,0') { sl.done = true; const best = getJ('pika-slide-best', 0), nb = !best || sl.moves < best; if (nb) setJ('pika-slide-best', sl.moves);
+      $g('gSlMsg').innerHTML = `🎉 Solved in <b>${sl.moves}</b> moves!${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`; }
+  }
+  $g('gGoSlide').onclick = startSlide; $g('gSlAgain').onclick = startSlide;
+
+  /* ===== Save the Snowman (guess the letters) ===== */
+  const MELT = ['☃️', '⛄', '⛄💧', '🫠', '💧💧', '💦'];
+  let mt = null;
+  function startMelt() {
+    view('none'); stopAll(); $g('gMelt').hidden = false;
+    const [w, h] = WORDS[Math.floor(Math.random() * WORDS.length)];
+    mt = { w, h, got: new Set(), bad: 0, over: false }; mtDraw();
+  }
+  function mtDraw() {
+    $g('gMtSnow').textContent = MELT[mt.bad];
+    $g('gMtInfo').textContent = `💡 ${mt.h} · Wrong guesses: ${mt.bad} of 5`;
+    $g('gMtWord').textContent = [...mt.w].map(c => mt.got.has(c) ? c : '_').join('');
+    const k = $g('gMtKeys'); k.innerHTML = '';
+    for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.disabled = mt.over || mt.got.has(c) || (mt.tried || '').includes(c); b.onclick = () => mtGuess(c); k.append(b); }
+  }
+  function mtGuess(c) {
+    if (!mt || mt.over) return; mt.tried = (mt.tried || '') + c;
+    if (mt.w.includes(c)) mt.got.add(c); else mt.bad++;
+    const won = [...mt.w].every(x => mt.got.has(x));
+    if (won) { mt.over = true; setJ('pika-melt-wins', getJ('pika-melt-wins', 0) + 1); $g('gMtMsg').textContent = '🎉 You saved the snowman!'; }
+    else if (mt.bad >= 5) { mt.over = true; $g('gMtMsg').textContent = `💦 Oh no, he melted! The word was ${mt.w}.`; mt.got = new Set(mt.w); }
+    else $g('gMtMsg').textContent = mt.w.includes(c) ? '✅ Yes!' : '❌ Not in the word. He\'s melting!';
+    mtDraw();
+  }
+  addEventListener('keydown', e => { if (mt && !mt.over && !$g('gMelt').hidden && /^[a-z]$/i.test(e.key)) { const c = e.key.toUpperCase(); if (!(mt.tried || '').includes(c)) mtGuess(c); } });
+  $g('gGoMelt').onclick = startMelt; $g('gMtAgain').onclick = startMelt;
+
+  /* ===== Snowball, Sled, Mitten (rock, paper, scissors) ===== */
+  const RP = ['❄️', '🛷', '🧤'];
+  let rp = null;
+  function startRps() { view('none'); stopAll(); $g('gRps').hidden = false; rp = { me: 0, cpu: 0 }; $g('gRpBtns').hidden = false; $g('gRpShow').textContent = ''; $g('gRpMsg').textContent = 'Pick one!'; rpInfo(); }
+  const rpInfo = () => { $g('gRpInfo').textContent = `You ${rp.me} · ${rp.cpu} Snowman ⛄`; };
+  for (const b of document.querySelectorAll('[data-rp]')) b.onclick = () => {
+    if (!rp) return; const me = +b.dataset.rp, cpu = Math.floor(Math.random() * 3);
+    // 0 snowball beats 2 mitten, 2 mitten beats 1 sled, 1 sled beats 0 snowball
+    const win = (me === 0 && cpu === 2) || (me === 2 && cpu === 1) || (me === 1 && cpu === 0);
+    $g('gRpShow').textContent = `${RP[me]} vs ${RP[cpu]}`;
+    if (me === cpu) $g('gRpMsg').textContent = "🤝 Same! It's a tie."; else if (win) { rp.me++; $g('gRpMsg').textContent = '✅ You win this round!'; } else { rp.cpu++; $g('gRpMsg').textContent = '❌ The snowman wins this round!'; }
+    rpInfo();
+    if (rp.me >= 5 || rp.cpu >= 5) { $g('gRpBtns').hidden = true; if (rp.me >= 5) setJ('pika-rps-wins', getJ('pika-rps-wins', 0) + 1); $g('gRpMsg').textContent = rp.me >= 5 ? '🏆 You won the match!' : '⛄ The snowman won the match. Try again!'; }
+  };
+  $g('gGoRps').onclick = startRps; $g('gRpAgain').onclick = startRps;
+
   /* ===== Cookie Bakery: click to bake, buy helpers that bake for you. Saved on this computer. ===== */
   const SHOP = [['🧝', 'Elf baker', 15, .2], ['🥣', 'Mixing bowl', 60, 1], ['🔥', 'Big oven', 300, 5], ['🦌', 'Reindeer delivery', 1500, 25], ['🎅', "Santa's workshop", 8000, 120], ['🍬', 'Candy cane factory', 40000, 600], ['⛄', 'Snowman bakers', 200000, 3000], ['🚂', 'Cookie express train', 1000000, 15000], ['🚀', 'North Pole rocket', 5000000, 80000], ['✨', 'Christmas magic', 25000000, 400000], ['🌍', 'Cookie planet', 150000000, 2000000], ['🌌', 'Cookie galaxy', 1000000000, 10000000], ['⏳', 'Time machine', 7000000000, 60000000], ['🦄', 'Unicorn bakery', 50000000000, 350000000], ['🌈', 'Rainbow portal', 400000000000, 2000000000]];
   // One-time boosts: each doubles everything your helpers bake.
@@ -1711,7 +1812,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gGoTtt').onclick = startTtt;
   $g('gGoJingle').onclick = startJingle;
   const openGame = () => { size(); G.classList.add('on'); stopAll(); $g('gPopEnd').hidden = true; view('hub'); };
-  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords', quiz: 'gGoQuiz', math: 'gGoMath', elf: 'gGoElf', type: 'gGoType', hl: 'gGoHl', bake: 'gGoBake', run: 'gGoRun', ttt: 'gGoTtt', jingle: 'gGoJingle' };
+  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords', quiz: 'gGoQuiz', math: 'gGoMath', elf: 'gGoElf', type: 'gGoType', hl: 'gGoHl', bake: 'gGoBake', slide: 'gGoSlide', melt: 'gGoMelt', rps: 'gGoRps', run: 'gGoRun', ttt: 'gGoTtt', jingle: 'gGoJingle' };
   document.addEventListener('click', e => { const b = e.target.closest('#gameBtn,[data-game]'); if (!b) return; openGame(); if (GO[b.dataset.game]) $g(GO[b.dataset.game]).click(); });
 }
 
@@ -2322,6 +2423,10 @@ function ensureModel() {
     if (!useF32) { try { const ad = await navigator.gpu.requestAdapter(); if (ad && !ad.features.has('shader-f16')) useF32 = true; } catch {} }
     webllm ??= await import(`https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@${VERSION}/lib/index.js`);
     const appConfig = { ...webllm.prebuiltAppConfig, cacheBackend: location.protocol === 'file:' ? 'indexeddb' : 'cache' };
+    // Ask the browser to keep the downloaded brain (otherwise it may delete it to save space), and check if it's already here.
+    try { await navigator.storage?.persist?.(); } catch {}
+    try { fromCache = await webllm.hasModelInCache(id, appConfig); } catch { fromCache = null; }
+    report({ progress: 0, text: '' });
     if (!engine) engine = new webllm.MLCEngine({ appConfig, initProgressCallback: report });
     if (forceSmall) { await engine.reload(id); ctxSize = SMALL_CONTEXT; }
     else try { await engine.reload(id, { context_window_size: BIG_CONTEXT }); ctxSize = BIG_CONTEXT; }
@@ -2487,7 +2592,10 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
       body.innerHTML = '<div class="wake"><span class="zap">⚡</span> NexusLink is connecting…<div class="prog"><div></div></div><small>The first time takes a while. Next time NexusLink connects in seconds.</small></div>';
       onProgress = r => {
         const bar = body.querySelector('.prog div'); if (bar) bar.style.width = Math.round((r.progress || 0) * 100) + '%';
-        const s = body.querySelector('small'); if (s) s.textContent = /smaller memory/.test(r.text || '') ? r.text : `${Math.round((r.progress || 0) * 100)}% connected`;
+        const s = body.querySelector('small'); const pc = Math.round((r.progress || 0) * 100);
+        if (s) s.textContent = /smaller memory/.test(r.text || '') ? r.text
+          : fromCache ? `📦 Already downloaded: loading from this computer, no internet needed… ${pc}%`
+          : fromCache === false ? `⬇️ Downloading once (only the first time)… ${pc}%` : `${pc}% connected`;
       };
       await ensureModel();
       onProgress = null;
