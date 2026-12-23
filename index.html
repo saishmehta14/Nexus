@@ -595,8 +595,9 @@ body:not(.codeMode) #code{display:none}
     <div class="mbtns"><button type="button" id="gHlAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
   </div>
   <div class="memory" id="gBake" hidden>
-    <h2>🍪 Cookie Bakery</h2>
+    <h2><span id="gBkSecret">🍪</span> Cookie Bakery</h2>
     <p id="gBkInfo" style="font-weight:800;font-size:20px"></p>
+    <p id="gBkAway" style="color:#fde68a;font-weight:700;min-height:1.2em;margin:0"></p>
     <button type="button" id="gBkCookie" class="bkcookie" aria-label="Bake a cookie">🍪</button>
     <div class="bkshop" id="gBkShop"></div>
     <div class="mbtns"><button type="button" class="gBack">← All games</button></div>
@@ -1637,14 +1638,14 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gGoHl').onclick = startHl; $g('gHlAgain').onclick = startHl;
 
   /* ===== Cookie Bakery: click to bake, buy helpers that bake for you. Saved on this computer. ===== */
-  const SHOP = [['🧝', 'Elf baker', 15, .2], ['🥣', 'Mixing bowl', 60, 1], ['🔥', 'Big oven', 300, 5], ['🦌', 'Reindeer delivery', 1500, 25], ['🎅', "Santa's workshop", 8000, 120]];
+  const SHOP = [['🧝', 'Elf baker', 15, .2], ['🥣', 'Mixing bowl', 60, 1], ['🔥', 'Big oven', 300, 5], ['🦌', 'Reindeer delivery', 1500, 25], ['🎅', "Santa's workshop", 8000, 120], ['🍬', 'Candy cane factory', 40000, 600], ['⛄', 'Snowman bakers', 200000, 3000], ['🚂', 'Cookie express train', 1000000, 15000], ['🚀', 'North Pole rocket', 5000000, 80000], ['✨', 'Christmas magic', 25000000, 400000]];
   let bk = null;
-  const bkSave = () => { if (bk) setJ('pika-bake', { c: bk.c, own: bk.own, click: bk.click }); };
+  const bkSave = () => { if (bk) setJ('pika-bake', { c: bk.c, own: bk.own, click: bk.click, t: Date.now() }); };
   const bkRate = () => SHOP.reduce((t, it, i) => t + it[3] * bk.own[i], 0);
   const bkCost = i => Math.ceil(SHOP[i][2] * Math.pow(1.15, bk.own[i]));
   const fmt = n => Math.floor(n).toLocaleString();
   function bkDraw() {
-    $g('gBkInfo').textContent = `🍪 ${fmt(bk.c)} cookies · ${bkRate().toFixed(1)} per second`;
+    $g('gBkInfo').textContent = `🍪 ${fmt(bk.c)} cookies · ${bkRate().toFixed(1)} per second`; $g('gBkAway').textContent = bk.msg || '';
     const sh = $g('gBkShop'); sh.innerHTML = '';
     SHOP.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.disabled = bk.c < bkCost(i);
       b.innerHTML = `<span style="font-size:24px">${it[0]}</span><b>${it[1]}</b><small>Owned: ${bk.own[i]} · +${it[3]}/s</small><small>Cost: ${fmt(bkCost(i))} 🍪</small>`;
@@ -1656,10 +1657,14 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function startBake() {
     view('none'); stopAll(); $g('gBake').hidden = false;
     const sv = getJ('pika-bake', null); bk = { c: sv ? sv.c : 0, own: sv ? SHOP.map((_, i) => sv.own[i] || 0) : SHOP.map(() => 0), click: sv ? sv.click || 1 : 1, tick: 0 };
+    // Helpers keep baking while you're away: add everything they baked since you left.
+    if (sv && sv.t) { const away = Math.max(0, (Date.now() - sv.t) / 1000), got = bkRate() * away; if (got >= 1) { bk.c += got; bk.msg = `🌙 While you were away, your helpers baked ${fmt(got)} cookies!`; } }
     bkDraw(); bk.timer = setInterval(() => { if (!bk) return; bk.c += bkRate() / 4; if (++bk.tick % 4 === 0) bkDraw(); else $g('gBkInfo').textContent = `🍪 ${fmt(bk.c)} cookies · ${bkRate().toFixed(1)} per second`; if (bk.tick % 20 === 0) bkSave(); }, 250);
   }
   $g('gBkCookie').onclick = () => { if (!bk) return; bk.c += bk.click; const c = $g('gBkCookie'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); bkDraw(); };
   $g('gGoBake').onclick = startBake;
+  addEventListener('pagehide', bkSave); document.addEventListener('visibilitychange', bkSave);
+  $g('gBkSecret').onclick = () => { if (!bk) return; bk.c += 32000; bk.msg = '🤫 Secret found! +32,000 cookies'; bkSave(); bkDraw(); };
 
   for (const b of document.querySelectorAll('.gBack')) b.onclick = () => { stopAll(); view('hub'); };
 
