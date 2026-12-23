@@ -161,7 +161,16 @@ aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transpa
 .bkcookie.pop{animation:bkpop .15s}@keyframes bkpop{50%{transform:scale(1.12)}}
 .bkshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-width:640px;margin:10px auto}
 .bkshop button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:12px;border:2px solid #dc2626;background:#1f1020;color:#fff;cursor:pointer}
-.bkshop button:disabled{opacity:.45;cursor:default}.bkshop small{color:#fde68a;font-size:11px}
+.bkshop button:disabled{opacity:.45;cursor:default}
+.bkvault{display:block;margin:6px auto;padding:10px 18px;border-radius:999px;border:2px solid #facc15;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:900;cursor:pointer;animation:bkglow 1.2s infinite alternate}
+@keyframes bkglow{to{box-shadow:0 0 22px #facc15}}
+.bkask{background:#111;border:2px solid #facc15;border-radius:14px;padding:12px;max-width:380px;margin:8px auto}.bkask p{font-weight:800;font-size:17px;margin:0 0 6px}
+#gBake.epic{background:radial-gradient(circle at 50% 30%,rgba(250,204,21,.35),transparent 45%),conic-gradient(from 0deg,#4c1d95,#be185d,#c2410c,#a16207,#047857,#1d4ed8,#4c1d95);background-size:100% 100%,300% 300%;animation:epicbg 8s linear infinite;border-radius:20px;padding:14px;box-shadow:0 0 40px #facc15}
+@keyframes epicbg{to{background-position:0 0,300% 0}}
+#gBake.epic h2{color:#fde68a;text-shadow:0 0 12px #facc15}
+.bkscam{display:flex;flex-direction:column;align-items:center;margin:8px auto;padding:12px 22px;border-radius:14px;border:3px dashed #22c55e;background:#15803d;color:#fff;font-size:20px;font-weight:900;cursor:pointer;animation:bkglow .6s infinite alternate}.bkscam small{font-size:11px;opacity:.85}
+#scam{position:fixed;inset:0;z-index:99999;background:rgba(127,29,29,.96);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:20px;cursor:not-allowed}
+#scam[hidden]{display:none}#scam h2{font-size:56px;margin:0 0 10px;animation:bkglow .4s infinite alternate}#scam p{font-size:19px;max-width:560px;margin:8px auto}.scamT{font-size:24px!important;color:#fde68a}.bkshop small{color:#fde68a;font-size:11px}
 #queue{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:800px;margin:0 auto 6px;padding:0 12px}
 #queue[hidden]{display:none}
 .qchip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--violet);border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}
@@ -496,6 +505,7 @@ body:not(.codeMode) #code{display:none}
 <rect x="40" y="262" width="34" height="28" rx="3" fill="#dc2626"/><rect x="54" y="262" width="6" height="28" fill="#fde68a"/>
 <rect x="128" y="268" width="30" height="22" rx="3" fill="#2563eb"/><rect x="140" y="268" width="6" height="22" fill="#fde68a"/></svg>
 <div class="xcount" id="xsign" role="status" aria-live="off">🎄 <span class="t"></span></div>
+<div id="scam" role="alertdialog" aria-modal="true" hidden><div><h2>🚨 SCAM! 🚨</h2><p>That button was a <b>pretend scam</b>. On a real website, it could have stolen your account or put a virus on your computer.</p><p><b>Never click "Yes", "Claim prize" or "Free stuff" buttons on other websites.</b> If something sounds too good to be true, it is!</p><p class="scamT">Screen frozen: <b id="scamT">30</b> seconds</p></div></div>
 <div id="game" role="dialog" aria-label="Christmas games">
   <canvas id="gameCv"></canvas>
   <div class="hud"><span id="gLevel"></span><span id="gScore"></span><span id="gLives"></span></div>
@@ -598,6 +608,9 @@ body:not(.codeMode) #code{display:none}
     <h2><span id="gBkSecret">🍪</span> Cookie Bakery</h2>
     <p id="gBkInfo" style="font-weight:800;font-size:20px"></p>
     <p id="gBkAway" style="color:#fde68a;font-weight:700;min-height:1.2em;margin:0"></p>
+    <button type="button" id="gBkVault" class="bkvault" hidden>🔐 Secret: Nyx Max unlocked for 30 min</button>
+    <div id="gBkAsk" class="bkask" hidden><p id="gBkAskQ"></p><div class="mbtns"><button type="button" id="gBkYes">Yes</button><button type="button" id="gBkNo">No</button></div></div>
+    <button type="button" id="gBkScam" class="bkscam" hidden>💰 +32 MILLION COOKIES 💰<small>(totally not a scam)</small></button>
     <button type="button" id="gBkCookie" class="bkcookie" aria-label="Bake a cookie">🍪</button>
     <div class="bkshop" id="gBkShop"></div>
     <div class="mbtns"><button type="button" class="gBack">← All games</button></div>
@@ -1640,12 +1653,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   /* ===== Cookie Bakery: click to bake, buy helpers that bake for you. Saved on this computer. ===== */
   const SHOP = [['🧝', 'Elf baker', 15, .2], ['🥣', 'Mixing bowl', 60, 1], ['🔥', 'Big oven', 300, 5], ['🦌', 'Reindeer delivery', 1500, 25], ['🎅', "Santa's workshop", 8000, 120], ['🍬', 'Candy cane factory', 40000, 600], ['⛄', 'Snowman bakers', 200000, 3000], ['🚂', 'Cookie express train', 1000000, 15000], ['🚀', 'North Pole rocket', 5000000, 80000], ['✨', 'Christmas magic', 25000000, 400000]];
   let bk = null;
-  const bkSave = () => { if (bk) setJ('pika-bake', { c: bk.c, own: bk.own, click: bk.click, t: Date.now() }); };
+  const bkSave = () => { if (bk) setJ('pika-bake', { c: bk.c, own: bk.own, click: bk.click, t: Date.now(), epic: bk.epic, vaultSeen: bk.vaultSeen }); };
   const bkRate = () => SHOP.reduce((t, it, i) => t + it[3] * bk.own[i], 0);
   const bkCost = i => Math.ceil(SHOP[i][2] * Math.pow(1.15, bk.own[i]));
   const fmt = n => Math.floor(n).toLocaleString();
   function bkDraw() {
-    $g('gBkInfo').textContent = `🍪 ${fmt(bk.c)} cookies · ${bkRate().toFixed(1)} per second`; $g('gBkAway').textContent = bk.msg || '';
+    $g('gBkInfo').textContent = `🍪 ${fmt(bk.c)} cookies · ${bkRate().toFixed(1)} per second`; $g('gBkAway').textContent = bk.msg || ''; bkEpic();
     const sh = $g('gBkShop'); sh.innerHTML = '';
     SHOP.forEach((it, i) => { const b = document.createElement('button'); b.type = 'button'; b.disabled = bk.c < bkCost(i);
       b.innerHTML = `<span style="font-size:24px">${it[0]}</span><b>${it[1]}</b><small>Owned: ${bk.own[i]} · +${it[3]}/s</small><small>Cost: ${fmt(bkCost(i))} 🍪</small>`;
@@ -1656,7 +1669,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   function startBake() {
     view('none'); stopAll(); $g('gBake').hidden = false;
-    const sv = getJ('pika-bake', null); bk = { c: sv ? sv.c : 0, own: sv ? SHOP.map((_, i) => sv.own[i] || 0) : SHOP.map(() => 0), click: sv ? sv.click || 1 : 1, tick: 0 };
+    const sv = getJ('pika-bake', null); bk = { c: sv ? sv.c : 0, own: sv ? SHOP.map((_, i) => sv.own[i] || 0) : SHOP.map(() => 0), click: sv ? sv.click || 1 : 1, tick: 0, epic: !!(sv && sv.epic), vaultSeen: !!(sv && sv.vaultSeen) };
     // Helpers keep baking while you're away: add everything they baked since you left.
     if (sv && sv.t) { const away = Math.max(0, (Date.now() - sv.t) / 1000), got = bkRate() * away; if (got >= 1) { bk.c += got; bk.msg = `🌙 While you were away, your helpers baked ${fmt(got)} cookies!`; } }
     bkDraw(); bk.timer = setInterval(() => { if (!bk) return; bk.c += bkRate() / 4; if (++bk.tick % 4 === 0) bkDraw(); else $g('gBkInfo').textContent = `🍪 ${fmt(bk.c)} cookies · ${bkRate().toFixed(1)} per second`; if (bk.tick % 20 === 0) bkSave(); }, 250);
@@ -1664,7 +1677,21 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gBkCookie').onclick = () => { if (!bk) return; bk.c += bk.click; const c = $g('gBkCookie'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); bkDraw(); };
   $g('gGoBake').onclick = startBake;
   addEventListener('pagehide', bkSave); document.addEventListener('visibilitychange', bkSave);
-  $g('gBkSecret').onclick = () => { if (!bk) return; bk.c += 32000; bk.msg = '🤫 Secret found! +32,000 cookies'; bkSave(); bkDraw(); };
+  const bkVault = () => { $g('gBkVault').hidden = !bk || bk.epic || !(bk.c >= 120e6 || bk.vaultSeen); if (bk && bk.c >= 120e6) bk.vaultSeen = true; };
+  const bkAsk = (q, yes) => { $g('gBkAskQ').textContent = q; $g('gBkAsk').hidden = false; $g('gBkYes').onclick = () => { $g('gBkAsk').hidden = true; yes(); }; };
+  $g('gBkNo').onclick = () => { $g('gBkAsk').hidden = true; };
+  $g('gBkVault').onclick = () => bkAsk('🔐 Unlock Nyx Max for the next 30 minutes?', () =>
+    bkAsk('⚠️ Are you sure? Your cookies go back to 0!', () => {
+      bk.c = 0; bk.epic = true; bk.msg = '🔓 Nyx Max unlocked for 30 minutes! Secret mode is ON.';
+      dispatchEvent(new Event('nexus-max-temp')); bkSave(); bkEpic(); bkDraw();
+    }));
+  function bkEpic() { $g('gBake').classList.toggle('epic', !!(bk && bk.epic)); $g('gBkScam').hidden = !(bk && bk.epic); bkVault(); }
+  addEventListener('keydown', e => { if (!document.getElementById('scam').hidden) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  $g('gBkScam').onclick = () => {
+    const sc = document.getElementById('scam'); sc.hidden = false; let left = 30; document.getElementById('scamT').textContent = left;
+    const iv = setInterval(() => { left--; document.getElementById('scamT').textContent = left; if (left <= 0) { clearInterval(iv); sc.hidden = true; } }, 1000);
+  };
+  $g('gBkSecret').onclick = () => { if (!bk) return; bk.c += 75000000; bk.msg = '🤫 Secret found! +75,000,000 cookies'; bkSave(); bkDraw(); };
 
   for (const b of document.querySelectorAll('.gBack')) b.onclick = () => { stopAll(); view('hub'); };
 
@@ -2121,6 +2148,10 @@ sel.addEventListener('change', applyMax);
 // (This is a site without a server, so the lock keeps most people out but is not real security.)
 const MAX_CODE_HASH = '9cdc207a55907b520b57a948f5c100aff19cd539bd3cdf85a48623357e1f3f55';
 let maxUnlocked = (() => { try { return JSON.parse(localStorage.getItem('pika-max-unlocked')) === true; } catch { return false; } })();
+let maxTemp = (() => { try { return +(localStorage.getItem('pika-max-until') || 0); } catch { return 0; } })();
+if (maxTemp > Date.now()) maxUnlocked = true;   // unlocked for 30 minutes by the Cookie Bakery secret
+setInterval(() => { if (maxTemp && Date.now() > maxTemp) { maxTemp = 0; try { localStorage.removeItem('pika-max-until'); } catch {} if (localStorage.getItem('pika-max-unlocked') !== 'true') lockMax(); } }, 10000);
+addEventListener('nexus-max-temp', () => { maxTemp = Date.now() + 30 * 60 * 1000; try { localStorage.setItem('pika-max-until', String(maxTemp)); } catch {} maxUnlocked = true; labelModels(); if ($('mdl').classList.contains('on')) drawModels(); });
 let lastSel = null;
 function labelModels() {
   for (const o of sel.options) { const m = modelInfo(o.value); o.textContent = (m.id === MAX_ID ? (maxUnlocked ? '🔓 ' : '🔒 ') : '') + m.name + (m.id === (LOW_END ? SAFE_ID : 'Qwen3.5-4B-q4f16_1-MLC') ? (LOW_END ? ' (best for this computer)' : ' (recommended)') : ''); }
