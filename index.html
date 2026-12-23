@@ -89,7 +89,20 @@ body:not(:has(#gate.on)) #xsign{display:none}
 #game .back{background:none;border:0;color:#fca5a5;font:700 14px Nunito,sans-serif;cursor:pointer;padding:0;margin-bottom:4px;display:block}
 #game .memory{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 12px;text-align:center;overflow-y:auto}
 #game .memory>*{flex-shrink:0}
-#game #gBake{justify-content:flex-start}
+#game #gBake,#game #gSleigh{justify-content:flex-start}
+.rebtn{width:min(420px,90%);height:180px;border-radius:24px;border:3px solid #fff;background:#1d4ed8;color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+.rebtn.wait{background:#7c2d12}.rebtn.go{background:#dc2626;box-shadow:0 0 40px #ef4444}.rebtn.early{background:#475569}
+.sgh{margin:10px 0 4px;font:700 20px Fredoka,sans-serif;color:#fde68a}
+#gSgJobs{display:flex;flex-direction:column;gap:6px;max-width:680px;width:100%}
+.sgrow{display:grid;grid-template-columns:150px repeat(5,1fr);gap:5px;align-items:center;text-align:left}
+.sgrow button{border-radius:10px;border:2px solid var(--c);background:#1f1020;color:#fff;font-weight:800;padding:5px 2px;cursor:pointer;font-size:13px;display:flex;flex-direction:column;align-items:center}
+.sgrow button small{color:#4ade80;font-size:11px}
+.sgrow .lv0{--c:#22c55e}.sgrow .lv1{--c:#3b82f6}.sgrow .lv2{--c:#f59e0b}.sgrow .lv3{--c:#ef4444}.sgrow .lv4{--c:#a855f7}
+@media (max-width:560px){.sgrow{grid-template-columns:repeat(5,1fr)}.sgrow>b{grid-column:1/-1}}
+#gPad{position:absolute;bottom:16px;right:16px;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:58px 58px;gap:6px;z-index:3}
+#gPad[hidden]{display:none}
+#gPad button{border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.5);color:#fff;font-size:22px;cursor:pointer;touch-action:none;user-select:none}
+#gPad [data-k=ArrowUp]{grid-column:2;grid-row:1}#gPad [data-k=ArrowLeft]{grid-column:1;grid-row:2}#gPad [data-k=ArrowDown]{grid-column:2;grid-row:2}#gPad [data-k=ArrowRight]{grid-column:3;grid-row:2}
 #game .memory h2{margin:0;font:700 30px Fredoka,sans-serif;color:#ef4444}
 #game .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(440px,92vw)}
 #game .mcardx{aspect-ratio:1;border-radius:14px;border:2px solid #dc2626;background:linear-gradient(135deg,#1e3a8a,#312e81);font-size:clamp(28px,8vw,48px);cursor:pointer;transition:transform .2s}
@@ -515,6 +528,7 @@ body:not(.codeMode) #code{display:none}
 <div id="scam" role="alertdialog" aria-modal="true" hidden><div><h2>🚨 SCAM! 🚨</h2><p>That button was a <b>pretend scam</b>. On a real website, it could have stolen your account or put a virus on your computer.</p><p><b>Never click "Yes", "Claim prize" or "Free stuff" buttons on other websites.</b> If something sounds too good to be true, it is!</p><p class="scamT">Screen frozen: <b id="scamT">30</b> seconds</p></div></div>
 <div id="game" role="dialog" aria-label="Christmas games">
   <canvas id="gameCv"></canvas>
+  <div id="gPad" hidden><button type="button" data-k="ArrowLeft" aria-label="Left">◀</button><button type="button" data-k="ArrowUp" aria-label="Forward">▲</button><button type="button" data-k="ArrowDown" aria-label="Reverse">▼</button><button type="button" data-k="ArrowRight" aria-label="Right">▶</button></div>
   <div class="hud"><span id="gLevel"></span><span id="gScore"></span><span id="gLives"></span></div>
   <button type="button" class="x" id="gClose">✕ Close</button>
   <div class="menu" id="gMenu"><div class="box">
@@ -539,6 +553,9 @@ body:not(.codeMode) #code{display:none}
         <button type="button" id="gGoSlide"><span>🧩</span><b>Sliding Puzzle</b><small id="gHubSlide"></small></button>
         <button type="button" id="gGoMelt"><span>☃️</span><b>Save the Snowman</b><small id="gHubMelt"></small></button>
         <button type="button" id="gGoRps"><span>✊</span><b>Snowball, Sled, Mitten</b><small id="gHubRps"></small></button>
+        <button type="button" id="gGoNum"><span>🔢</span><b>Guess Santa's Number</b><small id="gHubNum"></small></button>
+        <button type="button" id="gGoReact"><span>⚡</span><b>Reindeer Reaction</b><small id="gHubReact"></small></button>
+        <button type="button" id="gGoSleigh"><span>🛷</span><b>Santa's Sleigh Garage</b><small>Do jobs, earn money, upgrade the sleigh</small></button>
         <button type="button" id="gGoBake"><span>🍪</span><b>Cookie Bakery</b><small id="gHubBake"></small></button>
       </div>
     </div>
@@ -638,6 +655,32 @@ body:not(.codeMode) #code{display:none}
     <p id="gRpShow" style="font-size:54px;margin:8px 0;min-height:1.2em"></p>
     <p id="gRpMsg" style="font-weight:800;min-height:1.4em"></p>
     <div class="mbtns"><button type="button" id="gRpAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gNum" hidden>
+    <h2>🔢 Guess Santa's Number</h2>
+    <p>Santa is thinking of a number from <b>1 to 100</b>. Can you guess it?</p>
+    <p id="gNuInfo" style="font-weight:700"></p>
+    <form id="gNuForm" class="wsf"><input id="gNuIn" inputmode="numeric" autocomplete="off" aria-label="Your guess" placeholder="1 – 100"><button type="submit">Guess</button></form>
+    <p id="gNuMsg" style="font-weight:800;font-size:20px;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gNuAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gReact" hidden>
+    <h2>⚡ Reindeer Reaction</h2>
+    <p>Wait for Rudolph's nose to turn <b style="color:#ef4444">red</b>, then click as fast as you can! Click too early and you're out.</p>
+    <button type="button" id="gReBtn" class="rebtn">Click to start</button>
+    <p id="gReMsg" style="font-weight:800;font-size:20px;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gSleigh" hidden>
+    <h2><span id="gSgSecret">🛷</span> Santa's Sleigh Garage</h2>
+    <p id="gSgMoney" style="font-weight:800;font-size:22px;margin:6px 0"></p>
+    <p id="gSgMsg" style="color:#fde68a;font-weight:700;min-height:1.2em;margin:0"></p>
+    <canvas id="gSgPrev" width="420" height="140" style="position:static;max-width:100%;width:420px;height:140px;inset:auto"></canvas>
+    <h3 class="sgh">💼 Jobs: earn money</h3>
+    <div id="gSgJobs"></div>
+    <h3 class="sgh">🔧 Sleigh upgrades</h3>
+    <div class="bkshop" id="gSgShop"></div>
+    <div class="mbtns"><button type="button" class="gBack">← All games</button></div>
   </div>
   <div class="memory" id="gBake" hidden>
     <h2><span id="gBkSecret">🍪</span> Cookie Bakery <small style="font-size:11px;opacity:.6">v5</small></h2>
@@ -868,7 +911,7 @@ const personaBase = name => `You are Nexus, a friendly, curious and very capable
 - You are warm and upbeat. Explain things clearly and in depth, step by step, with examples.
 - Format answers with Markdown: short headings, bullet lists and code blocks.
 - Never use LaTeX or dollar signs for math. Write math in plain text with normal symbols, for example: 3 × 4 = 12, x² + 2x = 8, a ÷ b, √16 = 4.
-- When the user asks for a web page, website, game, app or anything in HTML: write ONE complete, self-contained HTML file in a single \`\`\`html code block. Put all CSS in a <style> tag and all JavaScript in a <script> tag inside that file. Make it colorful, modern and fully working. After the code, add one or two short sentences about what it does.
+- When the user asks for a web page, website, game, app or anything in HTML: write ONE complete, self-contained HTML file in a single \`\`\`html code block. Put all CSS in a <style> tag and all JavaScript in a <script> tag inside that file. Make it colorful, modern and fully working. Design checklist: a bold title; a soft gradient background; content in centered rounded "cards" with shadows; big friendly buttons with hover effects; emoji as icons; good spacing; readable text sizes; it must fit phones too. Every button must actually do something. For games use a <canvas>, requestAnimationFrame, a score, and a restart button. Never link to outside files, images or libraries. After the code, add one or two short sentences about what it does.
 - The user can attach files. Their text appears after "The user attached these files". Read them carefully and answer about them. You cannot see pictures.
 - Be honest: if you are not sure, say so. You cannot browse the internet, so say when something may be out of date.`;
 const persona = name => personaBase(name) + aboutUser();
@@ -1042,7 +1085,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     $g('gMenu').hidden = name === 'none'; $g('gHub').hidden = name !== 'hub'; $g('gCatch').hidden = name !== 'catch';
     if (name === 'hub') drawHub();
   }
-  function stopAll() { run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; if (ty) clearInterval(ty.timer); ty = null; hl = null; sl = null; mt = null; rp = null; if (bk) { clearInterval(bk.timer); bkSave(); } bk = null; for (const id of ['gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf', 'gType', 'gHl', 'gBake', 'gSlide', 'gMelt', 'gRps']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
+  function stopAll() { run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; if (ty) clearInterval(ty.timer); ty = null; hl = null; sl = null; mt = null; rp = null; nu = null; if (re) clearTimeout(re.to); re = null; sgt = null; if ($g('gPad')) $g('gPad').hidden = true; if (bk) { clearInterval(bk.timer); bkSave(); } bk = null; for (const id of ['gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf', 'gType', 'gHl', 'gBake', 'gSlide', 'gMelt', 'gRps', 'gSleigh', 'gNum', 'gReact']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
   function drawHub() {
     const best = getJ('pika-game-best', {}), top = Math.max(0, ...Object.values(best));
     $g('gHubCatch').textContent = top ? `Best: ${top} presents` : '10 levels · leaderboard';
@@ -1061,6 +1104,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       { const a = getJ('pika-slide-best', 0), b = getJ('pika-melt-wins', 0), c = getJ('pika-rps-wins', 0);
         $g('gHubSlide').textContent = a ? `Best: ${a} moves` : 'Slide the tiles into order';
         $g('gHubMelt').textContent = b ? `Snowmen saved: ${b}` : 'Guess the word before he melts';
+        { const n = getJ('pika-num-best', 0), r = getJ('pika-react-best', 0); $g('gHubNum').textContent = n ? `Best: ${n} guesses` : 'Hotter or colder from 1 to 100'; $g('gHubReact').textContent = r ? `Best: ${r} ms` : 'How fast are your reflexes?'; }
         $g('gHubRps').textContent = c ? `Wins: ${c}` : 'A wintry rock, paper, scissors'; }
       $g('gHubBake').textContent = bk ? `${Math.floor(bk.c)} cookies baked` : 'Bake cookies, hire elves, grow your bakery'; }
     const jbb = getJ('pika-jingle-best', 0); $g('gHubJingle').textContent = jbb ? `Best: ${jbb} rounds` : 'Remember the bell pattern';
@@ -1547,8 +1591,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gJbBack').onclick = () => { jb = null; $g('gJingle').hidden = true; view('hub'); };
 
   /* Shared end screen for canvas games */
-  function endScreen(title, html, again) {
-    $g('gPopEnd').querySelector('h2').textContent = title; $g('gPopMsg').innerHTML = html; $g('gPopEnd').hidden = false;
+  function endScreen(title, html, again, label = '🔄 Play again') {
+    $g('gPopAgain').textContent = label; $g('gPopEnd').querySelector('h2').textContent = title; $g('gPopMsg').innerHTML = html; $g('gPopEnd').hidden = false;
     $g('gPopAgain').onclick = () => { $g('gPopEnd').hidden = true; again(); };
   }
 
@@ -1756,6 +1800,190 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   };
   $g('gGoRps').onclick = startRps; $g('gRpAgain').onclick = startRps;
 
+  /* ===== Guess Santa's Number ===== */
+  let nu = null;
+  function startNum() { view('none'); stopAll(); $g('gNum').hidden = false; nu = { n: 1 + Math.floor(Math.random() * 100), tries: 0, done: false }; $g('gNuForm').hidden = false; $g('gNuMsg').textContent = ''; $g('gNuInfo').textContent = 'Guesses: 0'; $g('gNuIn').value = ''; $g('gNuIn').focus(); }
+  $g('gNuForm').onsubmit = e => {
+    e.preventDefault(); if (!nu || nu.done) return; const g = Math.round(Number($g('gNuIn').value)); if (!(g >= 1 && g <= 100)) { $g('gNuMsg').textContent = 'Type a number from 1 to 100.'; return; }
+    nu.tries++; $g('gNuInfo').textContent = 'Guesses: ' + nu.tries; $g('gNuIn').select();
+    if (g === nu.n) { nu.done = true; $g('gNuForm').hidden = true; const best = getJ('pika-num-best', 0), nb = !best || nu.tries < best; if (nb) setJ('pika-num-best', nu.tries); $g('gNuMsg').innerHTML = `🎉 Yes! It was ${nu.n}. You got it in <b>${nu.tries}</b> guesses.${nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best}.`}`; return; }
+    const d = Math.abs(g - nu.n), heat = d <= 3 ? '🔥 Burning hot!' : d <= 10 ? '♨️ Hot' : d <= 25 ? '🌤️ Warm' : '🧊 Cold';
+    $g('gNuMsg').textContent = `${g < nu.n ? '⬆️ Higher!' : '⬇️ Lower!'} ${heat}`;
+  };
+  $g('gGoNum').onclick = startNum; $g('gNuAgain').onclick = startNum;
+
+  /* ===== Reindeer Reaction ===== */
+  let re = null;
+  const reSet = (txt, cls) => { const b = $g('gReBtn'); b.textContent = txt; b.className = 'rebtn ' + (cls || ''); };
+  function startReact() { view('none'); stopAll(); $g('gReact').hidden = false; re = { state: 'idle' }; reSet('🦌 Click to start'); $g('gReMsg').textContent = ''; }
+  $g('gReBtn').onclick = () => {
+    if (!re) return;
+    if (re.state === 'idle' || re.state === 'done') { re.state = 'wait'; reSet('🦌 Wait for red…', 'wait'); $g('gReMsg').textContent = ''; re.to = setTimeout(() => { if (re && re.state === 'wait') { re.state = 'go'; re.t0 = performance.now(); reSet('🔴 CLICK NOW!', 'go'); } }, 1500 + Math.random() * 3000); }
+    else if (re.state === 'wait') { clearTimeout(re.to); re.state = 'done'; reSet('😅 Too early! Click to try again', 'early'); }
+    else if (re.state === 'go') { const ms = Math.round(performance.now() - re.t0); re.state = 'done'; const best = getJ('pika-react-best', 0), nb = !best || ms < best; if (nb) setJ('pika-react-best', ms);
+      reSet(`⚡ ${ms} ms · click to go again`); $g('gReMsg').innerHTML = (ms < 250 ? '🚀 Lightning fast!' : ms < 350 ? '🦌 Quick as a reindeer!' : '🐢 Keep practising!') + (nb ? ' <b style="color:#facc15">New best!</b>' : ` Best: ${best} ms.`); }
+  };
+  $g('gGoReact').onclick = startReact;
+
+  /* ===== Santa's Sleigh Garage: do jobs to earn money, spend it on sleigh upgrades ===== */
+  const SG_LV = [['Easy', 100], ['Medium', 1000], ['Hard', 10000], ['Expert', 100000], ['Insane', 1000000]];
+  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop']];
+  const SG_UP = [['🎨', 'Shiny red paint', 500], ['⛸️', 'Golden runners', 5000], ['🦌', 'Bigger reindeer team', 25000], ['🔴', "Rudolph's headlight", 100000],
+    ['🔥', 'Rocket boosters', 500000], ['🌈', 'Rainbow trail', 2000000], ['💎', 'Diamond sleigh', 10000000], ['💫', 'Warp drive', 50000000], ['👑', 'Royal crown', 250000000]];
+  let sgd = null, sgt = null;
+  const money = n => '$' + Math.floor(n).toLocaleString();
+  const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [] }; };
+  const sgSave = () => setJ('pika-sleigh', sgd);
+  function drawSleigh(c, x, y, up, t) {
+    const has = i => up.includes(i);
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (has(5)) { ['#ef4444', '#f59e0b', '#facc15', '#22c55e', '#3b82f6', '#a855f7'].forEach((col, k) => { c.fillStyle = col; c.globalAlpha = .8; c.fillRect(x - 230, y - 6 + k * 5, 170, 5); }); c.globalAlpha = 1; }
+    if (has(7)) { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; for (let k = 0; k < 5; k++) { const yy = y - 30 + k * 14; c.beginPath(); c.moveTo(x - 140 - ((t / 3 + k * 40) % 80), yy); c.lineTo(x - 70, yy); c.stroke(); } }
+    if (has(4)) { c.font = '30px serif'; c.save(); c.translate(x - 62, y + 4); c.rotate(-Math.PI / 2); c.fillText('🔥', 0, 0); c.restore(); }
+    const body = has(6) ? '#67e8f9' : has(0) ? '#dc2626' : '#8b5a2b';
+    c.fillStyle = body; c.beginPath(); c.moveTo(x - 55, y - 22); c.lineTo(x + 30, y - 22); c.quadraticCurveTo(x + 52, y - 22, x + 48, y + 6); c.lineTo(x - 50, y + 6); c.closePath(); c.fill();
+    if (has(6)) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
+    c.strokeStyle = has(1) ? '#facc15' : '#9ca3af'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 58, y + 18); c.lineTo(x + 44, y + 18); c.quadraticCurveTo(x + 62, y + 18, x + 60, y + 4); c.stroke();
+    c.beginPath(); c.moveTo(x - 40, y + 6); c.lineTo(x - 40, y + 18); c.moveTo(x + 20, y + 6); c.lineTo(x + 20, y + 18); c.stroke();
+    c.font = '34px serif'; c.fillText('🎅', x - 14, y - 36); c.fillText('🎁', x - 42, y - 30);
+    if (has(8)) { c.font = '22px serif'; c.fillText('👑', x - 14, y - 62); }
+    const team = has(2) ? 4 : 2; c.font = '30px serif';
+    for (let k = 0; k < team; k++) { c.save(); c.translate(x + 90 + k * 38, y - 6 + Math.sin(t / 150 + k) * 3); c.scale(-1, 1); c.fillText('🦌', 0, 0); c.restore(); }
+    if (has(3)) { const nx = x + 90 + (team - 1) * 38 + 16; const g = c.createRadialGradient(nx, y - 6, 2, nx, y - 6, 40); g.addColorStop(0, 'rgba(255,60,60,.9)'); g.addColorStop(1, 'rgba(255,60,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(nx, y - 6, 40, 0, 7); c.fill(); }
+    c.restore();
+  }
+  let sgPrevRaf = 0;
+  function sgPrev(now) {
+    const pc = $g('gSgPrev'); if ($g('gSleigh').hidden) return; const c = pc.getContext('2d');
+    c.clearRect(0, 0, pc.width, pc.height); drawSleigh(c, 150, 92, sgd.up, now); sgPrevRaf = requestAnimationFrame(sgPrev);
+  }
+  function sgDraw(msg) {
+    $g('gSgMoney').textContent = `💰 ${money(sgd.m)} · Sleigh level ${sgd.up.length + 1}`; if (msg !== undefined) $g('gSgMsg').textContent = msg;
+    const sh = $g('gSgShop'); sh.innerHTML = '';
+    SG_UP.forEach(([ic, name, cost], i) => { const b = document.createElement('button'); b.type = 'button'; const own = sgd.up.includes(i); b.disabled = own || sgd.m < cost;
+      b.innerHTML = `<span style="font-size:24px">${ic}</span><b>${name}</b><small>${own ? '✅ Installed' : 'Cost: ' + money(cost)}</small>`;
+      b.onclick = () => { if (own || sgd.m < cost) return; sgd.m -= cost; sgd.up.push(i); sgSave(); sgDraw(`${ic} ${name} installed!`); }; sh.append(b); });
+    const jb = $g('gSgJobs'); jb.innerHTML = '';
+    for (const [id, ic, name] of SG_JOBS) { const row = document.createElement('div'); row.className = 'sgrow'; row.innerHTML = `<b>${ic} ${name}</b>`;
+      SG_LV.forEach(([lv, pay], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lv' + k; b.innerHTML = `${lv}<small>${money(pay)}</small>`; b.onclick = () => sgStart(id, k); row.append(b); });
+      jb.append(row); }
+  }
+  function openGarage(msg) { view('none'); stopAll(); if (!sgd) sgLoad(); $g('gSleigh').hidden = false; sgDraw(msg || ''); cancelAnimationFrame(sgPrevRaf); sgPrevRaf = requestAnimationFrame(sgPrev); }
+  $g('gSgSecret').onclick = () => { sgd.m += 20000000; sgSave(); sgDraw('🤫 Secret found! +$20,000,000'); };
+
+  // --- jobs ---
+  const pad = on => { $g('gPad').hidden = !on; };
+  function sgStart(type, lv) {
+    view('none'); stopAll(); cv.style.cursor = 'default'; size();
+    sgt = { type, lv, t: 0, last: performance.now(), hold: 0 };
+    if (type === 'park') {
+      const carL = 64, carW = 32, curbY = H * .32, laneH = 56, L = carL * [2.6, 2, 1.7, 1.5, 1.35][lv], spotX = W / 2 - L / 2;
+      const cy = curbY + laneH / 2, cars = [];
+      for (let k = 0; k < 3; k++) { cars.push({ x: spotX - (k + 1) * (carL + 14) + 14, c: COLS[k] }); cars.push({ x: spotX + L + k * (carL + 14), c: COLS[k + 3] }); }
+      Object.assign(sgt, { carL, carW, curbY, laneH, L, spotX, cy, cars, x: spotX + L + carL * .7, y: curbY + laneH + 46, a: 0, v: 0, limit: [0, 60, 45, 35, 25][lv] });
+    } else if (type === 'traffic') {
+      const lanes = [3, 3, 4, 4, 5][lv], roadW = Math.min(W * .9, lanes * 95);
+      Object.assign(sgt, { lanes, roadW, roadX: (W - roadW) / 2, x: W / 2, tx: null, cars: [], next: .5, sp: [230, 310, 390, 470, 570][lv], goal: [15, 20, 25, 30, 40][lv], dash: 0 });
+    } else {
+      const M = [6, 8, 9, 10, 12][lv], houses = []; let hx = W + 100;
+      for (let k = 0; k < M; k++) { const w = 140 + Math.random() * 60, h = 110 + Math.random() * 110; houses.push({ x: hx, w, h, cx: 20 + Math.random() * (w - 60), c: COLS[k % COLS.length] }); hx += w + 140 + Math.random() * 140; }
+      Object.assign(sgt, { houses, need: [3, 5, 6, 8, 10][lv], hits: 0, sp: [150, 200, 260, 330, 420][lv], cw: [56, 44, 36, 28, 22][lv], drops: [], cool: 0 });
+    }
+    pad(type !== 'chimney'); raf = requestAnimationFrame(sgLoop);
+  }
+  function sgEnd(win, why) {
+    const t = sgt; sgt = null; pad(false); cancelAnimationFrame(raf); if (!sgd) sgLoad();
+    const [lv, pay] = SG_LV[t.lv], job = SG_JOBS.find(j => j[0] === t.type);
+    if (win) { sgd.m += pay; sgSave(); endScreen('🛷 Job done!', `<b style="font-size:22px">${job[1]} ${job[2]} (${lv}) ✅</b><br>You earned <b style="color:#4ade80">${money(pay)}</b>!<br>Bank: ${money(sgd.m)}`, () => openGarage(), '🛷 Back to garage'); }
+    else endScreen('💥 Job failed', `<b style="font-size:20px">${why}</b><br>No money this time. Try again!`, () => sgStart(t.type, t.lv), '🔄 Try again');
+  }
+  function carRect(c, x, y, a, L, Wd, col, me) {
+    c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.roundRect(-L / 2, -Wd / 2, L, Wd, 7); c.fill();
+    c.fillStyle = 'rgba(200,230,255,.85)'; c.fillRect(L * .12, -Wd / 2 + 4, L * .18, Wd - 8); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-L * .3, -Wd / 2 + 4, L * .14, Wd - 8);
+    if (me) { c.fillStyle = '#fef08a'; c.fillRect(L / 2 - 4, -Wd / 2 + 3, 4, 6); c.fillRect(L / 2 - 4, Wd / 2 - 9, 4, 6); }
+    c.restore();
+  }
+  function sgLoop(now) {
+    const s = sgt; if (!s) return;
+    const dt = Math.min(.05, (now - s.last) / 1000); s.last = now; s.t += dt;
+    const K = k => keys[k] || keys[{ ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[k]];
+    cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
+    if (s.type === 'park') {
+      if (K('ArrowUp')) s.v = Math.min(150, s.v + 220 * dt); else if (K('ArrowDown')) s.v = Math.max(-90, s.v - 220 * dt); else { s.v *= 1 - 3 * dt; if (Math.abs(s.v) < 3) s.v = 0; }
+      const steer = K('ArrowLeft') ? -.6 : K('ArrowRight') ? .6 : 0;
+      s.a += s.v / 46 * Math.tan(steer) * dt; s.x += Math.cos(s.a) * s.v * dt; s.y += Math.sin(s.a) * s.v * dt;
+      cx.fillStyle = '#94a3b8'; cx.fillRect(0, 0, W, s.curbY - 6); cx.fillStyle = '#e5e7eb'; cx.fillRect(0, s.curbY - 6, W, 6);
+      cx.fillStyle = '#374151'; cx.fillRect(0, s.curbY, W, H - s.curbY);
+      cx.strokeStyle = '#facc15'; cx.setLineDash([24, 18]); cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, s.curbY + s.laneH + 110); cx.lineTo(W, s.curbY + s.laneH + 110); cx.stroke(); cx.setLineDash([]);
+      cx.strokeStyle = '#4ade80'; cx.lineWidth = 3; cx.setLineDash([8, 6]); cx.strokeRect(s.spotX, s.curbY + 2, s.L, s.laneH - 4); cx.setLineDash([]);
+      cx.fillStyle = '#4ade80'; cx.font = 'bold 15px system-ui'; cx.fillText('PARK HERE', s.spotX + s.L / 2 - 38, s.curbY + s.laneH / 2 + 5);
+      for (const p of s.cars) carRect(cx, p.x + s.carL / 2, s.cy, 0, s.carL, s.carW, p.c);
+      carRect(cx, s.x, s.y, s.a, s.carL, s.carW, '#ef4444', true);
+      const pts = []; for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1], [1, 0], [-1, 0]]) { const px = dx * s.carL / 2, py = dy * s.carW / 2; pts.push([s.x + px * Math.cos(s.a) - py * Math.sin(s.a), s.y + px * Math.sin(s.a) + py * Math.cos(s.a)]); }
+      for (const [px, py] of pts) {
+        if (py < s.curbY + 1) return sgEnd(false, '💥 You hit the curb!');
+        if (px < 0 || px > W || py > H) return sgEnd(false, '🚧 You drove off the road!');
+        for (const p of s.cars) if (px > p.x && px < p.x + s.carL && Math.abs(py - s.cy) < s.carW / 2) return sgEnd(false, '💥 Crash! You bumped a parked car.');
+      }
+      const inSpot = pts.every(([px, py]) => px >= s.spotX && px <= s.spotX + s.L && py >= s.curbY && py <= s.curbY + s.laneH);
+      const na = Math.abs(((s.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI), straight = na < .2 || na > Math.PI - .2;
+      s.hold = inSpot && straight && s.v === 0 ? s.hold + dt : 0;
+      if (s.hold > .8) return sgEnd(true);
+      if (s.limit && s.t > s.limit) return sgEnd(false, "⏰ Time's up!");
+      $g('gLevel').textContent = `🅿️ Parallel park · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = s.limit ? `⏱️ ${Math.ceil(s.limit - s.t)}s` : '';
+      $g('gLives').textContent = inSpot ? (straight ? (s.v ? 'Stop the car!' : '✅ Hold still…') : 'Straighten up!') : '↑ drive · ↓ reverse · ← → steer';
+    } else if (s.type === 'traffic') {
+      if (K('ArrowLeft')) { s.x -= 430 * dt; s.tx = null; } if (K('ArrowRight')) { s.x += 430 * dt; s.tx = null; }
+      if (s.tx != null) s.x += Math.sign(s.tx - s.x) * Math.min(Math.abs(s.tx - s.x), 520 * dt);
+      s.x = Math.max(s.roadX + 22, Math.min(s.roadX + s.roadW - 22, s.x));
+      s.next -= dt; if (s.next <= 0) { s.next = Math.max(.35, 1.1 - s.lv * .15 - s.t / 80) * (.6 + Math.random() * .7); const ln = Math.floor(Math.random() * s.lanes); s.cars.push({ x: s.roadX + (ln + .5) * s.roadW / s.lanes, y: -60, v: s.sp * (.75 + Math.random() * .35), c: COLS[Math.floor(Math.random() * COLS.length)] }); }
+      for (const c of s.cars) c.y += c.v * dt; s.cars = s.cars.filter(c => c.y < H + 80); s.dash = (s.dash + s.sp * dt) % 60;
+      cx.fillStyle = '#166534'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#374151'; cx.fillRect(s.roadX, 0, s.roadW, H);
+      cx.strokeStyle = '#e5e7eb'; cx.lineWidth = 3; cx.setLineDash([30, 30]); cx.lineDashOffset = -s.dash;
+      for (let k = 1; k < s.lanes; k++) { const lx = s.roadX + k * s.roadW / s.lanes; cx.beginPath(); cx.moveTo(lx, 0); cx.lineTo(lx, H); cx.stroke(); }
+      cx.setLineDash([]); cx.lineDashOffset = 0;
+      for (const c of s.cars) carRect(cx, c.x, c.y, Math.PI / 2, 70, 38, c.c);
+      const py = H - 110; carRect(cx, s.x, py, -Math.PI / 2, 70, 38, '#ef4444', true);
+      for (const c of s.cars) if (Math.abs(c.x - s.x) < 34 && Math.abs(c.y - py) < 62) return sgEnd(false, '💥 Crash! You hit another car.');
+      if (s.t >= s.goal) return sgEnd(true);
+      $g('gLevel').textContent = `🚗 Rush-hour drive · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.goal - s.t)}s left`; $g('gLives').textContent = '← → or move the mouse to dodge';
+    } else {
+      const ground = H - 50, sx = W * .28, sy = 120 + Math.sin(s.t * 2) * 8;
+      s.cool -= dt; for (const h of s.houses) h.x -= s.sp * dt;
+      cx.fillStyle = '#0b1026'; cx.fillRect(0, 0, W, H); snowBg(now); cx.fillStyle = '#e8f0ff'; cx.fillRect(0, ground, W, H - ground);
+      for (const h of s.houses) {
+        const top = ground - h.h; cx.fillStyle = h.c; cx.fillRect(h.x, top, h.w, h.h);
+        cx.fillStyle = '#7f1d1d'; cx.beginPath(); cx.moveTo(h.x - 10, top); cx.lineTo(h.x + h.w / 2, top - 40); cx.lineTo(h.x + h.w + 10, top); cx.fill();
+        cx.fillStyle = h.hit ? '#4ade80' : '#78350f'; const chx = h.x + h.cx; cx.fillRect(chx, top - 60, s.cw, 60);
+        cx.fillStyle = '#fef08a'; cx.fillRect(h.x + h.w * .2, top + 30, 26, 26); cx.fillRect(h.x + h.w * .65, top + 30, 26, 26);
+      }
+      for (const d of s.drops) {
+        d.vy += 900 * dt; d.y += d.vy * dt;
+        for (const h of s.houses) { const top = ground - h.h, chx = h.x + h.cx;
+          if (!d.done && d.y >= top - 60 && d.y <= top - 40 && d.x > chx && d.x < chx + s.cw && !h.hit) { d.done = true; h.hit = true; s.hits++; }
+          else if (!d.done && d.x > h.x - 10 && d.x < h.x + h.w + 10 && d.y > top - 20) d.done = true; }
+        if (d.y > ground) d.done = true;
+        if (!d.done) gift(d.x, d.y, 22, '#dc2626', 0);
+      }
+      s.drops = s.drops.filter(d => !d.done);
+      cx.save(); cx.translate(sx, sy); cx.scale(.55, .55); drawSleigh(cx, 0, 0, sgd ? sgd.up : [], now); cx.restore();
+      const left = s.houses.filter(h => h.x + h.cx > sx).length;
+      if (s.hits >= s.need) return sgEnd(true);
+      if (s.hits + left < s.need && s.drops.length === 0) return sgEnd(false, `🏠 You only hit ${s.hits} of ${s.need} chimneys.`);
+      $g('gLevel').textContent = `🏠 Chimney drop · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🎁 ${s.hits} / ${s.need}`; $g('gLives').textContent = 'Space / click to drop a present down the chimney';
+    }
+    raf = requestAnimationFrame(sgLoop);
+  }
+  const sgDrop = () => { if (sgt && sgt.type === 'chimney' && sgt.cool <= 0) { sgt.cool = .35; sgt.drops.push({ x: W * .28 - 10, y: 140, vy: 60 }); } };
+  cv.addEventListener('pointerdown', sgDrop);
+  cv.addEventListener('pointermove', e => { if (sgt && sgt.type === 'traffic') sgt.tx = e.clientX; });
+  addEventListener('keydown', e => { if (sgt && e.key === ' ') { e.preventDefault(); sgDrop(); } });
+  for (const b of document.querySelectorAll('#gPad [data-k]')) {
+    const k = b.dataset.k, set = v => { keys[k] = v; };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); set(true); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => set(false));
+  }
+  $g('gGoSleigh').onclick = () => openGarage();
+
   /* ===== Cookie Bakery: click to bake, buy helpers that bake for you. Saved on this computer. ===== */
   const SHOP = [['🧝', 'Elf baker', 15, .2], ['🥣', 'Mixing bowl', 60, 1], ['🔥', 'Big oven', 300, 5], ['🦌', 'Reindeer delivery', 1500, 25], ['🎅', "Santa's workshop", 8000, 120], ['🍬', 'Candy cane factory', 40000, 600], ['⛄', 'Snowman bakers', 200000, 3000], ['🚂', 'Cookie express train', 1000000, 15000], ['🚀', 'North Pole rocket', 5000000, 80000], ['✨', 'Christmas magic', 25000000, 400000], ['🌍', 'Cookie planet', 150000000, 2000000], ['🌌', 'Cookie galaxy', 1000000000, 10000000], ['⏳', 'Time machine', 7000000000, 60000000], ['🦄', 'Unicorn bakery', 50000000000, 350000000], ['🌈', 'Rainbow portal', 400000000000, 2000000000]];
   // One-time boosts: each doubles everything your helpers bake.
@@ -1814,7 +2042,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gGoTtt').onclick = startTtt;
   $g('gGoJingle').onclick = startJingle;
   const openGame = () => { size(); G.classList.add('on'); stopAll(); $g('gPopEnd').hidden = true; view('hub'); };
-  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords', quiz: 'gGoQuiz', math: 'gGoMath', elf: 'gGoElf', type: 'gGoType', hl: 'gGoHl', bake: 'gGoBake', slide: 'gGoSlide', melt: 'gGoMelt', rps: 'gGoRps', run: 'gGoRun', ttt: 'gGoTtt', jingle: 'gGoJingle' };
+  const GO = { catch: 'gGoCatch', mem: 'gGoMem', pop: 'gGoPop', whack: 'gGoWhack', words: 'gGoWords', quiz: 'gGoQuiz', math: 'gGoMath', elf: 'gGoElf', type: 'gGoType', hl: 'gGoHl', bake: 'gGoBake', slide: 'gGoSlide', melt: 'gGoMelt', rps: 'gGoRps', sleigh: 'gGoSleigh', num: 'gGoNum', react: 'gGoReact', run: 'gGoRun', ttt: 'gGoTtt', jingle: 'gGoJingle' };
   document.addEventListener('click', e => { const b = e.target.closest('#gameBtn,[data-game]'); if (!b) return; openGame(); if (GO[b.dataset.game]) $g(GO[b.dataset.game]).click(); });
 }
 
@@ -2053,7 +2281,11 @@ function md(src) {
 const htmlBlocks = text => [...fenceHtml(text).matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)].map(m => m[2]);
 
 /* ---------- Web page preview / download ---------- */
-function openPreview(html) { previewHtml = html; $('pvFrame').srcdoc = html; $('pv').classList.add('on'); $('pvClose').focus(); }
+// A light base style added to the start of every page Nexus makes. The page's own CSS still wins (:where has zero priority),
+// so plain pages from the small AI models look tidy and modern instead of 1990s-plain.
+const POLISH = '<style>:where(*,*::before,*::after){box-sizing:border-box}:where(html){font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}:where(body){margin:0;padding:24px;min-height:100vh;color:#1e1b2e;background:linear-gradient(135deg,#fdf2f8,#ede9fe 50%,#e0f2fe)}:where(h1){font-size:2.2em;margin:.2em 0 .5em;background:linear-gradient(90deg,#7c3aed,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent}:where(button,input[type=button],input[type=submit]){font:inherit;font-weight:700;padding:.6em 1.2em;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(124,58,237,.35);transition:transform .15s}:where(button:hover){transform:translateY(-2px)}:where(input,textarea,select){font:inherit;padding:.55em .8em;border:2px solid #c4b5fd;border-radius:10px}:where(canvas){max-width:100%;border-radius:12px}:where(img){max-width:100%}:where(table){border-collapse:collapse}:where(th,td){padding:.5em .8em;border-bottom:1px solid #ddd6fe}</style>';
+const polish = h => /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + POLISH) : POLISH + h;
+function openPreview(html) { html = polish(html); previewHtml = html; $('pvFrame').srcdoc = html; $('pv').classList.add('on'); $('pvClose').focus(); }
 function closePreview() { $('pv').classList.remove('on'); $('pvFrame').srcdoc = ''; }
 function openTab(html) { const u = URL.createObjectURL(new Blob([html], { type: 'text/html' })); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 function download(html) {
@@ -2091,9 +2323,9 @@ function setReply(d, text, done = true) {
   const all = [...text.matchAll(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(```|$)/g)].map(m => m[2]);
   body.onclick = e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
-    ({ preview: openPreview, tab: openTab, dl: download, edit: h => openInCode(h, 'html') })[b.dataset.act](all[+b.dataset.i]);
+    ({ preview: openPreview, tab: h => openTab(polish(h)), dl: h => download(polish(h)), edit: h => openInCode(h, 'html') })[b.dataset.act](all[+b.dataset.i]);
   };
-  body.querySelectorAll('iframe.live').forEach(f => { f.srcdoc = all[+f.dataset.i]; });
+  body.querySelectorAll('iframe.live').forEach(f => { f.srcdoc = polish(all[+f.dataset.i]); });
   d.querySelector('.copy')?.remove();
   if (done) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
