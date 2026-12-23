@@ -683,6 +683,9 @@ body:not(.codeMode) #code{display:none}
     <canvas id="gSgPrev" width="420" height="140" style="position:static;max-width:100%;width:420px;height:140px;inset:auto"></canvas>
     <h3 class="sgh">💼 Jobs: earn money</h3>
     <div id="gSgJobs"></div>
+    <h3 class="sgh">🍪 Katana dojo · pay with cookies</h3>
+    <p id="gSgCookies" style="margin:0 0 4px;font-weight:700"></p>
+    <div class="bkshop" id="gSgKat"></div>
     <h3 class="sgh">🔧 Sleigh upgrades</h3>
     <div class="bkshop" id="gSgShop"></div>
     <div class="mbtns"><button type="button" class="gBack">← All games</button></div>
@@ -1856,7 +1859,13 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0) + (sgHas(29) ? .2 : 0) + (sgHas(31) ? .04 : 0)) * (sgHas(30) ? 6 : 1) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
   let sgd = null, sgt = null;
   const money = n => '$' + Math.floor(n).toLocaleString();
-  const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [] }; };
+  const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [], kat: (v && v.kat) || [] }; };
+  // Katana upgrades are paid for with cookies from the Cookie Bakery.
+  const KAT = [['🔥', 'Flame blade', 1000000, 'Your hits knock 25% harder · orange fire blade'], ['⚡', 'Lightning speed', 5000000, 'Move 30% faster and slash 25% more often'],
+    ['🛡️', 'Iron guard', 20000000, 'Block lasts longer and pushes attackers back hard'], ['🍪', 'Cookie armor', 100000000, 'You get knocked back 30% less'],
+    ['🌈', 'Rainbow katana', 1000000000, 'Your blade reaches 30% farther · rainbow blade'], ['🐉', 'Dragon strike', 50000000000, 'Every 3rd hit knocks DOUBLE']];
+  const katHas = i => !!(sgd && sgd.kat && sgd.kat.includes(i));
+  const cookies = () => { const b = getJ('pika-bake', null); return b ? b.c : 0; };
   const sgSave = () => setJ('pika-sleigh', sgd);
   function drawSleigh(c, x, y, up, t) {
     const has = i => up.includes(i);
@@ -1887,6 +1896,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     SG_UP.map((u, i) => [u, i]).sort((a, b) => a[0][2] - b[0][2]).forEach(([[ic, name, cost, what], i]) => { const b = document.createElement('button'); b.type = 'button'; const own = sgd.up.includes(i); b.disabled = own || sgd.m < cost;
       b.innerHTML = `<span style="font-size:24px">${ic}</span><b>${name}</b><small style="color:#cbd5e1">${what}</small><small>${own ? '✅ Installed' : 'Cost: ' + money(cost)}</small>`;
       b.onclick = () => { if (own || sgd.m < cost) return; sgd.m -= cost; sgd.up.push(i); sgSave(); sgDraw(`${ic} ${name} installed!`); }; sh.append(b); });
+    const ck = cookies(); $g('gSgCookies').textContent = `🍪 You have ${Math.floor(ck).toLocaleString()} cookies from the Cookie Bakery`;
+    const ks = $g('gSgKat'); ks.innerHTML = '';
+    KAT.forEach(([ic, name, cost, what], i) => { const b = document.createElement('button'); b.type = 'button'; const own = katHas(i); b.disabled = own || ck < cost;
+      b.innerHTML = `<span style="font-size:24px">${ic}</span><b>${name}</b><small style="color:#cbd5e1">${what}</small><small>${own ? '✅ Learned' : '🍪 ' + cost.toLocaleString() + ' cookies'}</small>`;
+      b.onclick = () => { const bake = getJ('pika-bake', null); if (own || !bake || bake.c < cost) return; bake.c -= cost; setJ('pika-bake', bake); sgd.kat.push(i); sgSave(); sgDraw(`${ic} ${name} learned! (−${cost.toLocaleString()} cookies)`); }; ks.append(b); });
     const jb = $g('gSgJobs'); jb.innerHTML = '';
     for (const [id, ic, name] of SG_JOBS) { const row = document.createElement('div'); row.className = 'sgrow'; row.innerHTML = `<b>${ic} ${name}</b>`;
       SG_LV.forEach(([lv, pay], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lv' + k; b.innerHTML = `${lv}<small>${money(pay * payMult())}</small>`; b.onclick = () => sgStart(id, k); row.append(b); });
@@ -1931,7 +1945,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     flyRaf = requestAnimationFrame(step);
   }
   function openGarage(msg) { if ($g('gSgFx')) $g('gSgFx').hidden = true; view('none'); stopAll(); if (!sgd) sgLoad(); $g('gSleigh').hidden = false; sgDraw(msg || ''); cancelAnimationFrame(sgPrevRaf); sgPrevRaf = requestAnimationFrame(sgPrev); }
-  $g('gSgSecret').onclick = () => { sgd.m += 20000000; sgSave(); sgDraw('🤫 Secret found! +$20,000,000'); };
+  $g('gSgSecret').onclick = () => { sgd.m += 10e12; sgSave(); sgDraw('🤫 Secret found! +$10,000,000,000,000 (10 trillion)'); };
 
   // --- jobs ---
   const pad = on => { $g('gPad').hidden = !on; };
@@ -2283,11 +2297,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       $g('gLevel').textContent = `🏗️ Crane stacking · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `📦 ${got} / ${s.need} · ${'❤️'.repeat(Math.max(0, s.lives))}`; $g('gLives').textContent = 'Space / click to drop the crate onto the stack';
     } else if (s.type === 'katana') {
       const me = s.me, cp = s.cpu, ground = H * .62, fast = sgHas(33);
-      const slash = f => { if (f.cd <= 0 && f.sl <= 0 && f.blk <= 0) { f.sl = .28; f.hit = false; f.cd = .55; } };
+      const slash = f => { if (f.cd <= 0 && f.sl <= 0 && (f.blk <= 0 || f === me)) { if (f === me) f.blk = 0; f.sl = .28; f.hit = false; f.cd = f === me && katHas(1) ? .41 : .55; } };
       if (!s.end) {
-        if (me.y === 0) { if (K('ArrowLeft')) { me.vx -= (fast ? 1500 : 1100) * dt; me.face = -1; } if (K('ArrowRight')) { me.vx += (fast ? 1500 : 1100) * dt; me.face = 1; } }
+        const acc = (fast ? 1500 : 1100) * (katHas(1) ? 1.3 : 1); if (me.y === 0) { if (K('ArrowLeft')) { me.vx -= acc * dt; me.face = -1; } if (K('ArrowRight')) { me.vx += acc * dt; me.face = 1; } }
         if (K('ArrowUp') || keys[' ']) slash(me);
-        me.blk = K('ArrowDown') && me.sl <= 0 ? (fast ? .5 : .3) : Math.max(0, me.blk - dt);
+        me.blk = K('ArrowDown') && me.sl <= 0 ? (fast ? .5 : .3) + (katHas(2) ? .3 : 0) : Math.max(0, me.blk - dt);
         // computer samurai
         const d = me.x - cp.x, ad = Math.abs(d); cp.face = Math.sign(d) || cp.face;
         if (cp.y === 0) { const edge = cp.x < s.L + 50 ? 1 : cp.x > s.R - 50 ? -1 : 0; if (edge) cp.vx += edge * 900 * dt; else if (ad > 70) cp.vx += Math.sign(d) * 700 * dt; else if (ad < 45) cp.vx -= Math.sign(d) * 400 * dt; }
@@ -2296,10 +2310,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
         if (cp.blkT != null) { cp.blkT -= dt; if (cp.blkT <= 0) { cp.blk = .35; cp.blkT = null; } } cp.blk = Math.max(0, cp.blk - dt);
         if (ad < 95 && cp.cd <= 0 && cp.sl <= 0 && !cp.wind) cp.wind = s.ai.wind; if (cp.wind) { cp.wind -= dt; if (cp.wind <= 0) { cp.wind = 0; slash(cp); } }
       }
-      for (const [f, o, kb] of [[me, cp, 430 * (sgHas(32) ? 1.3 : 1)], [cp, me, s.ai.knock]]) {
-        f.cd -= dt; if (f.sl > 0) { f.sl -= dt; if (!f.hit && f.sl < .16) { f.hit = true; const dx = o.x - f.x; if (Math.abs(dx) < 95 && Math.sign(dx) === f.face && o.y === 0) {
-          if (o.blk > 0 && o.face === -f.face) { o.vx += f.face * kb * .25; f.vx -= f.face * 160; s.msg = o === me ? '🛡️ Blocked!' : '🛡️ They blocked!'; }
-          else { o.vx += f.face * kb * (1 + o.dmg); o.dmg += .35; s.msg = o === me ? '💥 You got hit!' : '💥 Great hit!'; } } } }
+      for (const [f, o, kb0] of [[me, cp, 430 * (sgHas(32) ? 1.3 : 1) * (katHas(0) ? 1.25 : 1)], [cp, me, s.ai.knock * (katHas(3) ? .7 : 1)]]) {
+        const reach = f === me && katHas(4) ? 124 : 95, kb = kb0 * (f === me && katHas(5) && (me.hits || 0) % 3 === 2 ? 2 : 1);
+        f.cd -= dt; if (f.sl > 0) { f.sl -= dt; if (!f.hit && f.sl < .16) { f.hit = true; const dx = o.x - f.x; if (Math.abs(dx) < reach && Math.sign(dx) === f.face && o.y === 0) {
+          if (o.blk > 0 && o.face === -f.face) { o.vx += f.face * kb * .25; f.vx -= f.face * (o === me && katHas(2) ? 520 : 160); s.msg = o === me ? '🛡️ Blocked!' : '🛡️ They blocked!'; }
+          else { o.vx += f.face * kb * (1 + o.dmg); o.dmg += .35; if (f === me) me.hits = (me.hits || 0) + 1; s.msg = o === me ? '💥 You got hit!' : kb > kb0 ? '🐉 DRAGON STRIKE!' : '💥 Great hit!'; } } } }
         f.vx *= 1 - 5 * dt; f.x += f.vx * dt;
         if (f.y === 0 && (f.x < s.L || f.x > s.R)) f.vy = 1; if (f.vy) { f.vy += 1200 * dt; f.y += f.vy * dt; }
       }
@@ -2313,7 +2328,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
         cx.fillStyle = f.col; cx.fillRect(fx - 14, fy - 62, 28, 44); cx.fillStyle = '#fcd9b6'; cx.beginPath(); cx.arc(fx, fy - 74, 13, 0, 7); cx.fill();
         cx.fillStyle = f === me ? '#facc15' : '#ef4444'; cx.fillRect(fx - 14, fy - 82, 28, 5); cx.fillStyle = '#111'; cx.fillRect(fx - 12, fy - 18, 9, 18); cx.fillRect(fx + 3, fy - 18, 9, 18);
         const ang = f.blk > 0 ? -Math.PI / 2 * .9 : f.sl > 0 ? (-.9 + (1 - f.sl / .28) * 1.9) : f.wind ? -1.2 : .5;
-        cx.save(); cx.translate(fx + f.face * 10, fy - 50); cx.scale(f.face, 1); cx.rotate(ang); cx.strokeStyle = '#e5e7eb'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(62, 0); cx.stroke(); cx.strokeStyle = '#111'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(-10, 0); cx.lineTo(4, 0); cx.stroke(); cx.restore();
+        const mine = f === me, blade = mine && katHas(4) ? `hsl(${(now / 4) % 360},90%,60%)` : mine && katHas(0) ? '#f97316' : '#e5e7eb', len = mine && katHas(4) ? 80 : 62;
+        cx.save(); cx.translate(fx + f.face * 10, fy - 50); cx.scale(f.face, 1); cx.rotate(ang); if (mine && (katHas(0) || katHas(5))) { cx.shadowColor = katHas(5) ? '#22c55e' : '#f97316'; cx.shadowBlur = 14; }
+        cx.strokeStyle = blade; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(len, 0); cx.stroke(); cx.shadowBlur = 0; cx.strokeStyle = '#111'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(-10, 0); cx.lineTo(4, 0); cx.stroke(); cx.restore();
         if (f.wind) { cx.fillStyle = '#ef4444'; cx.font = 'bold 22px system-ui'; cx.textAlign = 'center'; cx.fillText('!', fx, fy - 98); cx.textAlign = 'start'; }
         cx.fillStyle = f.dmg > 1 ? '#dc2626' : f.dmg > .5 ? '#ea580c' : '#111'; cx.font = 'bold 16px system-ui'; cx.textAlign = 'center'; cx.fillText(Math.round(f.dmg * 100) + '%', fx, fy - 112); cx.textAlign = 'start';
         if (f.blk > 0) { cx.strokeStyle = 'rgba(56,189,248,.8)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(fx + f.face * 20, fy - 50, 36, -1.2, 1.2); cx.stroke(); } }
