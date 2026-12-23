@@ -1832,7 +1832,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
 
   /* ===== Santa's Sleigh Garage: do jobs to earn money, spend it on sleigh upgrades ===== */
   const SG_LV = [['Easy', 100], ['Medium', 1000], ['Hard', 10000], ['Expert', 100000], ['Insane', 1000000]];
-  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive']];
+  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive'], ['heli', '🚁', 'Helicopter hover'], ['train', '🚂', 'Train station stop']];
   // [icon, name, cost, what it does]. Every upgrade changes the look of the sleigh or how a job plays.
   const SG_UP = [['🎨', 'Shiny red paint', 500, 'Red sleigh · all jobs pay 5% more'], ['⛸️', 'Golden runners', 5000, 'Gold runners · Downhill sled: steer 25% faster'],
     ['🦌', 'Bigger reindeer team', 25000, '4 reindeer · Chimney drop: drop presents twice as fast'], ['🔴', "Rudolph's headlight", 100000, 'Glowing nose · Red light stop: green zone 30% bigger'],
@@ -1841,9 +1841,14 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     ['👑', 'Royal crown', 250000000, 'Crown on Santa · all jobs pay DOUBLE'], ['🧭', 'GPS autopilot', 750000, 'Jet landing: runway 30% wider'],
     ['🛞', 'Snow tires', 2500, 'Parallel park & Red light stop: stronger brakes'], ['🔭', 'Periscope sonar', 3000000, 'Submarine: mines glow and the tunnel is 15% wider'],
     ['🛡️', 'Force field', 25000000, 'Rush-hour, Downhill sled & Submarine: survive one crash per job'], ['🧊', 'Ice cannon', 120000000, 'Rush-hour & Downhill sled: everything 20% slower'],
-    ['🎵', 'Jingle radio', 15000, 'All jobs pay 5% more'], ['⭐', 'Star engine', 1000000000, 'All jobs pay TRIPLE']];
+    ['🎵', 'Jingle radio', 15000, 'All jobs pay 5% more'], ['⭐', 'Star engine', 1000000000, 'All jobs pay TRIPLE'],
+    ['🌀', 'Steady rotors', 8000000, 'Helicopter hover: wind 40% weaker and a 20% bigger hover box'], ['🧲', 'Magnetic brakes', 400000, 'Train station stop: brakes 50% stronger'],
+    ['🔔', 'Golden bell', 40000000, 'All jobs pay 15% more'], ['🍀', 'Lucky clover', 60000, 'All jobs pay 10% more'],
+    ['⏳', 'Time stretcher', 1500000, 'Parallel park, Helicopter & Train: 30% more time'], ['🌙', 'Moon engine', 10000000000, 'All jobs pay ×4']];
+  // Which upgrade makes each job easier (used by the "can your sleigh do it all?" test flight).
+  const SG_NEED = { park: 6, traffic: 7, chimney: 2, land: 4, light: 3, sled: 1, jet: 9, sub: 11, heli: 16, train: 17 };
   const sgHas = i => !!(sgd && sgd.up.includes(i));
-  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0)) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1);
+  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0)) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
   let sgd = null, sgt = null;
   const money = n => '$' + Math.floor(n).toLocaleString();
   const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [] }; };
@@ -1885,10 +1890,41 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('gSgFxBtn').onclick = () => {
     const box = $g('gSgFx'); box.hidden = !box.hidden; if (box.hidden) return;
     const own = SG_UP.map((u, i) => [u, i]).filter(([, i]) => sgHas(i));
-    box.innerHTML = `<h4>Your sleigh: level ${sgd.up.length + 1} · jobs pay ×${payMult().toFixed(2).replace(/\.?0+$/, '')}</h4>` +
+    box.innerHTML = '<canvas id="gSgFly" width="640" height="190" style="position:static;inset:auto;width:100%;max-width:640px;height:auto;aspect-ratio:640/190;border-radius:12px;display:block;margin:0 auto 8px"></canvas>' + `<h4>Your sleigh: level ${sgd.up.length + 1} · jobs pay ×${payMult().toFixed(2).replace(/\.?0+$/, '')}</h4>` +
       (own.length ? own.map(([[ic, n, , w]]) => `<div class="on">✅ ${ic} <b>${n}</b>: ${w}</div>`).join('') : '<div>You have no upgrades yet. Do jobs to earn money!</div>') +
       `<h4 style="margin-top:8px">Still to unlock</h4>` + SG_UP.map((u, i) => [u, i]).filter(([, i]) => !sgHas(i)).sort((a, b) => a[0][2] - b[0][2]).map(([[ic, n, c, w]]) => `<div class="off">🔒 ${ic} <b>${n}</b> (${money(c)}): ${w}</div>`).join('');
+    sgFly();
   };
+  // Test flight: the sleigh flies past every job. A job passes ✅ if you own the upgrade that helps with it, otherwise it wobbles ❌.
+  let flyRaf = 0;
+  function sgFly() {
+    cancelAnimationFrame(flyRaf); const c = $g('gSgFly'); if (!c) return; const g = c.getContext('2d'), Wc = 640, Hc = 190, n = SG_JOBS.length, t0 = performance.now(), per = 700;
+    const ok = SG_JOBS.map(([id]) => sgHas(SG_NEED[id])), good = ok.filter(Boolean).length, all = good === n;
+    const px = i => 50 + i * (Wc - 100) / (n - 1);
+    const step = now => {
+      if ($g('gSgFx').hidden || $g('gSleigh').hidden || !document.body.contains(c)) return;
+      const t = now - t0, prog = t / per, total = n * per + 3200;
+      const bg = g.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#0f172a'); bg.addColorStop(1, '#312e81'); g.fillStyle = bg; g.fillRect(0, 0, Wc, Hc);
+      g.fillStyle = 'rgba(255,255,255,.7)'; for (let k = 0; k < 30; k++) g.fillRect((k * 97 + t * .02) % Wc, (k * 53) % 90, 2, 2);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      SG_JOBS.forEach(([id, ic, name], i) => { const x = px(i), passed = prog > i + .5;
+        g.font = '24px serif'; g.fillText(ic, x, 150); g.font = '10px system-ui'; g.fillStyle = '#cbd5e1'; g.fillText(name.split(' ')[0], x, 176);
+        if (passed) { g.fillStyle = ok[i] ? '#22c55e' : '#ef4444'; g.beginPath(); g.arc(x, 118, 11, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 13px system-ui'; g.fillText(ok[i] ? '✓' : '✗', x, 119); } });
+      const i = Math.min(n - 1, Math.floor(prog)), frac = Math.min(1, prog - i), sx = prog >= n ? Wc + 100 : px(i) + frac * (Wc - 100) / (n - 1);
+      const bad = prog < n && !ok[Math.min(n - 1, Math.round(prog))] && Math.abs(prog - Math.round(prog)) < .35;
+      g.save(); g.translate(sx - 30, 70 + (bad ? Math.sin(t / 30) * 10 : Math.sin(t / 200) * 4)); g.rotate(bad ? Math.sin(t / 40) * .25 : 0); g.scale(.38, .38); drawSleigh(g, 0, 0, sgd.up, t); g.restore();
+      if (bad) { g.font = '22px serif'; g.fillText('💨', sx - 70, 80); }
+      if (prog >= n) {
+        g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 20, Wc, 80); g.font = 'bold 22px system-ui';
+        g.fillStyle = all ? '#facc15' : '#fca5a5'; g.fillText(all ? '🏆 Your sleigh can do it ALL!' : `😬 Not yet! Your sleigh can do ${good} of ${n} jobs easily.`, Wc / 2, 48);
+        g.font = '14px system-ui'; g.fillStyle = '#e2e8f0'; g.fillText(all ? 'Every job has its upgrade. Santa is ready for Christmas! 🎄' : 'Missing help for: ' + SG_JOBS.filter((_, k) => !ok[k]).map(j => j[1]).join(' '), Wc / 2, 78);
+        if (all) for (let k = 0; k < 40; k++) { g.fillStyle = ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#a855f7'][k % 5]; g.fillRect((k * 71 + t * .1) % Wc, ((k * 37) + (t * .15)) % Hc, 5, 8); }
+      }
+      if (t > total) return sgFly();
+      flyRaf = requestAnimationFrame(step);
+    };
+    flyRaf = requestAnimationFrame(step);
+  }
   function openGarage(msg) { if ($g('gSgFx')) $g('gSgFx').hidden = true; view('none'); stopAll(); if (!sgd) sgLoad(); $g('gSleigh').hidden = false; sgDraw(msg || ''); cancelAnimationFrame(sgPrevRaf); sgPrevRaf = requestAnimationFrame(sgPrev); }
   $g('gSgSecret').onclick = () => { sgd.m += 20000000; sgSave(); sgDraw('🤫 Secret found! +$20,000,000'); };
 
@@ -1901,7 +1937,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const carL = 64, carW = 32, curbY = H * .32, laneH = 56, L = carL * [2.6, 2, 1.7, 1.5, 1.35][lv] * (sgHas(6) ? 1.15 : 1), spotX = W / 2 - L / 2;
       const cy = curbY + laneH / 2, cars = [];
       for (let k = 0; k < 3; k++) { cars.push({ x: spotX - (k + 1) * (carL + 14) + 14, c: COLS[k] }); cars.push({ x: spotX + L + k * (carL + 14), c: COLS[k + 3] }); }
-      Object.assign(sgt, { carL, carW, curbY, laneH, L, spotX, cy, cars, x: spotX + L + carL * .7, y: curbY + laneH + 46, a: 0, v: 0, limit: [0, 60, 45, 35, 25][lv] });
+      Object.assign(sgt, { carL, carW, curbY, laneH, L, spotX, cy, cars, x: spotX + L + carL * .7, y: curbY + laneH + 46, a: 0, v: 0, limit: [0, 60, 45, 35, 25][lv] * (sgHas(20) ? 1.3 : 1) });
     } else if (type === 'traffic') {
       const lanes = [3, 3, 4, 4, 5][lv], roadW = Math.min(W * .9, lanes * 95);
       Object.assign(sgt, { lanes, roadW, roadX: (W - roadW) / 2, x: W / 2, tx: null, cars: [], next: .5, sp: [230, 310, 390, 470, 570][lv] * (sgHas(7) ? .85 : 1) * (sgHas(13) ? .8 : 1), goal: [15, 20, 25, 30, 40][lv], dash: 0 });
@@ -1919,6 +1955,14 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       Object.assign(sgt, { pos: 0, y: H / 2, vy: 0, ty: null, mines: [], next: 2, sp: [170, 220, 270, 320, 380][lv], gap: [300, 250, 215, 185, 160][lv] * (sgHas(11) ? 1.15 : 1),
         goal: [15, 20, 25, 30, 40][lv], a: Math.random() * 6, b: Math.random() * 6, bub: [] });
       sgt.y = H / 2 + Math.sin(W * .25 / 400 + sgt.a) * H * .15 + Math.sin(W * .25 / 170 + sgt.b) * H * .05;   // start in the middle of the tunnel
+    } else if (type === 'heli') {
+      const bw = [170, 140, 115, 95, 75][lv] * (sgHas(16) ? 1.2 : 1);
+      Object.assign(sgt, { x: W * .15, y: H * .4, vx: 0, vy: 0, A: [0, 30, 60, 90, 120][lv] * (sgHas(16) ? .6 : 1), box: { x: W * (.55 + Math.random() * .25) - bw / 2, y: H * .35 + Math.random() * H * .2, w: bw, h: bw * .8 },
+        need: [2, 3, 4, 5, 6][lv], hold2: 0, limit: 40 * (sgHas(20) ? 1.3 : 1), gust: 0 });
+    } else if (type === 'train') {
+      const n = [2, 3, 3, 4, 5][lv], st = []; let x = 900;
+      for (let k = 0; k < n; k++) { st.push({ x, done: false, wait: 0 }); x += 1100 + Math.random() * 500; }
+      Object.assign(sgt, { st, pos: 0, v: 0, max: [220, 270, 320, 360, 400][lv], zone: [130, 85, 60, 42, 30][lv], brake: 180 * (sgHas(17) ? 1.5 : 1), limit: [0, 90, 80, 70, 60][lv] * (sgHas(20) ? 1.3 : 1) });
     } else if (type === 'sled') {
       Object.assign(sgt, { x: W / 2, tx: null, obs: [], next: .3, sp: [220, 300, 380, 460, 560][lv] * (sgHas(13) ? .8 : 1), goal: [15, 20, 25, 30, 40][lv] });
     } else {
@@ -2084,6 +2128,48 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       for (const dx of [-30, 0, 30]) { const m = mid(wx + dx); if (s.inv <= 0 && (s.y - 13 < m - g / 2 || s.y + 13 > m + g / 2)) { if (sgShield(s)) { s.y = m; s.vy = 0; break; } return sgEnd(false, '💥 Crunch! You scraped the rocks.'); } }
       if (s.t >= s.goal) return sgEnd(true);
       $g('gLevel').textContent = `🚢 Submarine dive · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.goal - s.t)}s left${s.field ? ' · 🛡️' : ''}`; $g('gLives').textContent = '↑ ↓ or move the mouse up and down · avoid rocks and mines';
+    } else if (s.type === 'heli') {
+      s.gust = s.A * Math.sin(s.t * .8) + s.A * .5 * Math.sin(s.t * 2.3 + 1);
+      s.vy += 200 * dt; if (K('ArrowUp')) s.vy -= 420 * dt; if (K('ArrowDown')) s.vy += 150 * dt;
+      if (K('ArrowLeft')) s.vx -= 230 * dt; if (K('ArrowRight')) s.vx += 230 * dt;
+      s.vx += s.gust * dt; s.vx *= 1 - 1.2 * dt; s.vy *= 1 - (s.lv < 2 && !K('ArrowUp') && !K('ArrowDown') ? 2.5 : .8) * dt;   // Easy/Medium: hover assist slows falling s.x += s.vx * dt; s.y += s.vy * dt;
+      const ground = H - 60; if (s.y > ground - 20) { if (s.vy > 260) return sgEnd(false, '💥 You crashed into the ground!'); s.y = ground - 20; s.vy = 0; s.vx *= .8; }
+      if (s.x < -40 || s.x > W + 40 || s.y < -40) return sgEnd(false, '🌪️ The wind blew you away!');
+      const b = s.box, inBox = s.x > b.x && s.x < b.x + b.w && s.y > b.y && s.y < b.y + b.h;
+      s.hold2 = inBox ? s.hold2 + dt : 0; if (s.hold2 >= s.need) return sgEnd(true); if (s.t > s.limit) return sgEnd(false, "⏰ Time's up!");
+      const sk = cx.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#7dd3fc'); sk.addColorStop(1, '#e0f2fe'); cx.fillStyle = sk; cx.fillRect(0, 0, W, H);
+      cx.fillStyle = '#f8fafc'; cx.fillRect(0, ground, W, H - ground);
+      cx.fillStyle = '#64748b'; cx.fillRect(b.x + b.w / 2 - 50, ground - 8, 100, 8); cx.font = '28px serif'; cx.textAlign = 'center'; cx.fillText('🎁', b.x + b.w / 2, ground - 16);
+      cx.strokeStyle = inBox ? '#22c55e' : '#f59e0b'; cx.lineWidth = 3; cx.setLineDash([10, 6]); cx.strokeRect(b.x, b.y, b.w, b.h); cx.setLineDash([]);
+      cx.fillStyle = '#16a34a'; cx.fillRect(b.x, b.y - 14, b.w * Math.min(1, s.hold2 / s.need), 8); cx.strokeStyle = '#14532d'; cx.lineWidth = 1; cx.strokeRect(b.x, b.y - 14, b.w, 8);
+      if (s.A) { cx.fillStyle = 'rgba(255,255,255,.7)'; for (let k = 0; k < 6; k++) { const yy = 80 + k * 90, xx = ((s.t * 200 * Math.sign(s.gust || 1) + k * 260) % (W + 200) + W + 200) % (W + 200) - 100; cx.fillRect(xx, yy, 60, 2); } }
+      cx.save(); cx.translate(s.x, s.y); cx.rotate(Math.max(-.3, Math.min(.3, s.vx / 400)));
+      cx.fillStyle = '#dc2626'; cx.beginPath(); cx.ellipse(0, 0, 30, 16, 0, 0, 7); cx.fill(); cx.fillRect(-60, -4, 34, 7); cx.fillRect(-64, -12, 6, 16);
+      cx.fillStyle = '#bae6fd'; cx.beginPath(); cx.ellipse(12, -3, 12, 9, 0, 0, 7); cx.fill();
+      cx.strokeStyle = '#111'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-20, 22); cx.lineTo(24, 22); cx.moveTo(-10, 14); cx.lineTo(-10, 22); cx.moveTo(14, 14); cx.lineTo(14, 22); cx.stroke();
+      cx.fillRect(-2, -22, 4, 8); const r = 44 * Math.abs(Math.cos(s.t * 40)); cx.beginPath(); cx.moveTo(-r, -22); cx.lineTo(r, -22); cx.stroke(); cx.restore(); cx.textAlign = 'start';
+      $g('gLevel').textContent = `🚁 Helicopter hover · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⏱️ ${Math.ceil(s.limit - s.t)}s · hover ${s.hold2.toFixed(1)} / ${s.need}s`;
+      $g('gLives').textContent = '↑ lift · ← → move · hover inside the box' + (s.A ? ' · watch the wind!' : '');
+    } else if (s.type === 'train') {
+      if (K('ArrowUp')) s.v = Math.min(s.max, s.v + 110 * dt); else if (K('ArrowDown')) s.v = Math.max(0, s.v - s.brake * dt); else s.v = Math.max(0, s.v - 8 * dt);
+      s.pos += s.v * dt; const tx = W * .35, front = s.pos + 150, off = s.pos - tx + 150, ry = H * .6;
+      cx.fillStyle = '#bfdbfe'; cx.fillRect(0, 0, W, ry - 40); cx.fillStyle = '#f1f5f9'; cx.fillRect(0, ry - 40, W, H);
+      cx.fillStyle = '#78350f'; for (let x = -((off) % 40); x < W; x += 40) cx.fillRect(x, ry + 14, 10, 14); cx.fillStyle = '#6b7280'; cx.fillRect(0, ry + 12, W, 4); cx.fillRect(0, ry + 24, W, 4);
+      for (const st of s.st) { const sx = st.x - off; if (sx < -400 || sx > W + 400) continue;
+        cx.fillStyle = '#94a3b8'; cx.fillRect(sx - 340, ry - 10, 400, 22); cx.fillStyle = '#b91c1c'; cx.fillRect(sx - 300, ry - 110, 280, 60); cx.fillStyle = '#fff'; cx.font = 'bold 16px system-ui'; cx.fillText('🚉 STATION', sx - 230, ry - 74);
+        cx.fillStyle = st.done ? 'rgba(34,197,94,.5)' : 'rgba(250,204,21,.6)'; cx.fillRect(sx - s.zone, ry - 14, s.zone, 6); cx.fillStyle = '#111'; cx.fillRect(sx - 2, ry - 50, 4, 40); cx.fillStyle = st.done ? '#22c55e' : '#facc15'; cx.fillRect(sx - 14, ry - 62, 28, 14);
+        if (!st.done) {
+          if (front > st.x + 4) return sgEnd(false, '🚉 You missed the station!');
+          if (front >= st.x - s.zone && s.v === 0) { st.wait += dt; if (st.wait > 1) st.done = true; } else st.wait = 0;
+        } }
+      for (let k = 0; k < 3; k++) { const x = tx - k * 110; cx.fillStyle = k ? '#15803d' : '#dc2626'; cx.fillRect(x - 100 + 150 - 150, ry - 48, 100, 50); cx.fillStyle = '#fef9c3'; cx.fillRect(x - 85, ry - 40, 22, 16); cx.fillRect(x - 55, ry - 40, 22, 16);
+        cx.fillStyle = '#111'; for (const wx of [x - 80, x - 20]) { cx.beginPath(); cx.arc(wx, ry + 6, 10, 0, 7); cx.fill(); } }
+      cx.fillStyle = '#111'; cx.fillRect(tx - 30, ry - 72, 14, 24);
+      const left = s.st.filter(st => !st.done).length; if (!left && s.pos > s.st[s.st.length - 1].x) return sgEnd(true); if (!left) { s.v = Math.max(s.v, 60); }
+      if (s.limit && s.t > s.limit) return sgEnd(false, "⏰ Time's up! The passengers are late.");
+      const nx = s.st.find(st => !st.done), dist = nx ? Math.round(nx.x - front) : 0;
+      $g('gLevel').textContent = `🚂 Train station stop · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🚉 ${s.st.length - left} / ${s.st.length}${s.limit ? ` · ⏱️ ${Math.ceil(s.limit - s.t)}s` : ''}`;
+      $g('gLives').textContent = nx ? (dist <= s.zone && dist >= 0 ? (s.v ? '🛑 Brake now!' : '✅ Passengers boarding…') : `Next station in ${dist} m · ↑ go · ↓ brake`) : '🏁 All stations done!';
     } else if (s.type === 'sled') {
       const st = sgHas(1) ? 540 : 430; if (K('ArrowLeft')) { s.x -= st * dt; s.tx = null; } if (K('ArrowRight')) { s.x += st * dt; s.tx = null; }
       if (s.tx != null) s.x += Math.sign(s.tx - s.x) * Math.min(Math.abs(s.tx - s.x), 520 * dt);
