@@ -1880,7 +1880,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
 
   /* ===== Santa's Sleigh Garage: do jobs to earn money, spend it on sleigh upgrades ===== */
   const SG_LV = [['Easy', 100], ['Medium', 1000], ['Hard', 10000], ['Expert', 100000], ['Insane', 1000000]];
-  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive'], ['heli', '🚁', 'Helicopter hover'], ['train', '🚂', 'Train station stop'], ['cannon', '🎯', 'Present cannon'], ['dock', '🛰️', 'Space docking'], ['boat', '🚤', 'Speedboat slalom'], ['crane', '🏗️', 'Crane stacking'], ['katana', '⚔️', 'Katana duel'], ['archer', '🏹', 'Elf archery'], ['carrot', '🥕', 'Feed the reindeer'], ['fish', '🎣', 'Ice fishing'], ['skate', '⛸️', 'Ice skating'], ['wrap', '🎀', 'Gift wrapping'], ['snowball', '❄️', 'Snowball target']];
+  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive'], ['heli', '🚁', 'Helicopter hover'], ['train', '🚂', 'Train station stop'], ['cannon', '🎯', 'Present cannon'], ['dock', '🛰️', 'Space docking'], ['boat', '🚤', 'Speedboat slalom'], ['crane', '🏗️', 'Crane stacking'], ['katana', '⚔️', 'Katana duel'], ['archer', '🏹', 'Elf archery'], ['carrot', '🥕', 'Feed the reindeer'], ['fish', '🎣', 'Ice fishing'], ['skate', '⛸️', 'Ice skating'], ['wrap', '🎀', 'Gift wrapping'], ['snowball', '❄️', 'Snowball target'], ['mail', '✉️', 'Sort the letters'], ['bells', '🔔', 'Ring the bells']];
   // [icon, name, cost, what it does]. Every upgrade changes the look of the sleigh or how a job plays.
   const SG_UP = [['🎨', 'Shiny red paint', 500, 'Red sleigh · all jobs pay 5% more'], ['⛸️', 'Golden runners', 5000, 'Gold runners · Downhill sled: steer 25% faster'],
     ['🦌', 'Bigger reindeer team', 25000, '4 reindeer · Chimney drop: drop presents twice as fast'], ['🔴', "Rudolph's headlight", 100000, 'Glowing nose · Red light stop: green zone 30% bigger'],
@@ -1902,14 +1902,16 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     ['🪱', 'Pro fishing rod', 1200000, 'Ice fishing: green catch zone 40% bigger'], ['🛼', 'Speed skates', 3500000, 'Ice skating: skate 30% faster and one extra heart'],
     ['🔔', 'Silver sleigh bells', 900000000, 'All jobs pay 25% more'], ['☄️', 'Comet engine', 50000000000000, 'All jobs pay ×7'],
     ['✂️', 'Magic scissors', 600000, 'Gift wrapping: 2 more seconds per gift'], ['🧤', 'Pro mittens', 1800000, 'Snowball target: targets stay 40% longer'],
-    ['🏰', 'North Pole castle', 2000000000000, 'All jobs pay 50% more'], ['🌍', 'World map', 300000000000000, 'All jobs pay ×10']];
+    ['🏰', 'North Pole castle', 2000000000000, 'All jobs pay 50% more'], ['🌍', 'World map', 300000000000000, 'All jobs pay ×10'],
+    ['📬', 'Mail robot', 2500000, 'Sort the letters: letters move 25% slower'], ['🎼', 'Music sheet', 7000000, 'Ring the bells: bells shown 50% slower'],
+    ['💰', 'Gold vault', 20000000000000, 'All jobs pay 75% more'], ['🚀', 'Hyper sleigh', 5000000000000000, 'All jobs pay ×15']];
   // Which upgrade makes each job easier (used by the "can your sleigh do it all?" test flight).
-  const SG_NEED = { park: 6, traffic: 7, chimney: 2, land: 4, light: 3, sled: 1, jet: 9, sub: 11, heli: 16, train: 17, cannon: 22, dock: 23, boat: 27, crane: 28, katana: 32, archer: 34, carrot: 35, fish: 36, skate: 37, wrap: 40, snowball: 41 };
+  const SG_NEED = { park: 6, traffic: 7, chimney: 2, land: 4, light: 3, sled: 1, jet: 9, sub: 11, heli: 16, train: 17, cannon: 22, dock: 23, boat: 27, crane: 28, katana: 32, archer: 34, carrot: 35, fish: 36, skate: 37, wrap: 40, snowball: 41, mail: 44, bells: 45 };
   // How many houses Santa can visit grows with your upgrades: 2 houses with none, everyone on Earth with all of them.
   const HOMES = 2.3e9, housesNow = () => { const n = sgd ? sgd.up.length : 0, f = n / SG_UP.length; return n >= SG_UP.length ? HOMES : Math.max(2, Math.round(2 * Math.pow(HOMES / 2, f))); };
   const housesWord = h => h >= HOMES ? '🌍 EVERYONE on Earth!' : h < 20 ? '🏠 just your street' : h < 1000 ? '🏘️ a village' : h < 100000 ? '🏙️ a town' : h < 5e6 ? '🌆 a big city' : h < 1e8 ? '🗺️ a whole country' : '🌎 a continent';
   const sgHas = i => !!(sgd && sgd.up.includes(i));
-  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0) + (sgHas(29) ? .2 : 0) + (sgHas(31) ? .04 : 0) + (sgHas(38) ? .25 : 0) + (sgHas(42) ? .5 : 0)) * (sgHas(43) ? 10 : 1) * (sgHas(39) ? 7 : 1) * (sgHas(30) ? 6 : 1) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
+  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0) + (sgHas(29) ? .2 : 0) + (sgHas(31) ? .04 : 0) + (sgHas(38) ? .25 : 0) + (sgHas(42) ? .5 : 0) + (sgHas(46) ? .75 : 0)) * (sgHas(47) ? 15 : 1) * (sgHas(43) ? 10 : 1) * (sgHas(39) ? 7 : 1) * (sgHas(30) ? 6 : 1) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
   let sgd = null, sgt = null;
   const money = n => '$' + Math.floor(n).toLocaleString();
   const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [], kat: (v && v.kat) || [], track: !!(v && v.track) }; };
@@ -2089,6 +2091,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       sgt.newGift = () => { sgt.seq = Array.from({ length: sgt.len }, () => ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'][Math.floor(Math.random() * 4)]); sgt.i = 0; sgt.left = sgt.per; }; sgt.newGift();
     } else if (type === 'snowball') {
       Object.assign(sgt, { tg: [], next: 0, hits: 0, need: [8, 10, 12, 14, 16][lv], miss: 0, maxMiss: [6, 5, 4, 3, 3][lv], life: [2, 1.6, 1.3, 1.05, .85][lv] * (sgHas(41) ? 1.4 : 1) });
+    } else if (type === 'mail') {
+      Object.assign(sgt, { cur: null, sp: [160, 220, 280, 340, 400][lv] * (sgHas(44) ? .75 : 1), need: [10, 14, 18, 22, 26][lv], done: 0, lives: [3, 3, 2, 2, 1][lv], fb: '', fbt: 0 });
+    } else if (type === 'bells') {
+      Object.assign(sgt, { seq: [], i: 0, need: [4, 5, 6, 7, 8][lv], show: 0, step: [.8, .65, .55, .45, .38][lv] * (sgHas(45) ? 1.5 : 1), lit: -1, mode: 'show', wait: .8 });
+      sgt.seq = [Math.floor(Math.random() * 4)];
     } else if (type === 'sled') {
       Object.assign(sgt, { x: W / 2, tx: null, obs: [], next: .3, sp: [220, 300, 380, 460, 560][lv] * (sgHas(13) ? .8 : 1), goal: [15, 20, 25, 30, 40][lv] });
     } else {
@@ -2096,7 +2103,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       for (let k = 0; k < M; k++) { const w = 140 + Math.random() * 60, h = 110 + Math.random() * 110; houses.push({ x: hx, w, h, cx: 20 + Math.random() * (w - 60), c: COLS[k % COLS.length] }); hx += w + 140 + Math.random() * 140; }
       Object.assign(sgt, { houses, need: [3, 5, 6, 8, 10][lv], hits: 0, sp: [150, 200, 260, 330, 420][lv], cw: [56, 44, 36, 28, 22][lv], drops: [], cool: 0 });
     }
-    pad(type !== 'chimney' && type !== 'crane' && type !== 'archer' && type !== 'fish' && type !== 'snowball'); raf = requestAnimationFrame(sgLoop);
+    pad(type !== 'chimney' && type !== 'crane' && type !== 'archer' && type !== 'fish' && type !== 'snowball' && type !== 'bells'); raf = requestAnimationFrame(sgLoop);
   }
   // Force field upgrade: the first crash in a job is blocked.
   function sgShield(s) { if (!s.field) return false; s.field = false; s.inv = 1.2; return true; }
@@ -2486,6 +2493,23 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       s.tg = s.tg.filter(t => !t.gone && !(t.hit && t.t < s.life - .3));
       if (s.hits >= s.need) return sgEnd(true); if (s.miss > s.maxMiss) return sgEnd(false, `❄️ Too many got away! You hit ${s.hits} of ${s.need}.`);
       $g('gLevel').textContent = `❄️ Snowball target · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🎯 ${s.hits} / ${s.need} · missed ${s.miss} / ${s.maxMiss}`; $g('gLives').textContent = 'Click the targets before they disappear!';
+    } else if (s.type === 'mail') {
+      if (!s.cur) s.cur = { x: W / 2, y: -40, nice: Math.random() < .5, e: '' }; if (!s.cur.e) s.cur.e = s.cur.nice ? ['😇', '🥰', '😊'][Math.floor(Math.random() * 3)] : ['😈', '😝', '👿'][Math.floor(Math.random() * 3)];
+      s.cur.y += s.sp * dt; s.fbt = Math.max(0, s.fbt - dt);
+      if (s.cur.y > H - 120) { s.lives--; s.fb = '📭 Too slow!'; s.fbt = .8; s.cur = null; }
+      cx.fillStyle = '#fef3c7'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#16a34a'; cx.fillRect(0, H - 110, W / 2 - 4, 110); cx.fillStyle = '#dc2626'; cx.fillRect(W / 2 + 4, H - 110, W / 2, 110);
+      cx.font = 'bold 26px system-ui'; cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.fillText('⬅️ 😇 NICE list', W / 4, H - 48); cx.fillText('NAUGHTY list 😈 ➡️', W * .75, H - 48);
+      if (s.cur) { cx.fillStyle = '#fff'; cx.fillRect(s.cur.x - 60, s.cur.y - 40, 120, 80); cx.strokeStyle = '#92400e'; cx.lineWidth = 2; cx.strokeRect(s.cur.x - 60, s.cur.y - 40, 120, 80); cx.font = '40px serif'; cx.fillText(s.cur.e, s.cur.x, s.cur.y + 14); }
+      if (s.fbt) { cx.font = 'bold 30px system-ui'; cx.fillStyle = '#111'; cx.fillText(s.fb, W / 2, H * .35); } cx.textAlign = 'start';
+      if (s.done >= s.need) return sgEnd(true); if (s.lives <= 0) return sgEnd(false, `✉️ Too many letters went wrong! You sorted ${s.done} of ${s.need}.`);
+      $g('gLevel').textContent = `✉️ Sort the letters · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `✉️ ${s.done} / ${s.need} · ${'❤️'.repeat(Math.max(0, s.lives))}`; $g('gLives').textContent = '← for nice letters 😇 · → for naughty letters 😈';
+    } else if (s.type === 'bells') {
+      const cols = ['#ef4444', '#22c55e', '#3b82f6', '#facc15'], keysB = ['1', '2', '3', '4'];
+      if (s.mode === 'show') { s.wait -= dt; if (s.wait <= 0) { if (s.show < s.seq.length) { s.lit = s.seq[s.show]; s.show++; s.wait = s.step; s.off = s.step * .6; } else { s.mode = 'play'; s.i = 0; s.lit = -1; } } if (s.off != null) { s.off -= dt; if (s.off <= 0) { s.lit = -1; s.off = null; } } }
+      cx.fillStyle = '#14532d'; cx.fillRect(0, 0, W, H); cx.textAlign = 'center';
+      for (let k = 0; k < 4; k++) { const x = W / 2 + (k - 1.5) * 150, y = H * .45; cx.fillStyle = s.lit === k ? '#fff' : cols[k]; cx.beginPath(); cx.arc(x, y, 55, 0, 7); cx.fill(); cx.font = '48px serif'; cx.fillText('🔔', x, y + 16); cx.font = 'bold 22px system-ui'; cx.fillStyle = '#fff'; cx.fillText(keysB[k], x, y + 95); }
+      cx.font = 'bold 26px system-ui'; cx.fillText(s.mode === 'show' ? '👀 Watch the bells…' : '🎵 Your turn! Ring them in the same order', W / 2, H * .2); cx.textAlign = 'start';
+      $g('gLevel').textContent = `🔔 Ring the bells · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🎶 Song length ${s.seq.length} / ${s.need}`; $g('gLives').textContent = 'Press 1 2 3 4 or click the bells';
     } else if (s.type === 'sled') {
       const st = sgHas(1) ? 540 : 430; if (K('ArrowLeft')) { s.x -= st * dt; s.tx = null; } if (K('ArrowRight')) { s.x += st * dt; s.tx = null; }
       if (s.tx != null) s.x += Math.sign(s.tx - s.x) * Math.min(Math.abs(s.tx - s.x), 520 * dt);
@@ -2530,6 +2554,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   const sgDrop = () => { sgFire(); if (sgt && sgt.type === 'fish' && sgt.tries > 0 && !sgt.flash) { sgt.tries--; sgt.ok = Math.abs(sgt.p - sgt.zc) < sgt.zw / 2; if (sgt.ok) { sgt.got++; sgt.zc = .2 + Math.random() * .6; } sgt.flash = .5; } if (sgt && sgt.type === 'archer' && !sgt.arrow && sgt.arrows > 0) { sgt.arrows--; sgt.arrow = { x: W / 2, y: H - 100 }; } if (sgt && sgt.type === 'crane' && !sgt.crate) { const hx = W / 2 + Math.sin(sgt.t * sgt.w) * Math.min(W * .35, 320); sgt.crate = { x: hx, y: 110, vy: 0 }; } if (sgt && sgt.type === 'chimney' && sgt.cool <= 0) { sgt.cool = sgHas(2) ? .18 : .35; sgt.drops.push({ x: W * .28 - 10, y: 140, vy: 60 }); } };
   cv.addEventListener('pointerdown', sgDrop);
   cv.addEventListener('pointerdown', e => { if (!sgt || sgt.type !== 'snowball') return; for (const t of sgt.tg) if (!t.hit && Math.hypot(t.x - e.clientX, t.y - e.clientY) < 36) { t.hit = true; t.t = sgt.life; sgt.hits++; break; } });
+  const bellPress = k => { const s = sgt; if (!s || s.type !== 'bells' || s.mode !== 'play') return; s.lit = k; setTimeout(() => { if (sgt === s && s.lit === k) s.lit = -1; }, 150);
+    if (k !== s.seq[s.i]) return sgEnd(false, `🔔 Wrong bell! Your song reached ${s.seq.length - 1} bells.`); s.i++;
+    if (s.i >= s.seq.length) { if (s.seq.length >= s.need) return sgEnd(true); s.seq.push(Math.floor(Math.random() * 4)); s.mode = 'show'; s.show = 0; s.wait = .9; } };
+  const mailPress = left => { const s = sgt; if (!s || s.type !== 'mail' || !s.cur) return; if (left === s.cur.nice) { s.done++; s.fb = '✅'; } else { s.lives--; s.fb = '❌ Wrong list!'; } s.fbt = .5; s.cur = null; };
+  addEventListener('keydown', e => { if (sgt && sgt.type === 'bells' && '1234'.includes(e.key) && e.key.length === 1) bellPress(+e.key - 1); if (sgt && sgt.type === 'mail' && !e.repeat && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) mailPress(e.key === 'ArrowLeft'); });
+  cv.addEventListener('pointerdown', e => { if (sgt && sgt.type === 'bells') { const k = Math.round((e.clientX - W / 2) / 150 + 1.5); if (k >= 0 && k < 4 && Math.abs(e.clientY - H * .45) < 70) bellPress(k); } if (sgt && sgt.type === 'mail') mailPress(e.clientX < W / 2); });
   addEventListener('keydown', e => { const s = sgt; if (!s || s.type !== 'wrap' || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) || e.repeat) return;
     if (e.key === s.seq[s.i]) { s.i++; if (s.i >= s.len) { s.done++; s.flash = .4; if (s.done >= s.need) { s.left = 999; return sgEnd(true); } s.newGift(); } } else s.i = 0; });
   cv.addEventListener('pointermove', e => { if (sgt && sgt.type === 'heli') { sgt.mx = e.clientX; sgt.my = e.clientY; } if (sgt && (sgt.type === 'traffic' || sgt.type === 'sled' || sgt.type === 'boat' || sgt.type === 'carrot' || sgt.type === 'skate')) sgt.tx = e.clientX; if (sgt && sgt.type === 'sub') sgt.ty = e.clientY; });
