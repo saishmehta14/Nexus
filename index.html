@@ -556,6 +556,8 @@ body:not(.codeMode) #code{display:none}
         <button type="button" id="gGoSlide"><span>🧩</span><b>Sliding Puzzle</b><small id="gHubSlide"></small></button>
         <button type="button" id="gGoMelt"><span>☃️</span><b>Save the Snowman</b><small id="gHubMelt"></small></button>
         <button type="button" id="gGoRps"><span>✊</span><b>Snowball, Sled, Mitten</b><small id="gHubRps"></small></button>
+        <button type="button" id="gGoCount"><span>🔢</span><b>Count the Presents</b><small id="gHubCount">How many did you see?</small></button>
+        <button type="button" id="gGoOdd"><span>🔍</span><b>Odd One Out</b><small id="gHubOdd">Find the different one fast</small></button>
         <button type="button" id="gGoNum"><span>🔢</span><b>Guess Santa's Number</b><small id="gHubNum"></small></button>
         <button type="button" id="gGoReact"><span>⚡</span><b>Reindeer Reaction</b><small id="gHubReact"></small></button>
         <button type="button" id="gGoSleigh"><span>🛷</span><b>Santa's Sleigh Garage</b><small>Do jobs, earn money, upgrade the sleigh</small></button>
@@ -659,6 +661,23 @@ body:not(.codeMode) #code{display:none}
     <p id="gRpMsg" style="font-weight:800;min-height:1.4em"></p>
     <div class="mbtns"><button type="button" id="gRpAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
   </div>
+  <div class="memory" id="gCount" hidden>
+    <h2>🎁 Count the Presents</h2>
+    <p>Presents flash on the screen for a moment. How many were there?</p>
+    <p id="gCoInfo" style="font-weight:700"></p>
+    <div id="gCoBox" style="width:min(560px,90vw);height:260px;position:relative;background:rgba(0,0,0,.3);border-radius:16px;margin:0 auto"></div>
+    <form id="gCoForm" class="wsf"><input id="gCoIn" inputmode="numeric" autocomplete="off" aria-label="How many presents" placeholder="How many?"><button type="submit">Answer</button></form>
+    <p id="gCoMsg" style="font-weight:800;font-size:20px;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gCoAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
+  <div class="memory" id="gOdd" hidden>
+    <h2>🔍 Odd One Out</h2>
+    <p>One picture is different. Click it! 10 rounds, as fast as you can.</p>
+    <p id="gOdInfo" style="font-weight:700"></p>
+    <div id="gOdGrid" style="display:grid;gap:4px;justify-content:center;margin:0 auto"></div>
+    <p id="gOdMsg" style="font-weight:800;font-size:20px;min-height:1.4em"></p>
+    <div class="mbtns"><button type="button" id="gOdAgain">🔄 New game</button><button type="button" class="gBack">← All games</button></div>
+  </div>
   <div class="memory" id="gNum" hidden>
     <h2>🔢 Guess Santa's Number</h2>
     <p>Santa is thinking of a number from <b>1 to 100</b>. Can you guess it?</p>
@@ -678,6 +697,7 @@ body:not(.codeMode) #code{display:none}
     <h2><span id="gSgSecret">🛷</span> Santa's Sleigh Garage</h2>
     <p id="gSgMoney" style="font-weight:800;font-size:22px;margin:6px 0"></p>
     <p id="gSgMsg" style="color:#fde68a;font-weight:700;min-height:1.2em;margin:0"></p>
+    <p id="gSgHouses" style="margin:2px 0;font-weight:700;color:#bbf7d0"></p>
     <button type="button" id="gSgFxBtn" class="sgfxbtn">👀 What my upgrades do</button>
     <div id="gSgFx" class="sgfx" hidden></div>
     <button type="button" id="gSgTrkBtn" class="sgfxbtn">🎅 Santa tracker</button>
@@ -1096,7 +1116,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     $g('gMenu').hidden = name === 'none'; $g('gHub').hidden = name !== 'hub'; $g('gCatch').hidden = name !== 'catch';
     if (name === 'hub') drawHub();
   }
-  function stopAll() { run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; if (ty) clearInterval(ty.timer); ty = null; hl = null; sl = null; mt = null; rp = null; nu = null; if (re) clearTimeout(re.to); re = null; sgt = null; if ($g('gPad')) $g('gPad').hidden = true; if (bk) { clearInterval(bk.timer); bkSave(); } bk = null; for (const id of ['gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf', 'gType', 'gHl', 'gBake', 'gSlide', 'gMelt', 'gRps', 'gSleigh', 'gNum', 'gReact']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
+  var co = null, od = null;
+  function stopAll() { if (co) clearTimeout(co.to); co = null; od = null; run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; if (ty) clearInterval(ty.timer); ty = null; hl = null; sl = null; mt = null; rp = null; nu = null; if (re) clearTimeout(re.to); re = null; sgt = null; if ($g('gPad')) $g('gPad').hidden = true; if (bk) { clearInterval(bk.timer); bkSave(); } bk = null; for (const id of ['gCount', 'gOdd', 'gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf', 'gType', 'gHl', 'gBake', 'gSlide', 'gMelt', 'gRps', 'gSleigh', 'gNum', 'gReact']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
   function drawHub() {
     const best = getJ('pika-game-best', {}), top = Math.max(0, ...Object.values(best));
     $g('gHubCatch').textContent = top ? `Best: ${top} presents` : '10 levels · leaderboard';
@@ -1822,6 +1843,27 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     $g('gNuMsg').textContent = `${g < nu.n ? '⬆️ Higher!' : '⬇️ Lower!'} ${heat}`;
   };
   $g('gGoNum').onclick = startNum; $g('gNuAgain').onclick = startNum;
+  // Count the Presents: 5 rounds, more presents each round.
+  function coRound() {
+    const box = $g('gCoBox'); box.innerHTML = ''; co.n = 3 + co.r * 2 + Math.floor(Math.random() * 4); $g('gCoForm').hidden = true; $g('gCoMsg').textContent = '👀 Look!';
+    $g('gCoInfo').textContent = `Round ${co.r + 1} of 5 · Score ${co.score}`;
+    for (let k = 0; k < co.n; k++) { const e = document.createElement('span'); e.textContent = ['🎁', '🎀', '📦'][k % 3]; e.style.cssText = `position:absolute;font-size:30px;left:${5 + Math.random() * 85}%;top:${5 + Math.random() * 75}%`; box.append(e); }
+    co.to = setTimeout(() => { if (!co) return; box.innerHTML = '<p style="padding-top:100px;font-size:40px">❓</p>'; $g('gCoForm').hidden = false; $g('gCoMsg').textContent = ''; $g('gCoIn').value = ''; $g('gCoIn').focus(); }, Math.max(900, 2200 - co.r * 300));
+  }
+  function startCount() { view('none'); stopAll(); $g('gCount').hidden = false; co = { r: 0, score: 0 }; coRound(); }
+  $g('gCoForm').onsubmit = e => { e.preventDefault(); if (!co || co.r >= 5) return; const g = Math.round(Number($g('gCoIn').value)), ok = g === co.n; if (ok) co.score++; co.r++;
+    if (co.r >= 5) { $g('gCoForm').hidden = true; const best = getJ('pika-count-best', 0); if (co.score > best) setJ('pika-count-best', co.score); $g('gCoMsg').textContent = `${ok ? '✅' : `❌ It was ${co.n}.`} Final score: ${co.score} / 5 ${co.score === 5 ? '🏆' : ''}`; $g('gCoInfo').textContent = 'Game over'; return; }
+    $g('gCoMsg').textContent = ok ? '✅ Correct!' : `❌ It was ${co.n}.`; setTimeout(() => co && coRound(), 900); };
+  $g('gGoCount').onclick = startCount; $g('gCoAgain').onclick = startCount;
+  const ODD = [['🎄', '🌲'], ['⛄', '☃️'], ['🎅', '🧑‍🎄'], ['🍪', '🥠'], ['🔔', '🛎️'], ['⭐', '🌟'], ['🎁', '📦'], ['🦌', '🐐'], ['❄️', '✳️'], ['🧦', '🧤']];
+  function odRound() { const sz = Math.min(8, 4 + Math.floor(od.r / 2)), [a, b] = ODD[Math.floor(Math.random() * ODD.length)], odd = Math.floor(Math.random() * sz * sz), gr = $g('gOdGrid');
+    gr.style.gridTemplateColumns = `repeat(${sz}, 46px)`; gr.innerHTML = ''; $g('gOdInfo').textContent = `Round ${od.r + 1} of 10`;
+    for (let k = 0; k < sz * sz; k++) { const c = document.createElement('button'); c.type = 'button'; c.textContent = k === odd ? b : a; c.style.cssText = 'font-size:28px;width:46px;height:46px;border:0;border-radius:8px;background:rgba(255,255,255,.12);cursor:pointer';
+      c.onclick = () => { if (!od) return; if (k !== odd) { od.t0 -= 2000; $g('gOdMsg').textContent = '❌ Not that one! +2 seconds'; return; } od.r++; $g('gOdMsg').textContent = '✅';
+        if (od.r >= 10) { const t = (performance.now() - od.t0) / 1000, best = getJ('pika-odd-best', 0); if (!best || t < best) setJ('pika-odd-best', +t.toFixed(1)); gr.innerHTML = ''; $g('gOdMsg').textContent = `🏁 Done in ${t.toFixed(1)} seconds!${!best || t < best ? ' 🏆 New best!' : ''}`; od = null; return; } odRound(); };
+      gr.append(c); } }
+  function startOdd() { view('none'); stopAll(); $g('gOdd').hidden = false; od = { r: 0, t0: performance.now() }; $g('gOdMsg').textContent = ''; odRound(); }
+  $g('gGoOdd').onclick = startOdd; $g('gOdAgain').onclick = startOdd;
 
   /* ===== Reindeer Reaction ===== */
   let re = null;
@@ -1838,7 +1880,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
 
   /* ===== Santa's Sleigh Garage: do jobs to earn money, spend it on sleigh upgrades ===== */
   const SG_LV = [['Easy', 100], ['Medium', 1000], ['Hard', 10000], ['Expert', 100000], ['Insane', 1000000]];
-  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive'], ['heli', '🚁', 'Helicopter hover'], ['train', '🚂', 'Train station stop'], ['cannon', '🎯', 'Present cannon'], ['dock', '🛰️', 'Space docking'], ['boat', '🚤', 'Speedboat slalom'], ['crane', '🏗️', 'Crane stacking'], ['katana', '⚔️', 'Katana duel'], ['archer', '🏹', 'Elf archery'], ['carrot', '🥕', 'Feed the reindeer'], ['fish', '🎣', 'Ice fishing'], ['skate', '⛸️', 'Ice skating']];
+  const SG_JOBS = [['park', '🅿️', 'Parallel park'], ['traffic', '🚗', 'Rush-hour drive'], ['chimney', '🏠', 'Chimney drop'], ['land', '🛬', 'Rooftop landing'], ['light', '🚦', 'Red light stop'], ['sled', '⛷️', 'Downhill sled'], ['jet', '✈️', 'Jet landing (cockpit)'], ['sub', '🚢', 'Submarine dive'], ['heli', '🚁', 'Helicopter hover'], ['train', '🚂', 'Train station stop'], ['cannon', '🎯', 'Present cannon'], ['dock', '🛰️', 'Space docking'], ['boat', '🚤', 'Speedboat slalom'], ['crane', '🏗️', 'Crane stacking'], ['katana', '⚔️', 'Katana duel'], ['archer', '🏹', 'Elf archery'], ['carrot', '🥕', 'Feed the reindeer'], ['fish', '🎣', 'Ice fishing'], ['skate', '⛸️', 'Ice skating'], ['wrap', '🎀', 'Gift wrapping'], ['snowball', '❄️', 'Snowball target']];
   // [icon, name, cost, what it does]. Every upgrade changes the look of the sleigh or how a job plays.
   const SG_UP = [['🎨', 'Shiny red paint', 500, 'Red sleigh · all jobs pay 5% more'], ['⛸️', 'Golden runners', 5000, 'Gold runners · Downhill sled: steer 25% faster'],
     ['🦌', 'Bigger reindeer team', 25000, '4 reindeer · Chimney drop: drop presents twice as fast'], ['🔴', "Rudolph's headlight", 100000, 'Glowing nose · Red light stop: green zone 30% bigger'],
@@ -1858,11 +1900,16 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     ['🗡️', 'Sharp katana', 9000000, 'Katana duel: your hits knock 30% harder'], ['🥋', 'Dojo training', 45000, 'Katana duel: move faster and block longer'],
     ['🎯', 'Eagle eye', 2000000, 'Elf archery: targets 30% bigger and slower'], ['🧺', 'Big basket', 700000, 'Feed the reindeer: basket 40% wider'],
     ['🪱', 'Pro fishing rod', 1200000, 'Ice fishing: green catch zone 40% bigger'], ['🛼', 'Speed skates', 3500000, 'Ice skating: skate 30% faster and one extra heart'],
-    ['🔔', 'Silver sleigh bells', 900000000, 'All jobs pay 25% more'], ['☄️', 'Comet engine', 50000000000000, 'All jobs pay ×7']];
+    ['🔔', 'Silver sleigh bells', 900000000, 'All jobs pay 25% more'], ['☄️', 'Comet engine', 50000000000000, 'All jobs pay ×7'],
+    ['✂️', 'Magic scissors', 600000, 'Gift wrapping: 2 more seconds per gift'], ['🧤', 'Pro mittens', 1800000, 'Snowball target: targets stay 40% longer'],
+    ['🏰', 'North Pole castle', 2000000000000, 'All jobs pay 50% more'], ['🌍', 'World map', 300000000000000, 'All jobs pay ×10']];
   // Which upgrade makes each job easier (used by the "can your sleigh do it all?" test flight).
-  const SG_NEED = { park: 6, traffic: 7, chimney: 2, land: 4, light: 3, sled: 1, jet: 9, sub: 11, heli: 16, train: 17, cannon: 22, dock: 23, boat: 27, crane: 28, katana: 32, archer: 34, carrot: 35, fish: 36, skate: 37 };
+  const SG_NEED = { park: 6, traffic: 7, chimney: 2, land: 4, light: 3, sled: 1, jet: 9, sub: 11, heli: 16, train: 17, cannon: 22, dock: 23, boat: 27, crane: 28, katana: 32, archer: 34, carrot: 35, fish: 36, skate: 37, wrap: 40, snowball: 41 };
+  // How many houses Santa can visit grows with your upgrades: 2 houses with none, everyone on Earth with all of them.
+  const HOMES = 2.3e9, housesNow = () => { const n = sgd ? sgd.up.length : 0, f = n / SG_UP.length; return n >= SG_UP.length ? HOMES : Math.max(2, Math.round(2 * Math.pow(HOMES / 2, f))); };
+  const housesWord = h => h >= HOMES ? '🌍 EVERYONE on Earth!' : h < 20 ? '🏠 just your street' : h < 1000 ? '🏘️ a village' : h < 100000 ? '🏙️ a town' : h < 5e6 ? '🌆 a big city' : h < 1e8 ? '🗺️ a whole country' : '🌎 a continent';
   const sgHas = i => !!(sgd && sgd.up.includes(i));
-  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0) + (sgHas(29) ? .2 : 0) + (sgHas(31) ? .04 : 0) + (sgHas(38) ? .25 : 0)) * (sgHas(39) ? 7 : 1) * (sgHas(30) ? 6 : 1) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
+  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0) + (sgHas(29) ? .2 : 0) + (sgHas(31) ? .04 : 0) + (sgHas(38) ? .25 : 0) + (sgHas(42) ? .5 : 0)) * (sgHas(43) ? 10 : 1) * (sgHas(39) ? 7 : 1) * (sgHas(30) ? 6 : 1) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
   let sgd = null, sgt = null;
   const money = n => '$' + Math.floor(n).toLocaleString();
   const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [], kat: (v && v.kat) || [], track: !!(v && v.track) }; };
@@ -1899,7 +1946,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     c.clearRect(0, 0, pc.width, pc.height); drawSleigh(c, 150, 92, sgd.up, now); sgPrevRaf = requestAnimationFrame(sgPrev);
   }
   function sgDraw(msg) {
-    $g('gSgMoney').textContent = `💰 ${money(sgd.m)} · Sleigh level ${sgd.up.length + 1} · Pay ×${payMult().toFixed(2).replace(/\.?0+$/, '')}`; if (msg !== undefined) $g('gSgMsg').textContent = msg;
+    $g('gSgMoney').textContent = `💰 ${money(sgd.m)} · Sleigh level ${sgd.up.length + 1} · Pay ×${payMult().toFixed(2).replace(/\.?0+$/, '')}`;
+    $g('gSgHouses').innerHTML = `🎅 With this sleigh, Santa can visit <b>${housesNow().toLocaleString()}</b> houses on Christmas Eve: ${housesWord(housesNow())}`; if (msg !== undefined) $g('gSgMsg').textContent = msg;
     const sh = $g('gSgShop'); sh.innerHTML = '';
     SG_UP.map((u, i) => [u, i]).sort((a, b) => a[0][2] - b[0][2]).forEach(([[ic, name, cost, what], i]) => { const b = document.createElement('button'); b.type = 'button'; const own = sgd.up.includes(i); b.disabled = own || sgd.m < cost;
       b.innerHTML = `<span style="font-size:24px">${ic}</span><b>${name}</b><small style="color:#cbd5e1">${what}</small><small>${own ? '✅ Installed' : 'Cost: ' + money(cost)}</small>`;
@@ -2036,6 +2084,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       Object.assign(sgt, { p: 0, d: 1, sp: [.7, .9, 1.15, 1.4, 1.7][lv], zw: [.22, .17, .13, .1, .08][lv] * (sgHas(36) ? 1.4 : 1), zc: .3 + Math.random() * .4, need: [3, 4, 5, 6, 7][lv], tries: [6, 6, 7, 8, 9][lv], got: 0, flash: 0 });
     } else if (type === 'skate') {
       Object.assign(sgt, { x: W / 2, tx: null, items: [], next: 0, got: 0, need: [10, 14, 18, 22, 26][lv], lives: [3, 3, 2, 2, 1][lv] + (sgHas(37) ? 1 : 0), sp: [220, 280, 340, 400, 470][lv], mv: sgHas(37) ? 650 : 500 });
+    } else if (type === 'wrap') {
+      Object.assign(sgt, { need: [4, 6, 8, 10, 12][lv], len: [4, 5, 6, 7, 8][lv], per: [6, 5, 4.5, 4, 3.5][lv] + (sgHas(40) ? 2 : 0), done: 0, seq: [], i: 0, left: 0, flash: 0 });
+      sgt.newGift = () => { sgt.seq = Array.from({ length: sgt.len }, () => ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'][Math.floor(Math.random() * 4)]); sgt.i = 0; sgt.left = sgt.per; }; sgt.newGift();
+    } else if (type === 'snowball') {
+      Object.assign(sgt, { tg: [], next: 0, hits: 0, need: [8, 10, 12, 14, 16][lv], miss: 0, maxMiss: [6, 5, 4, 3, 3][lv], life: [2, 1.6, 1.3, 1.05, .85][lv] * (sgHas(41) ? 1.4 : 1) });
     } else if (type === 'sled') {
       Object.assign(sgt, { x: W / 2, tx: null, obs: [], next: .3, sp: [220, 300, 380, 460, 560][lv] * (sgHas(13) ? .8 : 1), goal: [15, 20, 25, 30, 40][lv] });
     } else {
@@ -2043,7 +2096,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       for (let k = 0; k < M; k++) { const w = 140 + Math.random() * 60, h = 110 + Math.random() * 110; houses.push({ x: hx, w, h, cx: 20 + Math.random() * (w - 60), c: COLS[k % COLS.length] }); hx += w + 140 + Math.random() * 140; }
       Object.assign(sgt, { houses, need: [3, 5, 6, 8, 10][lv], hits: 0, sp: [150, 200, 260, 330, 420][lv], cw: [56, 44, 36, 28, 22][lv], drops: [], cool: 0 });
     }
-    pad(type !== 'chimney' && type !== 'crane' && type !== 'archer' && type !== 'fish'); raf = requestAnimationFrame(sgLoop);
+    pad(type !== 'chimney' && type !== 'crane' && type !== 'archer' && type !== 'fish' && type !== 'snowball'); raf = requestAnimationFrame(sgLoop);
   }
   // Force field upgrade: the first crash in a job is blocked.
   function sgShield(s) { if (!s.field) return false; s.field = false; s.inv = 1.2; return true; }
@@ -2419,6 +2472,20 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       s.items = s.items.filter(i => !i.done && i.y < H + 40); cx.font = '44px serif'; cx.fillText('⛸️', s.x, py + 16); cx.textAlign = 'start';
       if (s.got >= s.need) return sgEnd(true); if (s.lives <= 0) return sgEnd(false, '🕳️ You fell through a hole in the ice!');
       $g('gLevel').textContent = `⛸️ Ice skating · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `⭐ ${s.got} / ${s.need} · ${'❤️'.repeat(Math.max(0, s.lives))}`; $g('gLives').textContent = '← → or mouse · grab stars, dodge holes 🕳️';
+    } else if (s.type === 'wrap') {
+      s.left -= dt; s.flash = Math.max(0, s.flash - dt); if (s.left <= 0) return sgEnd(false, `⏰ Too slow! You wrapped ${s.done} of ${s.need} gifts.`);
+      cx.fillStyle = '#7f1d1d'; cx.fillRect(0, 0, W, H); cx.font = '90px serif'; cx.textAlign = 'center'; cx.fillText(s.flash ? '🎁' : '📦', W / 2, H * .38);
+      const ar = { ArrowUp: '⬆️', ArrowDown: '⬇️', ArrowLeft: '⬅️', ArrowRight: '➡️' }; cx.font = '44px serif';
+      s.seq.forEach((k, j) => { cx.globalAlpha = j < s.i ? .25 : 1; cx.fillText(ar[k], W / 2 + (j - (s.len - 1) / 2) * 64, H * .6); }); cx.globalAlpha = 1;
+      cx.fillStyle = '#facc15'; cx.fillRect(W / 2 - 200, H * .7, 400 * s.left / s.per, 14); cx.textAlign = 'start';
+      $g('gLevel').textContent = `🎀 Gift wrapping · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🎁 ${s.done} / ${s.need}`; $g('gLives').textContent = 'Press the arrows in order before the bar runs out. A wrong arrow starts the gift over!';
+    } else if (s.type === 'snowball') {
+      s.next -= dt; if (s.next <= 0) { s.next = Math.max(.35, .9 - s.lv * .1); s.tg.push({ x: 60 + Math.random() * (W - 120), y: 120 + Math.random() * (H - 300), t: s.life, e: ['🎯', '🥫', '🏮', '⛄'][Math.floor(Math.random() * 4)] }); }
+      cx.fillStyle = '#1e3a8a'; cx.fillRect(0, 0, W, H); snowBg(now); cx.font = '44px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      for (const t of s.tg) { t.t -= dt; if (t.t <= 0 && !t.hit) { t.gone = true; s.miss++; } cx.globalAlpha = Math.max(0, Math.min(1, t.t * 2)); cx.fillText(t.hit ? '💥' : t.e, t.x, t.y); } cx.globalAlpha = 1; cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
+      s.tg = s.tg.filter(t => !t.gone && !(t.hit && t.t < s.life - .3));
+      if (s.hits >= s.need) return sgEnd(true); if (s.miss > s.maxMiss) return sgEnd(false, `❄️ Too many got away! You hit ${s.hits} of ${s.need}.`);
+      $g('gLevel').textContent = `❄️ Snowball target · ${SG_LV[s.lv][0]}`; $g('gScore').textContent = `🎯 ${s.hits} / ${s.need} · missed ${s.miss} / ${s.maxMiss}`; $g('gLives').textContent = 'Click the targets before they disappear!';
     } else if (s.type === 'sled') {
       const st = sgHas(1) ? 540 : 430; if (K('ArrowLeft')) { s.x -= st * dt; s.tx = null; } if (K('ArrowRight')) { s.x += st * dt; s.tx = null; }
       if (s.tx != null) s.x += Math.sign(s.tx - s.x) * Math.min(Math.abs(s.tx - s.x), 520 * dt);
@@ -2462,6 +2529,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   const sgFire = () => { if (sgt && sgt.type === 'cannon' && !sgt.ball && sgt.shots > 0) { sgt.shots--; const r = sgt.ang * Math.PI / 180; sgt.ball = { x: 90 + Math.cos(r) * 56, y: H - 90 - Math.sin(r) * 56, vx: Math.cos(r) * sgt.pow, vy: -Math.sin(r) * sgt.pow }; } };
   const sgDrop = () => { sgFire(); if (sgt && sgt.type === 'fish' && sgt.tries > 0 && !sgt.flash) { sgt.tries--; sgt.ok = Math.abs(sgt.p - sgt.zc) < sgt.zw / 2; if (sgt.ok) { sgt.got++; sgt.zc = .2 + Math.random() * .6; } sgt.flash = .5; } if (sgt && sgt.type === 'archer' && !sgt.arrow && sgt.arrows > 0) { sgt.arrows--; sgt.arrow = { x: W / 2, y: H - 100 }; } if (sgt && sgt.type === 'crane' && !sgt.crate) { const hx = W / 2 + Math.sin(sgt.t * sgt.w) * Math.min(W * .35, 320); sgt.crate = { x: hx, y: 110, vy: 0 }; } if (sgt && sgt.type === 'chimney' && sgt.cool <= 0) { sgt.cool = sgHas(2) ? .18 : .35; sgt.drops.push({ x: W * .28 - 10, y: 140, vy: 60 }); } };
   cv.addEventListener('pointerdown', sgDrop);
+  cv.addEventListener('pointerdown', e => { if (!sgt || sgt.type !== 'snowball') return; for (const t of sgt.tg) if (!t.hit && Math.hypot(t.x - e.clientX, t.y - e.clientY) < 36) { t.hit = true; t.t = sgt.life; sgt.hits++; break; } });
+  addEventListener('keydown', e => { const s = sgt; if (!s || s.type !== 'wrap' || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) || e.repeat) return;
+    if (e.key === s.seq[s.i]) { s.i++; if (s.i >= s.len) { s.done++; s.flash = .4; if (s.done >= s.need) { s.left = 999; return sgEnd(true); } s.newGift(); } } else s.i = 0; });
   cv.addEventListener('pointermove', e => { if (sgt && sgt.type === 'heli') { sgt.mx = e.clientX; sgt.my = e.clientY; } if (sgt && (sgt.type === 'traffic' || sgt.type === 'sled' || sgt.type === 'boat' || sgt.type === 'carrot' || sgt.type === 'skate')) sgt.tx = e.clientX; if (sgt && sgt.type === 'sub') sgt.ty = e.clientY; });
   addEventListener('keydown', e => { if (sgt && e.key === ' ') { e.preventDefault(); sgDrop(); } });
   for (const b of document.querySelectorAll('#gPad [data-k]')) {
