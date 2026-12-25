@@ -1906,14 +1906,15 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     ['📬', 'Mail robot', 2500000, 'Sort the letters: letters move 25% slower'], ['🎼', 'Music sheet', 7000000, 'Ring the bells: bells shown 50% slower'],
     ['💰', 'Gold vault', 20000000000000, 'All jobs pay 75% more'], ['🚀', 'Hyper sleigh', 5000000000000000, 'All jobs pay ×15'],
     ['🫖', 'Steady kettle', 3000000, 'Pour the cocoa: pours 35% slower and the line is 30% wider'], ['🧲', 'Climbing boots', 9000000, 'Chimney climb: each step climbs 30% higher'],
-    ['💎', 'Platinum bells', 900000000000000, 'All jobs pay DOUBLE again'], ['🌠', 'Universe engine', 2000000000000000000, 'All jobs pay ×20']];
+    ['💎', 'Platinum bells', 900000000000000, 'All jobs pay DOUBLE again'], ['🌠', 'Universe engine', 2000000000000000000, 'All jobs pay ×20'],
+    ['🏭', 'SUPER: Cookie factory link', 1000000000000000, '10× EVERYTHING: jobs pay ×10 AND your Cookie Bakery workers bake 10× more cookies']];
   // Which upgrade makes each job easier (used by the "can your sleigh do it all?" test flight).
   const SG_NEED = { park: 6, traffic: 7, chimney: 2, land: 4, light: 3, sled: 1, jet: 9, sub: 11, heli: 16, train: 17, cannon: 22, dock: 23, boat: 27, crane: 28, katana: 32, archer: 34, carrot: 35, fish: 36, skate: 37, wrap: 40, snowball: 41, mail: 44, bells: 45, cocoa: 48, climb: 49 };
   // How many houses Santa can visit grows with your upgrades: 2 houses with none, everyone on Earth with all of them.
   const HOMES = 2.3e9, housesNow = () => { const n = sgd ? sgd.up.length : 0, f = n / SG_UP.length; return n >= SG_UP.length ? HOMES : Math.max(2, Math.round(2 * Math.pow(HOMES / 2, f))); };
   const housesWord = h => h >= HOMES ? '🌍 EVERYONE on Earth!' : h < 20 ? '🏠 just your street' : h < 1000 ? '🏘️ a village' : h < 100000 ? '🏙️ a town' : h < 5e6 ? '🌆 a big city' : h < 1e8 ? '🗺️ a whole country' : '🌎 a continent';
   const sgHas = i => !!(sgd && sgd.up.includes(i));
-  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0) + (sgHas(29) ? .2 : 0) + (sgHas(31) ? .04 : 0) + (sgHas(38) ? .25 : 0) + (sgHas(42) ? .5 : 0) + (sgHas(46) ? .75 : 0)) * (sgHas(47) ? 15 : 1) * (sgHas(50) ? 2 : 1) * (sgHas(51) ? 20 : 1) * (sgHas(43) ? 10 : 1) * (sgHas(39) ? 7 : 1) * (sgHas(30) ? 6 : 1) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
+  const payMult = () => (1 + (sgHas(0) ? .05 : 0) + (sgHas(5) ? .1 : 0) + (sgHas(14) ? .05 : 0) + (sgHas(18) ? .15 : 0) + (sgHas(19) ? .1 : 0) + (sgHas(24) ? .1 : 0) + (sgHas(26) ? .03 : 0) + (sgHas(29) ? .2 : 0) + (sgHas(31) ? .04 : 0) + (sgHas(38) ? .25 : 0) + (sgHas(42) ? .5 : 0) + (sgHas(46) ? .75 : 0)) * (sgHas(47) ? 15 : 1) * (sgHas(50) ? 2 : 1) * (sgHas(51) ? 20 : 1) * (sgHas(52) ? 10 : 1) * (sgHas(43) ? 10 : 1) * (sgHas(39) ? 7 : 1) * (sgHas(30) ? 6 : 1) * (sgHas(25) ? 5 : 1) * (sgHas(8) ? 2 : 1) * (sgHas(15) ? 3 : 1) * (sgHas(21) ? 4 : 1);
   let sgd = null, sgt = null;
   const money = n => '$' + Math.floor(n).toLocaleString();
   const sgLoad = () => { const v = getJ('pika-sleigh', null); sgd = { m: v ? v.m : 0, up: v ? v.up : [], kat: (v && v.kat) || [], track: !!(v && v.track) }; };
@@ -2027,7 +2028,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     box.hidden = !box.hidden; cancelAnimationFrame(trkRaf); if (!box.hidden) trkDraw();
   };
   function openGarage(msg) { if ($g('gSgTrk')) { $g('gSgTrk').hidden = true; cancelAnimationFrame(trkRaf); } if ($g('gSgFx')) $g('gSgFx').hidden = true; view('none'); stopAll(); if (!sgd) sgLoad(); $g('gSleigh').hidden = false; sgDraw(msg || ''); cancelAnimationFrame(sgPrevRaf); sgPrevRaf = requestAnimationFrame(sgPrev); }
-  $g('gSgSecret').onclick = () => { sgd.m += 10e12; sgSave(); sgDraw('🤫 Secret found! +$10,000,000,000,000 (10 trillion)'); };
+  $g('gSgSecret').onclick = () => { sgd.m += 300e12; sgSave(); sgDraw('🤫 Secret found! +$300,000,000,000,000 (300 trillion)'); };
 
   // --- jobs ---
   const pad = on => { $g('gPad').hidden = !on; };
@@ -2608,10 +2609,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   const BOOSTS = [['📜', "Grandma's secret recipe", 500000], ['🥛', 'Magic milk', 20000000], ['🍫', 'Golden chocolate chips', 1000000000], ['🎄', 'Christmas spirit', 100000000000]];
   let bk = null;
   const bkSave = () => { if (bk) setJ('pika-bake', { c: bk.c, own: bk.own, click: bk.click, t: Date.now(), boosts: bk.boosts, epic: bk.epic, vaultSeen: bk.vaultSeen }); };
-  const bkRate = () => SHOP.reduce((t, it, i) => t + it[3] * bk.own[i], 0) * Math.pow(2, bk.boosts.length);
+  // The Sleigh Garage SUPER upgrade (#52) makes every bakery worker bake 10× more.
+  const bkSuper = () => { const v = getJ('pika-sleigh', null); return v && v.up && v.up.includes(52) ? 10 : 1; };
+  const bkRate = () => SHOP.reduce((t, it, i) => t + it[3] * bk.own[i], 0) * Math.pow(2, bk.boosts.length) * bkSuper();
   const bkCost = i => Math.ceil(SHOP[i][2] * Math.pow(1.15, bk.own[i]));
   const fmt = n => n >= 1e12 ? (n / 1e12).toFixed(2) + ' trillion' : Math.floor(n).toLocaleString();
-  const bkLine = () => `🍪 ${fmt(bk.c)} cookies · ${bkRate() >= 1000 ? fmt(bkRate()) : bkRate().toFixed(1)} per second${bk.boosts.length ? ` (⚡ x${2 ** bk.boosts.length})` : ''}`;
+  const bkLine = () => `🍪 ${fmt(bk.c)} cookies · ${bkRate() >= 1000 ? fmt(bkRate()) : bkRate().toFixed(1)} per second${bkSuper() > 1 ? ' 🏭 SUPER ×10' : ''}${bk.boosts.length ? ` (⚡ x${2 ** bk.boosts.length})` : ''}`;
   function bkDraw() {
     $g('gBkInfo').textContent = bkLine(); $g('gBkAway').textContent = bk.msg || ''; bkEpic();
     const sh = $g('gBkShop'); sh.innerHTML = '';
