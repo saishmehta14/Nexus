@@ -2169,10 +2169,19 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     }
     hero.scale.setScalar(.8); hero.children.forEach(m => { m.position.y += 2.4; m.userData.s = m.scale.clone(); });
     const [handL, handR] = hands;
+    // the person you play before suiting up: skin, hair, hoodie, jeans, sneakers, with swinging arms and legs
+    const person = new THREE.Group(), pp = (g, mat, x, y, z, par = person) => { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const skin = M('#c68863', { metalness: 0, roughness: .7 }), hoodie = M('#334155', { metalness: 0, roughness: .9 }), jeans = M('#1e3a8a', { metalness: 0, roughness: .9 }), shoe = M('#f8fafc', { metalness: 0, roughness: .6 });
+    pp(new THREE.CapsuleGeometry(.75, 1.3, 6, 14), hoodie, 0, 4.1, 0); pp(new THREE.SphereGeometry(.55, 20, 16), skin, 0, 5.75, 0); pp(new THREE.SphereGeometry(.57, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2.1), M('#3f2a1d', { metalness: 0, roughness: 1 }), 0, 5.85, -.03);
+    pp(new THREE.CylinderGeometry(.22, .25, .35, 12), skin, 0, 5.15, 0); for (const sx of [-1, 1]) pp(new THREE.SphereGeometry(.07, 8, 6), M('#111'), sx * .2, 5.8, .5);
+    const limb = (x, y, upper, lower, end, len) => { const g = new THREE.Group(); g.position.set(x, y, 0); person.add(g); pp(new THREE.CapsuleGeometry(.24, len, 4, 10), upper, 0, -len / 2 - .2, 0, g); pp(new THREE.CapsuleGeometry(.22, len * .9, 4, 10), lower, 0, -len * 1.45 - .4, 0, g); pp(end[0], end[1], 0, -len * 2 - .65, end[2], g); return g; };
+    const legs = [-1, 1].map(sx => limb(sx * .36, 3, jeans, jeans, [new THREE.BoxGeometry(.42, .3, .8), shoe, .15], 1.05));
+    const arms = [-1, 1].map(sx => limb(sx * 1, 4.85, hoodie, skin, [new THREE.SphereGeometry(.2, 10, 8), skin, 0], .75));
+    person.visible = false; sc.add(person);
     sc.add(hero);
     const emojiTex = e => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '100px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); return new THREE.CanvasTexture(c); };
     const TEX = { cat: emojiTex('🐱'), fire: emojiTex('🔥') };
-    ar = { THREE, rd, sc, cam, d, blds, half, hero, suitMat, gold, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
+    ar = { THREE, rd, sc, cam, d, blds, half, hero, person, legs, arms, suitMat, gold, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
       msg: '🦾 Welcome to Hero City! Space = repulsors · F = chest beam', msgT: 5, last: performance.now(), t: 0, boss: null, TEX, M, lvShown: lv0 };
     arSuitLook();
     for (let k = 0; k < 8; k++) arSpawn();
@@ -2208,6 +2217,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       if (a.build != null) { a.build += dt; a.parts.forEach((p, k) => p.scale.copy(p.userData.s).multiplyScalar(Math.min(1, Math.max(.001, (a.build * 3 - k * .06))))); if (a.build > 4) a.build = null; }
       a.flames.forEach(f => f.scale.y = f.userData.s.y * (.6 + Math.random() * .5)); a.cam.position.set(hx - 9, 6, hz - 9); a.cam.lookAt(hx, 3.8, hz); a.rd.render(a.sc, a.cam); cx.clearRect(0, 0, W, H);
       $g('gLevel').textContent = '🦾 Armor Up: Hero City'; $g('gScore').textContent = ''; $g('gLives').textContent = ''; raf = requestAnimationFrame(arLoop); return; }
+    if (a.walk) { arWalk(a, dt); raf = requestAnimationFrame(arLoop); return; }
     const lv = suitOf(a.d), sp = SP[lv], K = k => keys[k];
     if (lv !== a.lvShown) { const h = a.hp; arSuitLook(); a.hp = Math.max(h, a.hp); }
     if (K('ArrowLeft') || K('a')) a.yaw += 2 * dt; if (K('ArrowRight') || K('d')) a.yaw -= 2 * dt;
@@ -2290,7 +2300,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     const w = $g('arWear'); w.hidden = !a.d.nano; w.textContent = lv === 6 ? '🔁 Wear my normal suit' : '🔺 Wear NANOTECH'; }
   const ACCENT = ['#4b5563', '#d4d4d8', '#b91c1c', '#e5e7eb', '#eab308', '#f8fafc', '#d4a017'];
   function arSuitLook() { const a = ar, lv = suitOf(a.d), T = a.THREE; a.lvShown = lv; a.suitMat.color.set(SUITS[lv][2]); a.gold.color.set(ACCENT[lv]); a.suitMat.roughness = lv === 0 ? .55 : .22; a.suitMat.emissive = new T.Color(lv === 6 ? '#450a0a' : lv === 5 ? '#0e7490' : '#000'); a.suitMat.metalness = lv === 6 ? 1 : .8; a.hp = HP[lv]; }
-  $g('arGo').onclick = () => { if (!ar) return; ar.menu = false; $g('arMenu').hidden = true; pad(true); ar.msgT = 5; };
+  $g('arGo').onclick = () => { if (!ar) return; const a = ar; a.menu = false; $g('arMenu').hidden = true; pad(true);
+    // start as a normal person on the street; a fire is burning just ahead
+    a.walk = true; a.x = -a.half - 30; a.z = -a.half - 4; a.y = 0; a.yaw = Math.PI / 2; a.hero.visible = false; a.person.visible = true;
+    const f = { type: 'fire', x: a.x + 55, z: a.z, y: 4, hp: 3, intro: true, obj: new a.THREE.Sprite(new a.THREE.SpriteMaterial({ map: a.TEX.fire })) }; f.obj.scale.setScalar(12); f.light = new a.THREE.PointLight('#f97316', 60, 60); f.obj.add(f.light); f.obj.position.set(f.x, f.y, f.z); a.sc.add(f.obj); a.items.push(f); a.introFire = f;
+    a.msg = '🚶 You are walking home… wait, what\'s that? 🔥 Walk to the fire!'; a.msgT = 6; };
   $g('arWear').onclick = () => { if (!ar) return; ar.d.wearNano = suitOf(ar.d) !== 6; setJ('pika-armor', ar.d); arSuitLook(); arMenuShow(); };
   $g('arSecret').onclick = () => { if (!ar) return; const first = !ar.d.nano; ar.d.nano = true; ar.d.wearNano = true; setJ('pika-armor', ar.d); arSuitLook(); arMenuShow();
     ar.build = 0; ar.parts.forEach(p => p.scale.copy(p.userData.s).multiplyScalar(.001)); $g('arStats').innerHTML = (first ? '🛡️ SECRET HERO TEAM UNLOCK! ' : '') + '🔺 Nanotech is flowing over your body…<br>' + $g('arStats').innerHTML; };
@@ -2321,8 +2335,39 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       return `<figure>${suitSVG(i, !got)}<figcaption style="color:${got ? su[2] : '#94a3b8'}">${got ? su[0] : '🔒 ???'}${i === cur ? ' · wearing' : ''}</figcaption></figure>`; }).join('');
     $g('arDraw').hidden = false; };
   $g('arDrawClose').onclick = () => $g('arDraw').hidden = true;
+  // Walking on foot, then the nanotech suit-up when you reach the fire
+  function arWalk(a, dt) {
+    const T = a.THREE, K = k => keys[k], f = a.introFire, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
+    if (a.suitT == null) {
+      if (K('ArrowLeft') || K('a')) a.yaw += 2.2 * dt; if (K('ArrowRight') || K('d')) a.yaw -= 2.2 * dt;
+      const fw = (K('ArrowUp') || K('w') ? 1 : 0) - (K('ArrowDown') || K('s') ? 1 : 0), nx = a.x + fx * fw * 14 * dt, nz = a.z + fz * fw * 14 * dt;
+      if (!a.blds.some(b => nx > b.x - 1 && nx < b.x + b.w + 1 && nz > b.z - 1 && nz < b.z + b.w + 1)) { a.x = nx; a.z = nz; }
+      a.step = (a.step || 0) + Math.abs(fw) * dt * 9; const sw = Math.sin(a.step) * .7 * Math.min(1, Math.abs(fw) + .001);
+      a.legs[0].rotation.x = sw; a.legs[1].rotation.x = -sw; a.arms[0].rotation.x = -sw * .8; a.arms[1].rotation.x = sw * .8;
+      const near = Math.hypot(f.x - a.x, f.z - a.z) < 30;
+      if (near && !a.saidNear) { a.saidNear = true; a.msg = '😮 People are in danger! Press SPACE or click to SUIT UP!'; a.msgT = 99; }
+      if (!near) a.wantSuit = false;
+      if (near && (K(' ') || a.mouse || a.wantSuit)) { a.wantSuit = false; a.suitT = 0; a.msg = '🔺 NANOTECH ACTIVATED!'; a.msgT = 3; a.hero.visible = true; a.hero.rotation.set(0, a.yaw, 0);
+        a.order = a.hero.children.filter(m => m.isMesh).map(m => ({ m, d: m.position.distanceTo(new T.Vector3(0, 6.55, .9)) })).sort((u, v) => u.d - v.d);
+        a.order.forEach(o => o.m.scale.copy(o.m.userData.s).multiplyScalar(.001)); }
+    } else {
+      // armor flows out from the chest core and covers the body
+      a.suitT += dt; const total = 2.8; a.hero.position.set(a.x, Math.min(2.5, a.suitT * .8), a.z); a.person.position.y = a.hero.position.y;
+      a.order.forEach((o, k) => { const t = Math.min(1, Math.max(.001, (a.suitT - k / a.order.length * 2.2) * 4)); o.m.scale.copy(o.m.userData.s).multiplyScalar(t); });
+      a.person.scale.setScalar(Math.max(.01, 1 - a.suitT / total * .15)); if (a.suitT > total * .75) a.person.visible = false;
+      if (a.suitT > total) { a.walk = false; a.suitT = null; a.person.visible = false; a.y = 3; a.hp = HP[suitOf(a.d)]; a.msg = '🦾 Suit online! Put out the fire with your repulsors (Space)!'; a.msgT = 5; }
+    }
+    a.person.position.set(a.x, a.suitT == null ? 0 : a.person.position.y, a.z); a.person.rotation.y = a.yaw;
+    f.light.intensity = 40 + Math.random() * 40; f.obj.scale.setScalar(11 + Math.random() * 2);
+    const want = new T.Vector3(a.x - fx * (a.suitT == null ? 13 : 16), a.suitT == null ? 6 : 7, a.z - fz * (a.suitT == null ? 13 : 16)); a.cam.position.lerp(want, .1); a.cam.lookAt(a.x + fx * 6, 4, a.z + fz * 6);
+    a.rd.render(a.sc, a.cam); cx.clearRect(0, 0, W, H);
+    if (a.suitT != null) { cx.fillStyle = `rgba(56,189,248,${.25 * Math.sin(a.suitT * 8) ** 2})`; cx.fillRect(0, 0, W, H); }
+    a.msgT -= dt; if (a.msgT > 0) { cx.font = 'bold 22px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const w = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - w / 2, H * .16, w, 38); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H * .16 + 27); cx.textAlign = 'start'; }
+    $g('gLevel').textContent = '🚶 On foot'; $g('gScore').textContent = ''; $g('gLives').textContent = a.suitT == null ? '↑ ↓ walk · ← → turn · reach the fire, then Space or click to suit up' : '';
+  }
   function arStop() { $g('arDraw').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
-  cv.addEventListener('pointerdown', () => { if (ar) ar.mouse = true; }); addEventListener('pointerup', () => { if (ar) ar.mouse = false; });
+  addEventListener('keydown', e => { if (ar && ar.walk && e.key === ' ') ar.wantSuit = true; });
+  cv.addEventListener('pointerdown', () => { if (ar) { ar.mouse = true; if (ar.walk) ar.wantSuit = true; } }); addEventListener('pointerup', () => { if (ar) ar.mouse = false; });
   $g('gGoArmor').onclick = startArmor;
   function sgStart(type, lv) {
     view('none'); stopAll(); cv.style.cursor = 'default'; size();
