@@ -2067,7 +2067,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     box.hidden = !box.hidden; cancelAnimationFrame(trkRaf); if (!box.hidden) trkDraw();
   };
   function openGarage(msg) { if ($g('gSgTrk')) { $g('gSgTrk').hidden = true; cancelAnimationFrame(trkRaf); } if ($g('gSgFx')) $g('gSgFx').hidden = true; view('none'); stopAll(); if (!sgd) sgLoad(); $g('gSleigh').hidden = false; sgDraw(msg || ''); cancelAnimationFrame(sgPrevRaf); sgPrevRaf = requestAnimationFrame(sgPrev); }
-  $g('gSgSecret').onclick = () => { sgd.m += 300e12; sgSave(); sgDraw('🤫 Secret found! +$300,000,000,000,000 (300 trillion)'); };
+  $g('gSgSecret').onclick = () => { sgd.m += 1e27; sgSave(); sgDraw('🤫 Secret found! +1 OCTILLION dollars ($1,000,000,000,000,000,000,000,000,000)'); };
 
   // --- jobs ---
   const pad = on => { $g('gPad').hidden = !on; };
