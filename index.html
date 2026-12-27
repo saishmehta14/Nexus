@@ -76,6 +76,10 @@ body:not(:has(#gate.on)) #xsign{display:none}
 #arMenu{position:absolute;left:0;right:0;bottom:40px;z-index:3;text-align:center;color:#fff;text-shadow:0 2px 6px #000}
 #arMenu h2{margin:0;font-size:34px}.arSuit{font-size:26px;font-weight:900;margin:4px 0}
 #arMenu .mbtns button{font-size:18px;padding:10px 20px}
+#arDraw{position:fixed;inset:20px;z-index:5;background:#0b1e3f;border:2px solid #38bdf8;border-radius:16px;overflow:auto;padding:14px;text-shadow:none}
+#arDraw h3{margin:0 0 8px;color:#7dd3fc}#arDrawGrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#arDrawGrid figure{margin:0;width:220px;background:#0f2a55;border:1px solid #1e40af;border-radius:12px;padding:6px}#arDrawGrid figcaption{font-weight:800;color:#e0f2fe;font-size:14px}
+#arDrawClose{margin-top:10px;padding:8px 18px;border-radius:999px;border:2px solid #38bdf8;background:#0f2a55;color:#e0f2fe;font-weight:800;cursor:pointer}
 #arSecret{position:absolute;right:18px;bottom:-24px;opacity:.25;background:none;border:0;font-size:22px;cursor:pointer}#arSecret:hover{opacity:.6}
 #game .hud{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:18px;font-weight:800;font-size:18px;pointer-events:none;text-shadow:0 2px 6px #000}
 #game .x{position:absolute;top:10px;right:12px;z-index:2;background:#000;color:#ef4444;border:2px solid #dc2626;border-radius:999px;font-weight:800;padding:6px 14px;cursor:pointer}
@@ -539,7 +543,8 @@ body:not(.codeMode) #code{display:none}
     <h2>🦾 Your Armor</h2>
     <p id="arSuit" class="arSuit"></p>
     <p id="arStats"></p>
-    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" class="gBack" id="arBack">← All games</button></div>
+    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
+    <div id="arDraw" hidden><h3>📐 Suit drawings</h3><div id="arDrawGrid"></div><button type="button" id="arDrawClose">✕ Close drawings</button></div>
     <button type="button" id="arSecret" title="?" aria-label="Secret">🛡️</button>
   </div>
   <canvas id="gameCv"></canvas>
@@ -2129,12 +2134,22 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     for (let k = 0; k < 3; k++) part(bx(1.35 - k * .1, .26, .9), k % 2 ? dark : suitMat, 0, 2.95 - k * .3, .02);
     part(cap(.62, .5), gold, 0, 1.95, 0, 1.35, .7, .9, 0, Math.PI / 2);
     // chest core (hexagon) and glowing seams
-    const core = part(new THREE.CircleGeometry(.36, 6), glow, 0, 4.15, .86); part(new THREE.RingGeometry(.38, .48, 6), dark, 0, 4.15, .855);
+    // chest power core: round housing, glowing center, 8 coil segments and a light that makes the armor glow around it
+    part(new THREE.CylinderGeometry(.56, .6, .18, 32), dark, 0, 4.15, .8, 1, 1, 1, Math.PI / 2, 0);
+    part(new THREE.TorusGeometry(.5, .06, 10, 32), gold, 0, 4.15, .9);
+    const core = part(new THREE.CircleGeometry(.4, 32), new THREE.MeshBasicMaterial({ color: '#e0f7ff' }), 0, 4.15, .9);
+    part(new THREE.RingGeometry(.2, .27, 32), new THREE.MeshBasicMaterial({ color: '#38bdf8' }), 0, 4.15, .905);
+    for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, sg = part(bx(.09, .17, .04), new THREE.MeshBasicMaterial({ color: '#7dd3fc' }), Math.cos(an) * .34, 4.15 + Math.sin(an) * .34, .91); sg.rotation.z = an + Math.PI / 2; }
+    { const l = new THREE.PointLight('#67e8f9', 6, 5); l.position.set(0, 4.15, 1.4); hero.add(l); }
+    // chest plates and a back pack with two thrusters
+    for (const sx of [-1, 1]) { part(sph(.62), suitMat, sx * .55, 4.35, .42, 1.1, .75, .55); part(new THREE.CylinderGeometry(.28, .34, 1.2, 14), dark, sx * .45, 4, -.85); part(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ color: '#fdba74' }), sx * .45, 3.38, -.85, 1, 1, 1, Math.PI / 2, 0); }
+    part(bx(1.5, 1.6, .4), suitMat, 0, 4.1, -.72);
     for (const sx of [-1, 1]) { part(bx(.06, .55, .05), glow, sx * .55, 3.55, .78, 1, 1, 1, 0, sx * .5); part(bx(.5, .05, .05), glow, sx * .72, 4.55, .62); }
     // neck + helmet with a wide visor band and side fins
     part(new THREE.CylinderGeometry(.32, .38, .4, 14), dark, 0, 5.05, 0);
     part(sph(.78), suitMat, 0, 5.75, 0, .88, 1.05, .95); part(sph(.7), gold, 0, 5.62, .2, .82, .78, .85);
-    part(new THREE.TorusGeometry(.58, .07, 8, 24, Math.PI * .7), glow, 0, 5.82, .02, 1, .55, 1, Math.PI / 2, 0).rotation.set(Math.PI / 2, 0, Math.PI * .15 + Math.PI);
+    // visor: one wide glowing band across the faceplate, with a dark frame
+    part(bx(.92, .22, .12), dark, 0, 5.85, .8); part(bx(.8, .1, .1), glow, 0, 5.85, .86); part(bx(.08, .5, .1), suitMat, 0, 6.2, .76);
     for (const sx of [-1, 1]) part(bx(.08, .5, .55), suitMat, sx * .7, 5.85, -.05);
     // shoulders, arms, gauntlets, hands
     const hands = [];
@@ -2280,7 +2295,33 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('arSecret').onclick = () => { if (!ar) return; const first = !ar.d.nano; ar.d.nano = true; ar.d.wearNano = true; setJ('pika-armor', ar.d); arSuitLook(); arMenuShow();
     ar.build = 0; ar.parts.forEach(p => p.scale.copy(p.userData.s).multiplyScalar(.001)); $g('arStats').innerHTML = (first ? '🛡️ SECRET HERO TEAM UNLOCK! ' : '') + '🔺 Nanotech is flowing over your body…<br>' + $g('arStats').innerHTML; };
   $g('arBack').addEventListener('click', () => $g('arMenu').hidden = true);
-  function arStop() { $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
+  // Blueprint-style drawing of a suit (front view) with labels
+  function suitSVG(lv, locked) {
+    const c1 = locked ? '#334155' : SUITS[lv][2], c2 = locked ? '#1e293b' : ACCENT[lv], L = '#7dd3fc', S = `stroke="${L}" stroke-width="1.6"`;
+    const g = [
+      `<ellipse cx="100" cy="46" rx="20" ry="24" fill="${c1}" ${S}/>`, `<path d="M84 46 Q100 70 116 46 L114 60 Q100 72 86 60Z" fill="${c2}" ${S}/>`, `<rect x="86" y="42" width="28" height="6" rx="2" fill="${locked ? '#334155' : '#a5f3fc'}"/>`,
+      `<path d="M66 84 Q100 70 134 84 L130 140 Q100 150 70 140Z" fill="${c1}" ${S}/>`, `<path d="M78 92 Q100 84 122 92 L120 124 Q100 130 80 124Z" fill="${c2}" opacity=".9" ${S}/>`,
+      `<circle cx="100" cy="104" r="11" fill="#0f172a" ${S}/><circle cx="100" cy="104" r="7" fill="${locked ? '#334155' : '#e0f7ff'}"/>`,
+      ...[0, 1, 2].map(k => `<rect x="${82 + k}" y="${146 + k * 9}" width="${36 - k * 2}" height="7" rx="2" fill="${k % 2 ? '#1f2937' : c1}" ${S}/>`),
+      `<path d="M80 174 L120 174 L124 188 L76 188Z" fill="${c2}" ${S}/>`,
+      ...[-1, 1].flatMap(sx => [`<ellipse cx="${100 + sx * 44}" cy="88" rx="17" ry="13" fill="${c1}" ${S}/>`, `<rect x="${100 + sx * 48 - 8}" y="100" width="16" height="38" rx="7" fill="${c1}" ${S}/>`,
+        `<rect x="${100 + sx * 50 - 10}" y="140" width="20" height="40" rx="8" fill="${c2}" ${S}/>`, `<circle cx="${100 + sx * 50}" cy="188" r="6" fill="${locked ? '#334155' : '#a5f3fc'}" ${S}/>`,
+        `<rect x="${100 + sx * 16 - 11}" y="190" width="22" height="52" rx="9" fill="${c1}" ${S}/>`, `<rect x="${100 + sx * 16 - 7}" y="196" width="14" height="38" fill="${c2}"/>`,
+        `<rect x="${100 + sx * 16 - 10}" y="248" width="20" height="50" rx="8" fill="${c1}" ${S}/>`, `<rect x="${100 + sx * 16 - 13}" y="298" width="26" height="12" rx="3" fill="#1f2937" ${S}/>`])];
+    const lab = locked ? '' : `<g fill="${L}" font-size="9" font-family="system-ui">
+      <line x1="114" y1="45" x2="160" y2="30" stroke="${L}"/><text x="150" y="26">Visor</text>
+      <line x1="111" y1="104" x2="170" y2="112" stroke="${L}"/><text x="152" y="122">Chest core</text>
+      <line x1="56" y1="188" x2="18" y2="200" stroke="${L}"/><text x="4" y="212">Repulsor</text>
+      <line x1="116" y1="304" x2="160" y2="314" stroke="${L}"/><text x="140" y="326">Boot jets</text></g>`;
+    const grid = Array.from({ length: 11 }, (_, k) => `<line x1="${k * 20}" y1="0" x2="${k * 20}" y2="340" stroke="#1e3a8a"/>`).join('') + Array.from({ length: 18 }, (_, k) => `<line x1="0" y1="${k * 20}" x2="200" y2="${k * 20}" stroke="#1e3a8a"/>`).join('');
+    return `<svg viewBox="0 0 200 340" width="200" height="340" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="340" fill="#0b2559"/>${grid}${g.join('')}${lab}${locked ? '<text x="100" y="180" font-size="40" text-anchor="middle">🔒</text>' : ''}</svg>`;
+  }
+  $g('arDrawBtn').onclick = () => { const d = arLoad(), cur = suitOf(d);
+    $g('arDrawGrid').innerHTML = SUITS.map((su, i) => { const got = i <= 4 ? d.xp >= su[1] : i === 5 ? d.titan : d.nano;
+      return `<figure>${suitSVG(i, !got)}<figcaption style="color:${got ? su[2] : '#94a3b8'}">${got ? su[0] : '🔒 ???'}${i === cur ? ' · wearing' : ''}</figcaption></figure>`; }).join('');
+    $g('arDraw').hidden = false; };
+  $g('arDrawClose').onclick = () => $g('arDraw').hidden = true;
+  function arStop() { $g('arDraw').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
   cv.addEventListener('pointerdown', () => { if (ar) ar.mouse = true; }); addEventListener('pointerup', () => { if (ar) ar.mouse = false; });
   $g('gGoArmor').onclick = startArmor;
   function sgStart(type, lv) {
