@@ -562,6 +562,7 @@ body:not(.codeMode) #code{display:none}
         <button type="button" id="gGoOdd"><span>🔍</span><b>Odd One Out</b><small id="gHubOdd">Find the different one fast</small></button>
         <button type="button" id="gGoNum"><span>🔢</span><b>Guess Santa's Number</b><small id="gHubNum"></small></button>
         <button type="button" id="gGoReact"><span>⚡</span><b>Reindeer Reaction</b><small id="gHubReact"></small></button>
+        <button type="button" id="gGoArmor"><span>🦾</span><b>Armor Up: Hero City</b><small id="gHubArmor">Fly a 3D city, earn XP, evolve your suit</small></button>
         <button type="button" id="gGoSleigh"><span>🛷</span><b>Santa's Sleigh Garage</b><small>Do jobs, earn money, upgrade the sleigh</small></button>
         <button type="button" id="gGoBake"><span>🍪</span><b>Cookie Bakery</b><small id="gHubBake"></small></button>
       </div>
@@ -1134,8 +1135,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     $g('gMenu').hidden = name === 'none'; $g('gHub').hidden = name !== 'hub'; $g('gCatch').hidden = name !== 'catch';
     if (name === 'hub') drawHub();
   }
-  var co = null, od = null, rd = null, sk = null;
-  function stopAll() { if (co) clearTimeout(co.to); co = null; od = null; rd = null; sk = null; run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; if (ty) clearInterval(ty.timer); ty = null; hl = null; sl = null; mt = null; rp = null; nu = null; if (re) clearTimeout(re.to); re = null; sgt = null; if ($g('gPad')) $g('gPad').hidden = true; if (bk) { clearInterval(bk.timer); bkSave(); } bk = null; for (const id of ['gRiddle', 'gSock', 'gCount', 'gOdd', 'gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf', 'gType', 'gHl', 'gBake', 'gSlide', 'gMelt', 'gRps', 'gSleigh', 'gNum', 'gReact']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
+  var co = null, od = null, rd = null, sk = null, ar = null;
+  function stopAll() { if (co) clearTimeout(co.to); co = null; od = null; rd = null; sk = null; ar = null; run = null; pop = null; wh = null; ws = null; rr = null; ttt = null; jb = null; cancelAnimationFrame(raf); qz = null; if (ma) clearInterval(ma.timer); ma = null; el = null; if (ty) clearInterval(ty.timer); ty = null; hl = null; sl = null; mt = null; rp = null; nu = null; if (re) clearTimeout(re.to); re = null; sgt = null; if ($g('gPad')) $g('gPad').hidden = true; if (bk) { clearInterval(bk.timer); bkSave(); } bk = null; for (const id of ['gRiddle', 'gSock', 'gCount', 'gOdd', 'gTtt', 'gJingle', 'gMemory', 'gWhack', 'gWords', 'gQuiz', 'gMath', 'gElf', 'gType', 'gHl', 'gBake', 'gSlide', 'gMelt', 'gRps', 'gSleigh', 'gNum', 'gReact']) $g(id).hidden = true; cx.clearRect(0, 0, W || 0, H || 0); hud(); }
   function drawHub() {
     const best = getJ('pika-game-best', {}), top = Math.max(0, ...Object.values(best));
     $g('gHubCatch').textContent = top ? `Best: ${top} presents` : '10 levels · leaderboard';
@@ -1649,8 +1650,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   /* ===== Shared controls ===== */
   cv.addEventListener('pointermove', e => { if (run) { run.px = e.clientX; run.py = e.clientY; } });
   cv.addEventListener('pointerdown', e => { if (rr) rrJump(); if (run) { run.px = e.clientX; run.py = e.clientY; } if (pop) popAt(e.clientX, e.clientY); });
-  addEventListener('keydown', e => { if (!G.classList.contains('on')) return; if (rr && (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w')) { e.preventDefault(); rrJump(); } if (e.key === 'Escape') close(); keys[e.key] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
-  addEventListener('keyup', e => { keys[e.key] = false; });
+  addEventListener('keydown', e => { if (!G.classList.contains('on')) return; if (rr && (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w')) { e.preventDefault(); rrJump(); } if (e.key === 'Escape') close(); if (ar && e.key === ' ') e.preventDefault(); keys[e.key] = true; if (e.key.length === 1) keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+  addEventListener('keyup', e => { keys[e.key] = false; if (e.key.length === 1) keys[e.key.toLowerCase()] = false; });
   addEventListener('resize', () => { if (G.classList.contains('on')) size(); });
   function close() { stopAll(); $g('gPopEnd').hidden = true; G.classList.remove('on'); }
   $g('gClose').onclick = close;
@@ -2071,6 +2072,87 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
 
   // --- jobs ---
   const pad = on => { $g('gPad').hidden = !on; };
+  /* ===== Armor Up: Hero City (original 3D game) ===== */
+  const SUITS = [['Mark I', 0, '#9ca3af'], ['Mark II', 100, '#dc2626'], ['Mark III', 300, '#f59e0b'], ['Mark IV', 700, '#2563eb'], ['Mark V', 1500, '#a855f7'], ['BILL JOHN · ALL POWERS', Infinity, '#22d3ee']];
+  const SP = [140, 180, 220, 270, 330, 520], DMG = [1, 1, 2, 2, 3, 8], HP = [5, 6, 8, 10, 12, 40];
+  const arLoad = () => getJ('pika-armor', { xp: 0, trick: false, titan: false });
+  const suitOf = d => d.titan ? 5 : SUITS.slice(0, 5).reduce((k, su, i) => d.xp >= su[1] ? i : k, 0);
+  function startArmor() {
+    view('none'); stopAll(); cv.style.cursor = 'default'; size();
+    const d = arLoad(), blds = [], B = 70, S = 50, N = 9, half = N * (B + S) / 2;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = -half + i * (B + S), z = -half + j * (B + S), tower = i === 4 && j === 4;
+      blds.push({ x, z, w: B, h: tower ? 420 : 50 + Math.random() * 170, tower, col: tower ? [234, 179, 8] : [70 + Math.random() * 40, 80 + Math.random() * 40, 100 + Math.random() * 50] }); }
+    ar = { d, blds, half, x: -half - 30, y: 40, z: -half - 30, yaw: Math.PI / 4, hp: HP[suitOf(d)], items: [], beam: 0, cd: 0, inv: 0, msg: '🦾 Welcome to Hero City! Find tasks to earn XP.', msgT: 4, last: performance.now(), t: 0, boss: null };
+    for (let k = 0; k < 7; k++) arSpawn(); pad(true); raf = requestAnimationFrame(arLoop);
+  }
+  function arStreet() { const a = ar, k = Math.floor(Math.random() * 9), off = -a.half - 25 + k * 120, along = -a.half + Math.random() * a.half * 2; return Math.random() < .5 ? [off, along] : [along, off]; }
+  function arSpawn() { let x, z; do { [x, z] = arStreet(); } while (ar.x != null && Math.hypot(x - ar.x, z - ar.z) < 300);
+    const _r = 0, r = Math.random(), type = r < .3 ? 'cat' : r < .6 ? 'fire' : 'drone';
+    ar.items.push({ type, x, z, y: type === 'cat' ? 20 + Math.random() * 80 : type === 'fire' ? 10 : 60 + Math.random() * 80, hp: type === 'fire' ? 3 : type === 'drone' ? 4 : 1, e: type === 'cat' ? '🐱' : type === 'fire' ? '🔥' : '🤖', cd: 0 }); }
+  function arXp(n, why) { const a = ar, before = suitOf(a.d); a.d.xp += n; setJ('pika-armor', a.d); const after = suitOf(a.d);
+    a.msg = `+${n} XP · ${why}`; a.msgT = 2.5; if (after > before) { a.hp = HP[after]; a.msg = `⚡ SUIT EVOLVED! You now wear the ${SUITS[after][0]}!`; a.msgT = 4; } }
+  function arLoop(now) {
+    const a = ar; if (!a) return; const dt = Math.min(.05, (now - a.last) / 1000); a.last = now; a.t += dt;
+    const lv = suitOf(a.d), sp = SP[lv], K = k => keys[k];
+    if (K('ArrowLeft') || K('a')) a.yaw -= 2.2 * dt; if (K('ArrowRight') || K('d')) a.yaw += 2.2 * dt;
+    const fw = (K('ArrowUp') || K('w') ? 1 : 0) - (K('ArrowDown') || K('s') ? 1 : 0); const nx = a.x + Math.sin(a.yaw) * fw * sp * dt, nz = a.z + Math.cos(a.yaw) * fw * sp * dt;
+    if (K('e') || K('Shift')) a.y += sp * .7 * dt; if (K('q')) a.y -= sp * .7 * dt; a.y = Math.max(8, Math.min(600, a.y));
+    const inside = (x, z) => a.blds.find(b => x > b.x - 6 && x < b.x + b.w + 6 && z > b.z - 6 && z < b.z + b.w + 6 && a.y < b.h + 6);
+    if (!inside(nx, a.z)) a.x = nx; if (!inside(a.x, nz)) a.z = nz; const lim = a.half + 200; a.x = Math.max(-lim, Math.min(lim, a.x)); a.z = Math.max(-lim, Math.min(lim, a.z));
+    a.cd -= dt; a.beam = Math.max(0, a.beam - dt); a.inv = Math.max(0, a.inv - dt); a.msgT -= dt;
+    // bosses
+    const tw = a.blds.find(b => b.tower);
+    if (!a.boss && lv >= 2 && !a.d.trick) { a.boss = { type: 'trick', e: '🃏', name: 'The Trickster', x: 0, z: -a.half - 25, y: 80, hp: 15, max: 15, cd: 2, tp: 4 }; a.msg = '🃏 The Trickster has appeared! Defeat him!'; a.msgT = 4; }
+    if (!a.boss && lv >= 4 && a.d.trick && !a.d.titan) { a.boss = { type: 'titan', e: '🗿', name: 'The Titan', x: tw.x + tw.w / 2, z: tw.z + tw.w / 2, y: tw.h + 60, hp: 40, max: 40, cd: 2 }; a.msg = '🗿 The Titan is attacking the HERO TOWER! Fly up and stop him!'; a.msgT = 5; }
+    const cs = Math.cos(a.yaw), sn = Math.sin(a.yaw), f = W * .7, hy = H / 2;
+    const P = (x, y, z) => { const dx = x - a.x, dz = z - a.z, rx = dx * cs - dz * sn, rz = dx * sn + dz * cs; return rz < 2 ? null : [W / 2 + rx / rz * f, hy - (y - a.y) / rz * f, rz, rx]; };
+    // fire
+    const shooting = (K(' ') || a.mouse) && a.cd <= 0; let hitSomething = false;
+    if (shooting) { a.cd = lv === 5 ? .08 : .25; a.beam = .1; const tg = [...a.items, ...(a.boss ? [a.boss] : [])].filter(o => o.type !== 'cat').map(o => ({ o, p: P(o.x, o.y, o.z) })).filter(q => q.p && q.p[2] < 700 && Math.abs(q.p[0] - W / 2) < 60 + 3000 / q.p[2] && Math.abs(q.p[1] - hy) < 60 + 3000 / q.p[2]).sort((u, v) => u.p[2] - v.p[2])[0];
+      if (tg) { tg.o.hp -= DMG[lv]; hitSomething = true; tg.o.flash = .15;
+        if (tg.o.hp <= 0) { if (tg.o === a.boss) { const tt = a.boss.type; a.boss = null; if (tt === 'trick') { a.d.trick = true; arXp(150, '🃏 You defeated the Trickster!'); } else { a.d.titan = true; setJ('pika-armor', a.d); a.hp = HP[5]; a.msg = '🏆 THE TITAN IS DEFEATED! You unlocked the BILL JOHN suit with ALL POWERS!'; a.msgT = 7; } }
+          else { a.items.splice(a.items.indexOf(tg.o), 1); arXp(tg.o.type === 'fire' ? 20 : 30, tg.o.type === 'fire' ? '🔥 Fire put out' : '🤖 Rogue drone stopped'); arSpawn(); } } } }
+    for (const it of [...a.items]) { const dist = Math.hypot(it.x - a.x, it.z - a.z, it.y - a.y);
+      if (it.type === 'cat' && dist < 40) { a.items.splice(a.items.indexOf(it), 1); arXp(15, '🐱 Cat rescued from a rooftop'); arSpawn(); }
+      if (it.type === 'drone') { if (dist < 300 && dist > 60) { it.x += (a.x - it.x) / dist * 35 * dt; it.z += (a.z - it.z) / dist * 35 * dt; it.y += (a.y - it.y) / dist * 35 * dt; } if (dist < 70 && a.inv <= 0) { a.hp--; a.inv = 2; a.msg = '💥 A drone hit you!'; a.msgT = 1.5; } }
+      it.flash = Math.max(0, (it.flash || 0) - dt); }
+    const bo = a.boss; if (bo) { bo.flash = Math.max(0, (bo.flash || 0) - dt); const dist = Math.hypot(bo.x - a.x, bo.z - a.z, bo.y - a.y);
+      if (bo.type === 'trick') { bo.tp -= dt; if (bo.tp <= 0) { bo.tp = 4; const [x, z] = arStreet(); bo.x = x; bo.z = z; bo.y = 40 + Math.random() * 120; } }
+      bo.cd -= dt; if (bo.cd <= 0 && dist < 350) { bo.cd = bo.type === 'titan' ? 1.4 : 2; if (a.inv <= 0) { a.hp -= bo.type === 'titan' ? 2 : 1; a.inv = .8; a.msg = bo.type === 'titan' ? '🗿 The Titan smashed you!' : '🃏 The Trickster zapped you!'; a.msgT = 1.5; } } }
+    if (tw && a.y > tw.h && a.x > tw.x && a.x < tw.x + tw.w && a.z > tw.z && a.z < tw.z + tw.w && a.y < tw.h + 30 && !bo) { if (a.hp < HP[lv]) { a.hp = HP[lv]; a.msg = '🏢 Hero Tower repaired your suit!'; a.msgT = 2; } }
+    if (a.hp <= 0) { const xp = a.d.xp; ar = null; pad(false); cancelAnimationFrame(raf); return endScreen('🔋 Suit offline!', `Your suit ran out of power.<br>You keep your <b>${xp} XP</b>. Fly back in and try again!`, startArmor, '🦾 Suit up again'); }
+    // draw
+    const sky = cx.createLinearGradient(0, 0, 0, hy); sky.addColorStop(0, '#1e3a8a'); sky.addColorStop(1, '#fdba74'); cx.fillStyle = sky; cx.fillRect(0, 0, W, hy); cx.fillStyle = '#374151'; cx.fillRect(0, hy, W, H - hy);
+    const list = [];
+    for (const b of a.blds) { const cxm = b.x + b.w / 2, czm = b.z + b.w / 2, dd = Math.hypot(cxm - a.x, czm - a.z); if (dd > 1600) continue;
+      const c = [[b.x, b.z], [b.x + b.w, b.z], [b.x + b.w, b.z + b.w], [b.x, b.z + b.w]];
+      list.push({ d: dd, draw: () => { const faces = [];
+        for (let k = 0; k < 4; k++) { const [x1, z1] = c[k], [x2, z2] = c[(k + 1) % 4], mx = (x1 + x2) / 2 - cxm, mz = (z1 + z2) / 2 - czm; if (mx * (a.x - cxm - mx) + mz * (a.z - czm - mz) <= 0) continue; faces.push([[x1, 0, z1], [x2, 0, z2], [x2, b.h, z2], [x1, b.h, z1], k % 2 ? .75 : .95]); }
+        if (a.y > b.h) faces.push([[b.x, b.h, b.z], [b.x + b.w, b.h, b.z], [b.x + b.w, b.h, b.z + b.w], [b.x, b.h, b.z + b.w], 1.15]);
+        for (const fc of faces) { const pts = fc.slice(0, 4).map(v => P(...v)); if (pts.some(q => !q)) continue; const sh = fc[4] * Math.max(.45, 1 - dd / 2200);
+          cx.fillStyle = `rgb(${b.col.map(v => Math.min(255, v * sh)).join(',')})`; cx.beginPath(); pts.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); cx.fill(); cx.strokeStyle = 'rgba(0,0,0,.25)'; cx.stroke(); }
+        if (b.tower) { const q = P(cxm, b.h + 40, czm); if (q) { cx.font = `bold ${Math.max(10, 3000 / q[2])}px system-ui`; cx.textAlign = 'center'; cx.fillStyle = '#fde047'; cx.fillText('HERO TOWER', q[0], q[1]); cx.textAlign = 'start'; } } } }); }
+    for (const o of [...a.items, ...(bo ? [bo] : [])]) { const q = P(o.x, o.y, o.z); if (!q) continue; list.push({ d: q[2], draw: () => { const sz = Math.max(12, Math.min(160, (o === bo ? 9000 : 3500) / q[2])); cx.font = `${sz}px serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.globalAlpha = o.flash ? .4 : 1; cx.fillText(o.e, q[0], q[1]); cx.globalAlpha = 1;
+      if (o.type === 'cat' && q[2] < 600) { cx.font = 'bold 13px system-ui'; cx.fillStyle = '#fff'; cx.fillText('fly here!', q[0], q[1] - sz * .7); } cx.textAlign = 'start'; cx.textBaseline = 'alphabetic'; } }); }
+    list.sort((u, v) => v.d - u.d).forEach(it => it.draw());
+    // HUD
+    const suit = SUITS[lv]; if (a.beam) { cx.strokeStyle = lv === 5 ? '#22d3ee' : '#fde68a'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(W / 2 - 120, H); cx.lineTo(W / 2, hy); cx.moveTo(W / 2 + 120, H); cx.lineTo(W / 2, hy); cx.stroke(); }
+    cx.strokeStyle = hitSomething ? '#ef4444' : suit[2]; cx.lineWidth = 3; cx.beginPath(); cx.arc(W / 2, hy, 18, 0, 7); cx.moveTo(W / 2 - 30, hy); cx.lineTo(W / 2 - 10, hy); cx.moveTo(W / 2 + 10, hy); cx.lineTo(W / 2 + 30, hy); cx.stroke();
+    cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(10, H - 92, 380, 82); cx.fillStyle = suit[2]; cx.font = 'bold 18px system-ui'; cx.fillText(`🦾 ${suit[0]}`, 22, H - 66);
+    cx.fillStyle = '#fff'; cx.font = '14px system-ui'; cx.fillText(`${'❤️'.repeat(Math.min(12, Math.max(0, a.hp)))}${a.hp > 12 ? ' ×' + a.hp : ''}`, 22, H - 44);
+    const nxt = lv < 4 ? SUITS[lv + 1][1] : null; cx.fillText(nxt ? `XP ${a.d.xp} / ${nxt} to ${SUITS[lv + 1][0]}` : lv === 4 ? `XP ${a.d.xp} · defeat the Titan to unlock BILL JOHN` : `XP ${a.d.xp} · ALL POWERS`, 22, H - 22);
+    if (bo) { cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(W / 2 - 200, 50, 400, 34); cx.fillStyle = '#ef4444'; cx.fillRect(W / 2 - 194, 70, 388 * bo.hp / bo.max, 8); cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText(`${bo.e} ${bo.name}`, W / 2, 65); cx.textAlign = 'start'; }
+    const mm = 140, mx0 = W - mm - 14, my0 = 60, sc = mm / (a.half * 2 + 400); cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(mx0, my0, mm, mm); const M = (x, z) => [mx0 + (x + a.half + 200) * sc, my0 + (z + a.half + 200) * sc];
+    for (const b of a.blds) { const [u, v] = M(b.x, b.z); cx.fillStyle = b.tower ? '#eab308' : '#4b5563'; cx.fillRect(u, v, b.w * sc, b.w * sc); }
+    for (const o of [...a.items, ...(bo ? [bo] : [])]) { const [u, v] = M(o.x, o.z); cx.fillStyle = o === bo ? '#ef4444' : o.type === 'cat' ? '#22c55e' : o.type === 'fire' ? '#f97316' : '#e5e7eb'; cx.beginPath(); cx.arc(u, v, o === bo ? 5 : 3, 0, 7); cx.fill(); }
+    { const [u, v] = M(a.x, a.z); cx.fillStyle = '#22d3ee'; cx.beginPath(); cx.arc(u, v, 4, 0, 7); cx.fill(); cx.strokeStyle = '#22d3ee'; cx.beginPath(); cx.moveTo(u, v); cx.lineTo(u + Math.sin(a.yaw) * 10, v + Math.cos(a.yaw) * 10); cx.stroke(); }
+    if (a.msgT > 0) { cx.font = 'bold 20px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const w = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - w / 2, H * .2, w, 36); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H * .2 + 25); cx.textAlign = 'start'; }
+    $g('gLevel').textContent = '🦾 Armor Up: Hero City'; $g('gScore').textContent = `ALT ${Math.round(a.y)} m`;
+    $g('gLives').textContent = '↑↓ / W S fly · ← → / A D turn · E up · Q down · Space or hold click = beam · 🟢 cats 🟠 fires ⚪ drones';
+    raf = requestAnimationFrame(arLoop);
+  }
+  cv.addEventListener('pointerdown', () => { if (ar) ar.mouse = true; }); addEventListener('pointerup', () => { if (ar) ar.mouse = false; });
+  $g('gGoArmor').onclick = startArmor;
   function sgStart(type, lv) {
     view('none'); stopAll(); cv.style.cursor = 'default'; size();
     if (!sgd) sgLoad(); sgt = { type, lv, t: 0, last: performance.now(), hold: 0, field: sgHas(12), inv: 0 };
