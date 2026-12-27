@@ -2113,21 +2113,53 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       for (let k = 0; k < Math.floor(h / 12); k++) { const w = new THREE.Mesh(new THREE.BoxGeometry(B + .2, 1.2, B * .7), M('#fde68a', { emissive: '#fbbf24', emissiveIntensity: .6 })); w.position.set(x + B / 2, 6 + k * 12, z + B / 2); sc.add(w); }
       blds.push({ x, z, w: B, h, tower });
     }
-    // the armor suit, built from simple shapes
-    const suitMat = M(SUITS[lv0][2], { metalness: .8, roughness: .3 }), gold = M('#facc15', { metalness: .9, roughness: .25 }), glow = new THREE.MeshBasicMaterial({ color: '#a5f3fc' });
-    const hero = new THREE.Group(), part = (g, mat, x, y, z) => { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = true; hero.add(m); return m; };
-    part(new THREE.BoxGeometry(2.2, 2.6, 1.3), suitMat, 0, 3.6, 0); part(new THREE.BoxGeometry(1.8, 1, 1.1), gold, 0, 2.1, 0);
-    part(new THREE.SphereGeometry(.8, 20, 16), suitMat, 0, 5.4, 0); part(new THREE.BoxGeometry(1.1, .9, .2), gold, 0, 5.4, .72);
-    part(new THREE.BoxGeometry(.7, .12, .05), glow, 0, 5.55, .83); part(new THREE.CircleGeometry(.35, 20), glow, 0, 3.9, .66);
-    const armL = part(new THREE.CylinderGeometry(.35, .3, 2.4, 10), suitMat, -1.5, 3.4, 0), armR = part(new THREE.CylinderGeometry(.35, .3, 2.4, 10), suitMat, 1.5, 3.4, 0);
-    const handL = part(new THREE.SphereGeometry(.32, 12, 10), glow, -1.5, 2.1, .2), handR = part(new THREE.SphereGeometry(.32, 12, 10), glow, 1.5, 2.1, .2);
-    part(new THREE.CylinderGeometry(.45, .4, 2.3, 10), suitMat, -.6, .9, 0); part(new THREE.CylinderGeometry(.45, .4, 2.3, 10), suitMat, .6, .9, 0);
-    const flameMat = new THREE.MeshBasicMaterial({ color: '#fdba74', transparent: true, opacity: .85 }), flames = [-.6, .6].map(x => part(new THREE.ConeGeometry(.35, 1.6, 10), flameMat, x, -.6, 0)); flames.forEach(f => f.rotation.x = Math.PI);
+    // shiny reflections: a soft sunset "environment" the metal can mirror
+    { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, '#1e3a8a'); gr.addColorStop(.45, '#fdba74'); gr.addColorStop(.55, '#fff7ed'); gr.addColorStop(1, '#1f2937'); g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+      for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(k * 90, 40, 30, 60); }
+      const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; sc.environment = new THREE.PMREMGenerator(rd).fromEquirectangular(t).texture; }
+    // the armor suit: two-tone plated metal built from many shaped pieces
+    const suitMat = new THREE.MeshPhysicalMaterial({ color: SUITS[lv0][2], metalness: .9, roughness: .22, clearcoat: 1, clearcoatRoughness: .1 }),
+      gold = new THREE.MeshPhysicalMaterial({ color: '#d4a017', metalness: 1, roughness: .2, clearcoat: .8 }), dark = M('#1f2937', { metalness: .8, roughness: .45 }),
+      glow = new THREE.MeshBasicMaterial({ color: '#a5f3fc' });
+    const hero = new THREE.Group(), part = (g, mat, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(rx, 0, rz); m.castShadow = true; hero.add(m); return m; };
+    const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14), sph = r => new THREE.SphereGeometry(r, 22, 16), bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    // torso: chest, abs bands, waist, hips
+    part(sph(1.15), suitMat, 0, 4.05, 0, 1.12, 1.05, .72); part(sph(1), gold, 0, 3.95, .22, .9, .75, .6);
+    for (let k = 0; k < 3; k++) part(bx(1.35 - k * .1, .26, .9), k % 2 ? dark : suitMat, 0, 2.95 - k * .3, .02);
+    part(cap(.62, .5), gold, 0, 1.95, 0, 1.35, .7, .9, 0, Math.PI / 2);
+    // chest core (hexagon) and glowing seams
+    const core = part(new THREE.CircleGeometry(.36, 6), glow, 0, 4.15, .86); part(new THREE.RingGeometry(.38, .48, 6), dark, 0, 4.15, .855);
+    for (const sx of [-1, 1]) { part(bx(.06, .55, .05), glow, sx * .55, 3.55, .78, 1, 1, 1, 0, sx * .5); part(bx(.5, .05, .05), glow, sx * .72, 4.55, .62); }
+    // neck + helmet with a wide visor band and side fins
+    part(new THREE.CylinderGeometry(.32, .38, .4, 14), dark, 0, 5.05, 0);
+    part(sph(.78), suitMat, 0, 5.75, 0, .88, 1.05, .95); part(sph(.7), gold, 0, 5.62, .2, .82, .78, .85);
+    part(new THREE.TorusGeometry(.58, .07, 8, 24, Math.PI * .7), glow, 0, 5.82, .02, 1, .55, 1, Math.PI / 2, 0).rotation.set(Math.PI / 2, 0, Math.PI * .15 + Math.PI);
+    for (const sx of [-1, 1]) part(bx(.08, .5, .55), suitMat, sx * .7, 5.85, -.05);
+    // shoulders, arms, gauntlets, hands
+    const hands = [];
+    for (const sx of [-1, 1]) {
+      part(sph(.62), suitMat, sx * 1.42, 4.6, 0, 1.15, .85, 1); part(sph(.5), gold, sx * 1.52, 4.72, 0, 1.1, .45, 1.05);
+      part(cap(.34, .8), suitMat, sx * 1.6, 3.75, 0); part(sph(.3), dark, sx * 1.62, 3.12, 0);
+      part(cap(.4, .75), gold, sx * 1.66, 2.5, .05); part(bx(.42, .22, .55), suitMat, sx * 1.66, 2.08, .05);
+      part(bx(.38, .45, .5), dark, sx * 1.66, 1.75, .08); hands.push(part(sph(.2), glow, sx * 1.66, 1.68, .36));
+    }
+    // legs: thigh plates, knees, shins, boots with thrusters
+    const flames = [];
+    for (const sx of [-1, 1]) {
+      part(cap(.47, 1), suitMat, sx * .58, .9, 0); part(bx(.5, .9, .2), gold, sx * .6, 1, .4); part(sph(.36), dark, sx * .58, -.05, .04);
+      part(cap(.42, 1.05), suitMat, sx * .58, -1.05, 0); part(bx(.38, .8, .18), gold, sx * .6, -1, .4); part(bx(.05, .6, .05), glow, sx * .6, -1, .5);
+      part(bx(.62, .42, 1.05), dark, sx * .58, -2.05, .18); part(bx(.66, .2, 1.1), suitMat, sx * .58, -1.8, .18);
+      const f = part(new THREE.ConeGeometry(.3, 1.6, 12), new THREE.MeshBasicMaterial({ color: '#fdba74', transparent: true, opacity: .85 }), sx * .58, -3, 0); f.rotation.x = Math.PI; flames.push(f);
+    }
+    hero.scale.setScalar(.8); hero.children.forEach(m => { m.position.y += 2.4; m.userData.s = m.scale.clone(); });
+    const [handL, handR] = hands;
     sc.add(hero);
     const emojiTex = e => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '100px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); return new THREE.CanvasTexture(c); };
     const TEX = { cat: emojiTex('🐱'), fire: emojiTex('🔥') };
-    ar = { THREE, rd, sc, cam, d, blds, half, hero, suitMat, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
+    ar = { THREE, rd, sc, cam, d, blds, half, hero, suitMat, gold, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
       msg: '🦾 Welcome to Hero City! Space = repulsors · F = chest beam', msgT: 5, last: performance.now(), t: 0, boss: null, TEX, M, lvShown: lv0 };
+    arSuitLook();
     for (let k = 0; k < 8; k++) arSpawn();
     ar.menu = true; ar.parts = []; hero.children.forEach(c => ar.parts.push(c)); arMenuShow(); raf = requestAnimationFrame(arLoop);
   }
@@ -2158,8 +2190,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function arLoop(now) {
     const a = ar; if (!a) return; const T = a.THREE, dt = Math.min(.05, (now - a.last) / 1000); a.last = now; a.t += dt;
     if (a.menu) { const hx = -a.half - 70, hz = -a.half - 70; a.hero.position.set(hx, 1, hz); a.hero.rotation.set(0, a.t * .6, 0); a.hero.visible = true;
-      if (a.build != null) { a.build += dt; a.parts.forEach((p, k) => p.scale.setScalar(Math.min(1, Math.max(.001, (a.build * 3 - k * .25))))); if (a.build > 4) a.build = null; }
-      a.flames.forEach(f => f.scale.y = .6 + Math.random() * .5); a.cam.position.set(hx - 9, 6, hz - 9); a.cam.lookAt(hx, 3.8, hz); a.rd.render(a.sc, a.cam); cx.clearRect(0, 0, W, H);
+      if (a.build != null) { a.build += dt; a.parts.forEach((p, k) => p.scale.copy(p.userData.s).multiplyScalar(Math.min(1, Math.max(.001, (a.build * 3 - k * .06))))); if (a.build > 4) a.build = null; }
+      a.flames.forEach(f => f.scale.y = f.userData.s.y * (.6 + Math.random() * .5)); a.cam.position.set(hx - 9, 6, hz - 9); a.cam.lookAt(hx, 3.8, hz); a.rd.render(a.sc, a.cam); cx.clearRect(0, 0, W, H);
       $g('gLevel').textContent = '🦾 Armor Up: Hero City'; $g('gScore').textContent = ''; $g('gLives').textContent = ''; raf = requestAnimationFrame(arLoop); return; }
     const lv = suitOf(a.d), sp = SP[lv], K = k => keys[k];
     if (lv !== a.lvShown) { const h = a.hp; arSuitLook(); a.hp = Math.max(h, a.hp); }
@@ -2172,6 +2204,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     // hero pose
     a.hero.position.set(a.x, a.y + Math.sin(a.t * 3) * .2, a.z); a.hero.rotation.y = a.yaw; a.hero.rotation.x = fw * .35;
     a.flames.forEach(f => { f.scale.y = .6 + Math.random() * .6 + (K('e') || K('Shift') ? .8 : 0); });
+    a.hands.forEach(h => h.userData.s && 0);
     a.hero.visible = !(a.inv > 0 && Math.floor(a.t * 12) % 2);
     // bosses
     const tw = a.blds.find(b => b.tower);
@@ -2186,7 +2219,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const col = lv === 6 ? '#f87171' : lv === 5 ? '#22d3ee' : '#e0f2fe';
       for (const spread of lv === 6 ? [-.12, 0, .12] : [0]) { const m = new T.Mesh(new T.SphereGeometry(lv >= 5 ? .9 : .6, 12, 10), new T.MeshBasicMaterial({ color: col })); m.position.copy(p); if (!spread) m.add(new T.PointLight(col, 30, 25)); a.sc.add(m);
         const dv = dir.clone().applyAxisAngle(new T.Vector3(0, 1, 0), spread); a.shots.push({ m, v: dv.multiplyScalar(220), life: 1.4, tgt: spread ? null : q && q.o }); } h.scale.setScalar(2.2); }
-    a.hands.forEach(h => h.scale.lerp(new T.Vector3(1, 1, 1), .2));
+    a.hands.forEach(h => h.scale.lerp(h.userData.s, .2));
     for (const s of [...a.shots]) { s.life -= dt; if (s.tgt && (targets.includes(s.tgt))) { const tp = new T.Vector3(s.tgt.x, s.tgt.y + (s.tgt === bo ? (bo.type === 'titan' ? 14 : 4) : 0), s.tgt.z), want = tp.sub(s.m.position).normalize().multiplyScalar(220); s.v.lerp(want, .15); }
       s.m.position.addScaledVector(s.v, dt); let hit = null;
       for (const o of targets) { const r = o === bo ? (bo.type === 'titan' ? 16 : 6) : 4, oy = o.y + (o === bo ? (bo.type === 'titan' ? 14 : 4) : 0); if (Math.hypot(o.x - s.m.position.x, oy - s.m.position.y, o.z - s.m.position.z) < r) { hit = o; break; } }
@@ -2240,11 +2273,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function arMenuShow() { const a = ar, lv = suitOf(a.d), su = SUITS[lv]; $g('arMenu').hidden = false; $g('arSuit').textContent = su[0]; $g('arSuit').style.color = su[2];
     $g('arStats').innerHTML = `❤️ ${HP[lv]} hearts · 🚀 speed ${SP[lv]} · 💥 damage ×${DMG[lv]} · ⭐ ${a.d.xp} XP${lv === 6 ? '<br>🔺 Nano repulsors fire 3 blasts at once!' : ''}`;
     const w = $g('arWear'); w.hidden = !a.d.nano; w.textContent = lv === 6 ? '🔁 Wear my normal suit' : '🔺 Wear NANOTECH'; }
-  function arSuitLook() { const a = ar, lv = suitOf(a.d), T = a.THREE; a.lvShown = lv; a.suitMat.color.set(SUITS[lv][2]); a.suitMat.emissive = new T.Color(lv === 6 ? '#450a0a' : lv === 5 ? '#0e7490' : '#000'); a.suitMat.metalness = lv === 6 ? 1 : .8; a.hp = HP[lv]; }
+  const ACCENT = ['#4b5563', '#d4d4d8', '#b91c1c', '#e5e7eb', '#eab308', '#f8fafc', '#d4a017'];
+  function arSuitLook() { const a = ar, lv = suitOf(a.d), T = a.THREE; a.lvShown = lv; a.suitMat.color.set(SUITS[lv][2]); a.gold.color.set(ACCENT[lv]); a.suitMat.roughness = lv === 0 ? .55 : .22; a.suitMat.emissive = new T.Color(lv === 6 ? '#450a0a' : lv === 5 ? '#0e7490' : '#000'); a.suitMat.metalness = lv === 6 ? 1 : .8; a.hp = HP[lv]; }
   $g('arGo').onclick = () => { if (!ar) return; ar.menu = false; $g('arMenu').hidden = true; pad(true); ar.msgT = 5; };
   $g('arWear').onclick = () => { if (!ar) return; ar.d.wearNano = suitOf(ar.d) !== 6; setJ('pika-armor', ar.d); arSuitLook(); arMenuShow(); };
   $g('arSecret').onclick = () => { if (!ar) return; const first = !ar.d.nano; ar.d.nano = true; ar.d.wearNano = true; setJ('pika-armor', ar.d); arSuitLook(); arMenuShow();
-    ar.build = 0; ar.parts.forEach(p => p.scale.setScalar(.001)); $g('arStats').innerHTML = (first ? '🛡️ SECRET HERO TEAM UNLOCK! ' : '') + '🔺 Nanotech is flowing over your body…<br>' + $g('arStats').innerHTML; };
+    ar.build = 0; ar.parts.forEach(p => p.scale.copy(p.userData.s).multiplyScalar(.001)); $g('arStats').innerHTML = (first ? '🛡️ SECRET HERO TEAM UNLOCK! ' : '') + '🔺 Nanotech is flowing over your body…<br>' + $g('arStats').innerHTML; };
   $g('arBack').addEventListener('click', () => $g('arMenu').hidden = true);
   function arStop() { $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
   cv.addEventListener('pointerdown', () => { if (ar) ar.mouse = true; }); addEventListener('pointerup', () => { if (ar) ar.mouse = false; });
