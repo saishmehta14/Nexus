@@ -567,7 +567,7 @@ body:not(.codeMode) #code{display:none}
     <div id="arBoss" hidden><h3>⚔️ Boss Arena · 20 bosses + 5 secret bosses</h3><div id="arBossGrid"></div><button type="button" id="arBossClose">✕ Close</button></div>
     <div id="arTeam" hidden><h3>🦸 Your hero team · pick up to 6 heroes to fly and fight beside you</h3><div id="arTeamGrid"></div><button type="button" id="arTeamClose">✕ Close</button></div>
     <div id="arWeap" hidden><h3>🗡️ Unlocked weapons · your best one is equipped, or click one to equip it</h3><div id="arWeapGrid"></div><button type="button" id="arWeapClose">✕ Close</button></div>
-    <div id="arDraw" hidden><h3>📐 Suit drawings</h3><img src="aegis.jpg" alt="Project Aegis poster: MK-01 to MK-10 exosuits" style="width:100%;max-width:1100px;border-radius:12px;display:block;margin:0 auto 12px"><div id="arDrawGrid"></div><button type="button" id="arDrawClose">✕ Close drawings</button></div>
+    <div id="arDraw" hidden><h3>📐 Suit drawings</h3><img src="aegis.jpg" alt="Project Aegis poster: MK-01 to MK-10 exosuits" style="width:100%;max-width:1100px;border-radius:12px;display:block;margin:0 auto 12px"><img src="heroes.jpg" alt="Project Aegis hero team poster: 13 heroes" style="width:100%;max-width:1100px;border-radius:12px;display:block;margin:0 auto 12px"><div id="arDrawGrid"></div><button type="button" id="arDrawClose">✕ Close drawings</button></div>
     <button type="button" id="arSecret" title="?" aria-label="Secret">🛡️</button>
   </div>
   <canvas id="gameCv"></canvas>
@@ -2229,7 +2229,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     person.visible = false; sc.add(person);
     sc.add(hero);
     const emojiTex = e => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '100px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); return new THREE.CanvasTexture(c); };
-    const TEX = { cat: emojiTex('🐱'), fire: emojiTex('🔥') };
+    const helpTex = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '78px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🙋', 64, 80);
+      g.font = 'bold 30px system-ui'; g.fillStyle = '#ef4444'; g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeText('HELP!', 64, 20); g.fillText('HELP!', 64, 20); return new THREE.CanvasTexture(c); };
+    const TEX = { cat: helpTex(), fire: emojiTex('🔥') };
     ar = { THREE, rd, sc, cam, d, blds, half, hero, person, extras, glow, city, ground, sun, hemi, winMat, legs, arms, suitMat, gold, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
       msg: '🦾 Welcome to Hero City! Space = repulsors · F = chest beam', msgT: 5, last: performance.now(), t: 0, boss: null, TEX, M, lvShown: lv0 };
     arSuitLook(); arApplyMap(ar);
@@ -2313,7 +2315,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       for (const o of [...targets]) { const dx = o.x - a.x, dz = o.z - a.z, along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx), oy = o.y + (o === bo ? 8 : 0); if (along > 0 && along < 260 && side < (o === bo ? 14 : 6) && Math.abs(oy - a.y) < 18) arHit(o, DMG[lv] * 5); } }
     if (a.beamObj) { a.beamObj.children[0].material.opacity = a.uni * 1.5; if (a.uni <= 0) { a.sc.remove(a.beamObj); a.beamObj = null; } }
     for (const it of [...a.items]) { const dist = Math.hypot(it.x - a.x, it.z - a.z, it.y - a.y);
-      if (it.type === 'cat' && dist < 7) { arKill(it); arXp(15, '🐱 Cat rescued'); arSpawn(); continue; }
+      if (it.type === 'cat' && dist < 7) { arKill(it); arXp(15, '🙋 Civilian rescued and flown to safety'); arSpawn(); continue; }
       if (it.type === 'fire') fireTick(it.obj, dt);
       if (it.type === 'drone') { it.obj.rotors.forEach((r, k) => r.rotation.y += (k % 2 ? 30 : -30) * dt);
         if (dist < 120 && dist > 18) { it.x += (a.x - it.x) / dist * 14 * dt; it.z += (a.z - it.z) / dist * 14 * dt; it.y += (a.y + 4 - it.y) / dist * 14 * dt; }
@@ -2709,6 +2711,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const t = new T.TextureLoader().load(SUITPIC(i)); t.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, alphaTest: .05 })); sp.scale.set(4, 8, 1); sp.position.set(x, 5.8, z); g.add(sp); g.cases.push({ sp, i });
       const c = document.createElement('canvas'); c.width = 256; c.height = 48; const cx2 = c.getContext('2d'); cx2.font = 'bold 26px system-ui'; cx2.textAlign = 'center'; cx2.fillStyle = '#fff'; cx2.fillText(su[0].replace(/^MK-\d+ /, ''), 128, 34);
       const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(6, 1.1, 1); lab.position.set(x, 10.6, z); g.add(lab); });
+    // hero team poster on the right wall
+    { const ht = new T.TextureLoader().load('heroes.jpg'); ht.colorSpace = T.SRGBColorSpace; const hp = add(new T.PlaneGeometry(64, 40.6), new T.MeshBasicMaterial({ map: ht }), -64.4, 22, 0); hp.rotation.y = Math.PI / 2; }
     // weapon trophy wall on the left
     g.trophy = new T.Mesh(new T.PlaneGeometry(60, 30), new T.MeshBasicMaterial({ transparent: true })); g.trophy.position.set(64.4, 22, 0); g.trophy.rotation.y = -Math.PI / 2; g.add(g.trophy);
     a.sc.add(g); a.towerG = g;
