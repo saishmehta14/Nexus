@@ -565,7 +565,7 @@ body:not(.codeMode) #code{display:none}
     <div id="arPick" class="arPick"></div>
     <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arBossBtn">⚔️ Boss Arena</button><button type="button" id="arWeapBtn">🗡️ Unlocked weapons</button><button type="button" id="arTeamBtn">🦸 Hero team</button><button type="button" id="arMapBtn">🗺️ Map</button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
     <div id="arBoss" hidden><h3>⚔️ Boss Arena · 20 bosses + 5 secret bosses</h3><div id="arBossGrid"></div><button type="button" id="arBossClose">✕ Close</button></div>
-    <div id="arTeam" hidden><h3>🦸 Your hero team · pick up to 6 heroes to fly and fight beside you</h3><div id="arTeamGrid"></div><button type="button" id="arTeamClose">✕ Close</button></div>
+    <div id="arTeam" hidden><h3>🦸 Your hero team · pick up to 6 heroes to fly and fight beside you</h3><img src="heroes.jpg" alt="Project Aegis original hero ensemble" style="width:100%;max-width:1000px;border-radius:12px;display:block;margin:0 auto 10px"><div id="arTeamGrid"></div><button type="button" id="arTeamClose">✕ Close</button></div>
     <div id="arWeap" hidden><h3>🗡️ Unlocked weapons · your best one is equipped, or click one to equip it</h3><div id="arWeapGrid"></div><button type="button" id="arWeapClose">✕ Close</button></div>
     <div id="arDraw" hidden><h3>📐 Suit drawings</h3><img src="aegis.jpg" alt="Project Aegis poster: MK-01 to MK-10 exosuits" style="width:100%;max-width:1100px;border-radius:12px;display:block;margin:0 auto 12px"><img src="heroes.jpg" alt="Project Aegis hero team poster: 13 heroes" style="width:100%;max-width:1100px;border-radius:12px;display:block;margin:0 auto 12px"><div id="arDrawGrid"></div><button type="button" id="arDrawClose">✕ Close drawings</button></div>
     <button type="button" id="arSecret" title="?" aria-label="Secret">🛡️</button>
@@ -2418,10 +2418,13 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     a.shadowM.visible = false; a.shadowM.position.set(a.sprite.position.x, (a.inArena ? .02 : .05), a.sprite.position.z); const sh = Math.max(.3, 1 - a.hero.position.y / 60); a.shadowM.scale.setScalar(sh * w / 3); a.shadowM.material.opacity = .35 * sh;
   }
   // The hero team (original heroes) that arrives to fight the Necromancer with you
-  const ALLIES = [['🛡️', 'Liberty Vanguard', '#2563eb', 'throws his star shield'], ['⚡', 'Storm Sovereign', '#facc15', 'calls down lightning'], ['💚', 'Gamma Colossus', '#16a34a', 'SMASHES'],
-    ['🕷️', 'Shadow Viper', '#111827', 'strikes with venom stingers'], ['🏹', 'Phantom Arrow', '#7c3aed', 'fires an exploding arrow'], ['🌀', 'Arcane Sentinel', '#f97316', 'casts a magic shield-spell'],
-    ['🕸️', 'Silk Phantom', '#dc2626', 'webs him up'], ['🐾', 'Obsidian Fang', '#1f2937', 'slashes with vibranium-black claws'], ['💠', 'Quantum Specter', '#22d3ee', 'phases through and zaps'],
-    ['🔮', 'Chaos Empress', '#e11d48', 'blasts chaos magic'], ['🌟', 'Nova Ascendant', '#f59e0b', 'fires a cosmic beam'], ['🐜', 'Microshift', '#b91c1c', 'shrinks and kicks'], ['🦅', 'Sky Talon', '#64748b', 'dive-bombs from the sky']];
+  // Your hero team from your Project Aegis "Original Hero Ensemble" poster: [emoji, name, color, attack, picture]
+  const ALLIES = [['⚡', 'Stormforged', '#38bdf8', 'calls down lightning', 'stormforged'], ['🛡️', 'Liberty Vanguard', '#1e40af', 'throws the star shield', 'liberty'],
+    ['🟣', 'Night Cipher', '#7c3aed', 'strikes from the shadows', 'nightcipher'], ['🏹', 'Phantom Arrow', '#22c55e', 'fires a glowing arrow', 'phantom'],
+    ['🐾', 'Obsidian Lynx', '#d97706', 'slashes with golden claws', 'lynx'], ['🔶', 'Micron', '#f97316', 'shrinks and swarms the enemy', 'micron'],
+    ['🦋', 'Vespara', '#2dd4bf', 'zaps with bio-stingers', 'vespara'], ['🌟', 'Astral Weaver', '#eab308', 'opens a mystic portal', 'astral'],
+    ['🧵', 'Silk Runner', '#fde68a', 'ties them up with filament', 'silk'], ['🦅', 'Sky Talon', '#84cc16', 'dive-bombs from the sky', 'skytalon'],
+    ['🔫', 'Bastion', '#f59e0b', 'fires heavy shoulder cannons', 'bastion']];
   // ===== Your hero team: they fly beside you everywhere and fight with you =====
   function arHeroModel(k) {
     const a = ar, T = a.THREE, [em, name, col] = ALLIES[k], g = new T.Group();
@@ -2501,10 +2504,17 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     x.strokeText(em + ' ' + name, 256, 64); x.fillText(em + ' ' + name, 256, 64); const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(6 / s, 1.1 / s, 1); lab.position.y = 7.9; g.add(lab);
     a.sc.add(g); return g;
   }
-  const squadOf = d => d.squad || [0, 1, 2, 5];
+  function arHeroPic(k) {
+    const a = ar, T = a.THREE, al = ALLIES[k], g = new T.Group(), t = new T.TextureLoader().load(`heroes/${al[4]}.png`, tx => { sp.scale.set(7.5 * tx.image.width / tx.image.height, 7.5, 1); }); t.colorSpace = T.SRGBColorSpace;
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, alphaTest: .05 })); sp.scale.set(5, 7.5, 1); sp.position.y = 4; g.add(sp);
+    const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.font = 'bold 46px system-ui'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.fillStyle = '#fff';
+    x.strokeText(al[0] + ' ' + al[1], 256, 64); x.fillText(al[0] + ' ' + al[1], 256, 64); const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(6, 1.1, 1); lab.position.y = 8.6; g.add(lab);
+    const jet = fireFX(a, .45, true); jet.position.y = .2; g.add(jet); g.jet = jet; a.sc.add(g); return g;
+  }
+  const squadOf = d => (d.squad || [0, 1, 3, 10]).filter(k => k < ALLIES.length);
   function arSquadEnsure(a) {
     const want = squadOf(a.d).join(','); if (a.allyKey === want) return; (a.allies || []).forEach(h => a.sc.remove(h.obj)); a.allyKey = want;
-    a.allies = squadOf(a.d).map((k, n) => ({ al: ALLIES[k], obj: arHeroModel(k), slot: n, cd: 1 + Math.random() * 2, x: a.x, y: a.y, z: a.z }));
+    a.allies = squadOf(a.d).map((k, n) => ({ al: ALLIES[k], obj: arHeroPic(k), slot: n, cd: 1 + Math.random() * 2, x: a.x, y: a.y, z: a.z }));
   }
   function arSquad(a, dt) {
     arSquadEnsure(a); const T = a.THREE, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), rx = Math.cos(a.yaw), rz = -Math.sin(a.yaw), n = a.allies.length;
@@ -2512,7 +2522,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     a.allies.forEach((h, i) => {
       // flying formation beside and behind you
       const side = (i % 2 ? 1 : -1) * (10 + Math.floor(i / 2) * 7), back = Math.floor(i / 2) * 4 - 2, tx = a.x + rx * side - fx * back, tz = a.z + rz * side - fz * back, ty = Math.max(1, a.y + Math.sin(a.t * 2 + i) * 1.2);
-      h.x += (tx - h.x) * Math.min(1, dt * 3); h.y += (ty - h.y) * Math.min(1, dt * 3); h.z += (tz - h.z) * Math.min(1, dt * 3); h.obj.position.set(h.x, h.y, h.z); h.obj.rotation.y = a.yaw;
+      h.x += (tx - h.x) * Math.min(1, dt * 3); h.y += (ty - h.y) * Math.min(1, dt * 3); h.z += (tz - h.z) * Math.min(1, dt * 3); h.obj.position.set(h.x, h.y, h.z); if (h.obj.jet) fireTick(h.obj.jet, dt);
       h.obj.visible = !a.walk && !a.menu;
       h.cd -= dt; if (h.cd > 0 || a.walk || a.menu) return;
       const tgt = a.boss && Math.hypot(a.boss.x - h.x, a.boss.z - h.z) < 260 ? a.boss : foes.filter(o => o !== a.boss).map(o => [o, Math.hypot(o.x - h.x, o.y - h.y, o.z - h.z)]).filter(q => q[1] < 140).sort((p, q) => p[1] - q[1]).map(q => q[0])[0];
@@ -2526,7 +2536,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function arAllies(a, bo, dt, start) { if (bo && a.boss === bo && bo.hp <= 0) arHit(bo, 0); }
   function arSquadMenu() {
     const d = arLoad(), sq = squadOf(d);
-    $g('arTeamGrid').innerHTML = ALLIES.map((al, k) => `<button type="button" class="bcard${sq.includes(k) ? ' done' : ''}" data-h="${k}" style="border-color:${al[2]}"><span>${al[0]} ${al[1]}</span><small>${al[3]}</small><i>${sq.includes(k) ? '✅ In your squad' : '➕ Add to squad'}</i></button>`).join('');
+    $g('arTeamGrid').innerHTML = ALLIES.map((al, k) => `<button type="button" class="bcard${sq.includes(k) ? ' done' : ''}" data-h="${k}" style="border-color:${al[2]}"><img src="heroes/${al[4]}.png" alt="" style="height:110px;object-fit:contain"><span>${al[0]} ${al[1]}</span><small>${al[3]}</small><i>${sq.includes(k) ? '✅ In your squad' : '➕ Add to squad'}</i></button>`).join('');
     $g('arTeam').hidden = false;
     for (const b of document.querySelectorAll('#arTeamGrid .bcard')) b.onclick = () => { const dd = arLoad(); let q = squadOf(dd).slice(); const k = +b.dataset.h;
       q = q.includes(k) ? q.filter(x => x !== k) : q.length >= 6 ? (q.shift(), [...q, k]) : [...q, k]; dd.squad = q; setJ('pika-armor', dd); if (ar) ar.d.squad = q; arSquadMenu(); };
@@ -2763,7 +2773,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const c = document.createElement('canvas'); c.width = 256; c.height = 48; const cx2 = c.getContext('2d'); cx2.font = 'bold 26px system-ui'; cx2.textAlign = 'center'; cx2.fillStyle = '#fff'; cx2.fillText(su[0].replace(/^MK-\d+ /, ''), 128, 34);
       const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(6, 1.1, 1); lab.position.set(x, 10.6, z); g.add(lab); });
     // hero team poster on the right wall
-    { const ht = new T.TextureLoader().load('heroes.jpg'); ht.colorSpace = T.SRGBColorSpace; const hp = add(new T.PlaneGeometry(64, 40.6), new T.MeshBasicMaterial({ map: ht }), -64.4, 22, 0); hp.rotation.y = Math.PI / 2; }
+    { const ht = new T.TextureLoader().load('heroes.jpg'); ht.colorSpace = T.SRGBColorSpace; const hp = add(new T.PlaneGeometry(64, 36), new T.MeshBasicMaterial({ map: ht }), -64.4, 22, 0); hp.rotation.y = Math.PI / 2; }
     // weapon trophy wall on the left
     g.trophy = new T.Mesh(new T.PlaneGeometry(60, 30), new T.MeshBasicMaterial({ transparent: true })); g.trophy.position.set(64.4, 22, 0); g.trophy.rotation.y = -Math.PI / 2; g.add(g.trophy);
     a.sc.add(g); a.towerG = g;
