@@ -563,7 +563,7 @@ body:not(.codeMode) #code{display:none}
     <p id="arSuit" class="arSuit"></p>
     <p id="arStats"></p>
     <div id="arPick" class="arPick"></div>
-    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arBossBtn">⚔️ Boss Arena</button><button type="button" id="arWeapBtn">🗡️ Unlocked weapons</button><button type="button" id="arTeamBtn">🦸 Hero team</button><button type="button" id="arMapBtn">🗺️ Map</button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
+    <div class="mbtns"><button type="button" id="arFreeBtn" style="border-color:#22c55e">🕹️ Free Roam (prototype)</button><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arBossBtn">⚔️ Boss Arena</button><button type="button" id="arWeapBtn">🗡️ Unlocked weapons</button><button type="button" id="arTeamBtn">🦸 Hero team</button><button type="button" id="arMapBtn">🗺️ Map</button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
     <div id="arBoss" hidden><h3>⚔️ Boss Arena · 20 bosses + 5 secret bosses</h3><div id="arBossGrid"></div><button type="button" id="arBossClose">✕ Close</button></div>
     <div id="arTeam" hidden><h3>🦸 Your hero team · pick up to 6 heroes to fly and fight beside you</h3><img src="heroes.jpg" alt="Project Aegis original hero ensemble" style="width:100%;max-width:1000px;border-radius:12px;display:block;margin:0 auto 10px"><div id="arTeamGrid"></div><button type="button" id="arTeamClose">✕ Close</button></div>
     <div id="arWeap" hidden><h3>🗡️ Unlocked weapons · your best one is equipped, or click one to equip it</h3><div id="arWeapGrid"></div><button type="button" id="arWeapClose">✕ Close</button></div>
@@ -2276,6 +2276,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       if (a.build != null) { a.build += dt; a.parts.forEach((p, k) => p.scale.copy(p.userData.s).multiplyScalar(Math.min(1, Math.max(.001, (a.build * 3 - k * .06))))); if (a.build > 4) a.build = null; }
       a.flames.forEach(f => f.scale.y = f.userData.s.y * (.6 + Math.random() * .5)); arSprite(a, 'front', a.build != null ? Math.min(1, a.build / 1.5) : 1); a.cam.position.set(hx - 9, 6, hz - 9); a.cam.lookAt(hx, 3.8, hz); a.rd.render(a.sc, a.cam); cx.clearRect(0, 0, W, H);
       $g('gLevel').textContent = '🦾 Armor Up: Hero City'; $g('gScore').textContent = ''; $g('gLives').textContent = ''; raf = requestAnimationFrame(arLoop); return; }
+    if (a.fr) { $g('arHud').hidden = true; frLoop(a, dt); raf = requestAnimationFrame(arLoop); return; }
     if (a.walk) { arWalk(a, dt); raf = requestAnimationFrame(arLoop); return; }
     a.slowT = Math.max(0, (a.slowT || 0) - dt); const lv = suitOf(a.d), sp = SP[lv] * (a.throttle ?? .6) * (a.slowT > 0 ? .45 : 1), K = k => keys[k];
     if (lv !== a.lvShown) { const h = a.hp; arSuitLook(); a.hp = Math.max(h, a.hp); }
@@ -2797,6 +2798,134 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   $g('arMagicBtn').onclick = arMagic; $g('arTowerBtn').onclick = arTowerToggle;
   addEventListener('keydown', e => { if (ar && (e.key === 'g' || e.key === 'G') && !e.repeat) arMagic(); });
+  /* ===== FREE ROAM (Phase 1 prototype): third-person controller, physics, flight, climbing, grapple and web swinging ===== */
+  // move: 'fly' can fly, 'swing' web swing, 'grapple' grapple line, 'climb' climbs walls; q = special ability (or null = not built yet)
+  const FR = [
+    { n: 'MK-10 Crimson Ascendant', pic: 'suits/mk10_back.png', run: 15, fly: 70, move: ['fly'], q: 'Energy burst' },
+    { n: 'Stormforged', pic: 'heroes/stormforged.png', run: 13, fly: 50, move: ['fly'], q: 'Thunder slam' },
+    { n: 'Liberty Vanguard', pic: 'heroes/liberty.png', run: 17, jump: 20, move: ['climb'], q: null },
+    { n: 'Night Cipher', pic: 'heroes/nightcipher.png', run: 16, move: ['climb', 'grapple'], q: 'Stealth camouflage' },
+    { n: 'Phantom Arrow', pic: 'heroes/phantom.png', run: 15, move: ['grapple'], q: null },
+    { n: 'Obsidian Lynx', pic: 'heroes/lynx.png', run: 24, jump: 22, move: ['climb'], q: 'Pounce dash' },
+    { n: 'Micron', pic: 'heroes/micron.png', run: 14, move: [], q: 'Shrink / grow' },
+    { n: 'Vespara', pic: 'heroes/vespara.png', run: 13, fly: 45, move: ['fly'], q: null },
+    { n: 'Astral Weaver', pic: 'heroes/astral.png', run: 12, fly: 35, move: ['fly'], q: 'Blink teleport' },
+    { n: 'Silk Runner', pic: 'heroes/silk.png', run: 17, jump: 19, move: ['swing', 'climb'], q: null },
+    { n: 'Sky Talon', pic: 'heroes/skytalon.png', run: 14, fly: 60, move: ['fly'], q: null },
+    { n: 'Bastion', pic: 'heroes/bastion.png', run: 11, fly: 38, move: ['fly'], q: 'Jet stomp' }];
+  const frTex = {};
+  function frStart() {
+    const a = ar; if (!a) return; const T = a.THREE; $g('arMenu').hidden = true; a.menu = false; a.walk = false; a.fr = true; pad(true);
+    a.person.visible = false; a.hero.visible = false; if (a.sprite) a.sprite.visible = false; (a.allies || []).forEach(h => h.obj.visible = false);
+    const tw = a.blds.find(t => t.tower); a.p = { x: tw.x - 9, y: 0, z: tw.z - 9, vx: 0, vy: 0, vz: 0, ground: true, mode: 'walk', scale: 1 };
+    a.fh = a.fh || 0; a.camYaw = Math.PI / 4; a.camPitch = .25; a.camDist = 14; a.lastSpace = 0;
+    if (!a.frSprite) { a.frSprite = new T.Sprite(new T.SpriteMaterial({ transparent: true, alphaTest: .05 })); a.sc.add(a.frSprite);
+      a.web = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: '#f8fafc' })); a.sc.add(a.web); }
+    frSetHero(a, a.fh); a.msg = '🕹️ FREE ROAM · click the game to look around with the mouse · Tab = switch hero'; a.msgT = 6;
+  }
+  function frSetHero(a, i) {
+    const T = a.THREE, h = FR[i]; a.fh = i; a.p.scale = 1; a.p.mode = a.p.ground ? 'walk' : 'fall'; a.stealth = false;
+    if (!frTex[h.pic]) { const t = new T.TextureLoader().load(h.pic); t.colorSpace = T.SRGBColorSpace; frTex[h.pic] = t; }
+    a.frSprite.material.map = frTex[h.pic]; a.frSprite.material.needsUpdate = true; a.msg = `🦸 Now playing: ${h.n}`; a.msgT = 2;
+  }
+  // first point along a ray that is inside a building (webs and grapples only stick to real buildings)
+  function frRayBuilding(a, o, d, max) { for (let t = 3; t < max; t += 1.5) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t; if (y < 0) return null;
+      const b = a.blds.find(b => x > b.x && x < b.x + b.w && z > b.z && z < b.z + b.w && y < b.h); if (b) return { x, y, z }; } return null; }
+  function frLoop(a, dt) {
+    const T = a.THREE, P = a.p, H = FR[a.fh], K = k => keys[k], can = m => H.move.includes(m), sc = P.scale;
+    // camera-relative input
+    const fwd = { x: Math.sin(a.camYaw), z: Math.cos(a.camYaw) }, right = { x: Math.cos(a.camYaw), z: -Math.sin(a.camYaw) };
+    const ix = (K('d') || K('ArrowRight') ? -1 : 0) + (K('a') || K('ArrowLeft') ? 1 : 0), iz = (K('w') || K('ArrowUp') ? 1 : 0) - (K('s') || K('ArrowDown') ? 1 : 0);
+    let mx = fwd.x * iz + right.x * ix, mz = fwd.z * iz + right.z * ix; const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml; const moving = iz || ix;
+    const sprint = K('Shift'), px = P.x, py = P.y, pz = P.z;
+    // web swing / grapple (hold E)
+    if (K('e') && !a.eHeld && (can('swing') || can('grapple'))) { a.eHeld = true; const o = { x: P.x, y: P.y + 4 * sc, z: P.z }, R = can('swing') ? 110 : 130;
+      // try forward-up first, then flatter, then to the left and right: webs only attach to real buildings
+      const tries = [[0, .55], [0, .3], [0, .8], [.6, .45], [-.6, .45], [1.1, .4], [-1.1, .4]]; let hit = null;
+      for (const [turn, up] of tries) { const yaw = a.camYaw + turn, d = new T.Vector3(Math.sin(yaw), up, Math.cos(yaw)).normalize(); hit = frRayBuilding(a, o, d, R); if (hit) break; }
+      if (hit) { a.anchor = hit; a.rope = Math.hypot(hit.x - P.x, hit.y - P.y - 4, hit.z - P.z); P.mode = can('swing') ? 'swing' : 'zip'; P.ground = false; } else { a.msg = '🕸️ Nothing to attach to: aim at a building!'; a.msgT = 1.2; } }
+    if (!K('e')) { a.eHeld = false; if (P.mode === 'swing') { P.mode = 'fall'; a.anchor = null; } }
+    if (P.mode === 'fly') {
+      const sp = H.fly * (sprint ? 1.8 : 1) * sc; const up = (K(' ') ? 1 : 0) - (K('Control') ? 1 : 0);
+      const tvx = mx * sp, tvz = mz * sp, tvy = up * sp * .6 + (iz ? Math.sin(-a.camPitch + .25) * sp * iz * .5 : 0);
+      P.vx += (tvx - P.vx) * Math.min(1, dt * 3); P.vy += (tvy - P.vy) * Math.min(1, dt * 3); P.vz += (tvz - P.vz) * Math.min(1, dt * 3);
+    } else if (P.mode === 'swing') {
+      P.vy -= 40 * dt; P.vx += mx * 14 * dt; P.vz += mz * 14 * dt;   // gravity plus a little steering
+    } else if (P.mode === 'zip') {
+      const dx = a.anchor.x - P.x, dy = a.anchor.y - P.y, dz = a.anchor.z - P.z, d = Math.hypot(dx, dy, dz); P.vx = dx / d * 70; P.vy = dy / d * 70; P.vz = dz / d * 70;
+      if (d < 4) { P.mode = 'fall'; P.vy = 14; P.vx *= .2; P.vz *= .2; a.anchor = null; }
+    } else {
+      const sp = H.run * (sprint ? 1.7 : 1) * (sc < 1 ? .6 : sc > 1 ? 1.4 : 1); const acc = P.ground ? 10 : 2.5;
+      P.vx += (mx * sp * (moving ? 1 : 0) - P.vx) * Math.min(1, dt * acc); P.vz += (mz * sp * (moving ? 1 : 0) - P.vz) * Math.min(1, dt * acc);
+      P.vy -= 40 * dt; if (P.vy < -70) P.vy = -70;
+    }
+    P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt;
+    // rope constraint: you swing like a pendulum around the web anchor
+    if (P.mode === 'swing') { const dx = P.x - a.anchor.x, dy = P.y + 4 - a.anchor.y, dz = P.z - a.anchor.z, d = Math.hypot(dx, dy, dz);
+      if (d > a.rope) { const nx = dx / d, ny = dy / d, nz = dz / d; P.x = a.anchor.x + nx * a.rope; P.y = a.anchor.y + ny * a.rope - 4; P.z = a.anchor.z + nz * a.rope; const vr = P.vx * nx + P.vy * ny + P.vz * nz; if (vr > 0) { P.vx -= vr * nx; P.vy -= vr * ny; P.vz -= vr * nz; } } }
+    // collisions: land on rooftops, never pass through walls, climb if you can
+    P.ground = false; a.climbing = false;
+    for (const b of a.blds) { if (P.x > b.x - .8 && P.x < b.x + b.w + .8 && P.z > b.z - .8 && P.z < b.z + b.w + .8) {
+      if (py >= b.h - .05 && P.y <= b.h) { P.y = b.h; if (P.vy < 0) { if (P.vy < -45 && H.n === 'Bastion') { a.msg = '💥 HEAVY LANDING!'; a.msgT = 1; } P.vy = 0; } P.ground = true; }
+      else if (P.y < b.h) { // hit a wall
+        const inX = px > b.x - .8 && px < b.x + b.w + .8, inZ = pz > b.z - .8 && pz < b.z + b.w + .8; if (!inX) { P.x = px; P.vx = 0; } if (!inZ) { P.z = pz; P.vz = 0; } if (inX && inZ) { P.x = px; P.z = pz; }
+        if (can('climb') && iz > 0 && P.mode !== 'fly') { a.climbing = true; P.vy = 14; P.y = Math.min(b.h, py + 14 * dt); } } } }
+    if (P.y <= 0) { P.y = 0; if (P.vy < 0) P.vy = 0; P.ground = true; }
+    if (P.ground && P.mode !== 'fly') { if (P.mode === 'fall' || P.mode === 'swing' || P.mode === 'zip') P.mode = 'walk'; a.anchor = null; }
+    if (!P.ground && P.mode === 'walk') P.mode = 'fall';
+    const lim = a.half + 120; P.x = Math.max(-lim, Math.min(lim, P.x)); P.z = Math.max(-lim, Math.min(lim, P.z)); P.y = Math.min(P.y, 400);
+    // the player picture: leans with speed, bobs while running, squashes on landing
+    const spd = Math.hypot(P.vx, P.vz), img = a.frSprite.material.map && a.frSprite.material.map.image, h = 7.5 * sc, w = img && img.width ? h * img.width / img.height : h * .5;
+    const bob = P.ground && spd > 1 ? Math.abs(Math.sin(a.t * spd * .5)) * .35 : 0;
+    a.frSprite.scale.set(w, h, 1); a.frSprite.position.set(P.x, P.y + h / 2 + bob, P.z); a.frSprite.material.rotation = Math.max(-.35, Math.min(.35, (P.vx * right.x + P.vz * right.z) * -.01 * (P.mode === 'fly' || P.mode === 'swing' ? 2 : 1)));
+    a.frSprite.material.opacity = a.stealth ? .25 : 1; a.frSprite.visible = !(a.camDist < 2);
+    // web line
+    a.web.visible = !!a.anchor; if (a.anchor) a.web.geometry.setFromPoints([new T.Vector3(P.x, P.y + 5 * sc, P.z), new T.Vector3(a.anchor.x, a.anchor.y, a.anchor.z)]);
+    // world: fires keep burning, drones hover
+    for (const it of a.items) { if (it.type === 'fire') fireTick(it.obj, dt); if (it.type === 'drone') it.obj.rotors.forEach(r => r.rotation.y += 30 * dt);
+      if (it.type === 'cat' && Math.hypot(it.x - P.x, it.y - P.y - 3, it.z - P.z) < 6) { arKill(it); arXp(15, '🙋 Civilian rescued'); arSpawn(); break; } }
+    // camera orbits behind you (mouse), pulls in if a building is in the way
+    const cd = a.camDist, cy = Math.cos(a.camPitch), want = new T.Vector3(P.x - Math.sin(a.camYaw) * cd * cy, P.y + 4 * sc + Math.sin(a.camPitch) * cd, P.z - Math.cos(a.camYaw) * cd * cy);
+    for (let k = 1; k > .1; k -= .1) { const v = new T.Vector3(P.x + (want.x - P.x) * k, P.y + 4 * sc + (want.y - P.y - 4 * sc) * k, P.z + (want.z - P.z) * k); if (!a.blds.some(b => v.x > b.x && v.x < b.x + b.w && v.z > b.z && v.z < b.z + b.w && v.y < b.h)) { want.copy(v); break; } }
+    a.cam.position.lerp(want, cd < 2 ? 1 : .25); a.cam.lookAt(P.x + Math.sin(a.camYaw) * 10, P.y + 4 * sc + (cd < 2 ? -Math.sin(a.camPitch) * 10 : 1), P.z + Math.cos(a.camYaw) * 10);
+    a.cam.fov = 65 + Math.min(20, Math.hypot(P.vx, P.vy, P.vz) * .15); a.cam.updateProjectionMatrix(); a.rd.render(a.sc, a.cam);
+    // HUD
+    cx.clearRect(0, 0, W, H_()); a.msgT -= dt; cx.strokeStyle = '#e0f2fe'; cx.lineWidth = 2; cx.beginPath(); cx.arc(W / 2, H_() / 2, 6, 0, 7); cx.stroke();
+    cx.fillStyle = 'rgba(2,6,23,.7)'; cx.fillRect(10, H_() - 120, 470, 110); cx.strokeStyle = '#64748b'; cx.strokeRect(10, H_() - 120, 470, 110);
+    cx.fillStyle = '#fde68a'; cx.font = 'bold 18px system-ui'; cx.fillText(`🦸 ${H.n}`, 22, H_() - 94); cx.fillStyle = '#e2e8f0'; cx.font = '13px system-ui';
+    cx.fillText(`Mode: ${a.climbing ? 'CLIMBING' : P.mode.toUpperCase()} · speed ${Math.round(Math.hypot(P.vx, P.vy, P.vz))} · altitude ${Math.round(P.y)} m${sc !== 1 ? ' · size ×' + sc : ''}${a.stealth ? ' · 👻 STEALTH' : ''}`, 22, H_() - 72);
+    const tips = ['WASD move · Mouse look · Space jump · Shift sprint · V camera · Tab hero · H HQ'];
+    tips.push([can('fly') ? 'Double-tap Space: fly · Ctrl: descend' : '', can('swing') ? 'Hold E: web swing (aim at a building)' : '', can('grapple') ? 'E: grappling line to a building' : '', can('climb') ? 'Run into a wall: climb' : '', 'LMB: attack', `Q: ${H.q || '(not built yet)'}`].filter(Boolean).join(' · '));
+    tips.forEach((t, i) => cx.fillText(t, 22, H_() - 48 + i * 20));
+    if (a.msgT > 0) { cx.font = 'bold 20px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const tw2 = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - tw2 / 2, H_() * .14, tw2, 36); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H_() * .14 + 25); cx.textAlign = 'start'; }
+    $g('gLevel').textContent = '🕹️ Free Roam (prototype)'; $g('gScore').textContent = `XP ${a.d.xp}`; $g('gLives').textContent = '';
+  }
+  const H_ = () => H;
+  function frAttack(a) { const T = a.THREE, P = a.p, f = new T.Vector3(Math.sin(a.camYaw), -Math.sin(a.camPitch) * .4, Math.cos(a.camYaw)).normalize();
+    const tgt = a.items.filter(i => i.type !== 'cat').map(o => { const v = new T.Vector3(o.x - P.x, o.y - P.y - 4, o.z - P.z), d = v.length(); return { o, d, dot: v.normalize().dot(f) }; }).filter(q => q.dot > .9 && q.d < 160).sort((u, v) => u.d - v.d)[0];
+    const end = tgt ? new T.Vector3(tgt.o.x, tgt.o.y, tgt.o.z) : new T.Vector3(P.x + f.x * 80, P.y + 4 + f.y * 80, P.z + f.z * 80);
+    const L = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(P.x, P.y + 4 * P.scale, P.z), end]), new T.LineBasicMaterial({ color: '#fde047' })); a.sc.add(L); setTimeout(() => a.sc.remove(L), 120);
+    if (tgt) arHit(tgt.o, 2); }
+  addEventListener('keydown', e => { const a = ar; if (!a || !a.fr) return; const P = a.p, H = FR[a.fh];
+    if (e.key === 'Tab') { e.preventDefault(); frSetHero(a, (a.fh + 1) % FR.length); }
+    if (e.key === ' ' && !e.repeat) { e.preventDefault(); const now = performance.now();
+      if (H.move.includes('fly') && now - a.lastSpace < 320) { P.mode = P.mode === 'fly' ? 'fall' : 'fly'; a.msg = P.mode === 'fly' ? '🚀 Flight ON (double-tap Space to land)' : '🪂 Flight OFF'; a.msgT = 1.5; }
+      else if (P.ground && P.mode !== 'fly') { P.vy = (H.jump || 17) * (P.scale > 1 ? 1.3 : 1); P.ground = false; P.mode = 'fall'; }
+      else if (a.climbing) { P.vy = 18; P.vx = -Math.sin(a.camYaw) * 12; P.vz = -Math.cos(a.camYaw) * 12; }
+      a.lastSpace = now; }
+    if (e.key === 'v' || e.key === 'V') a.camDist = a.camDist > 2 ? 1 : 14;
+    if (e.key === 'h' || e.key === 'H') { const tw = a.blds.find(t => t.tower); Object.assign(P, { x: tw.x - 9, y: 0, z: tw.z - 9, vx: 0, vy: 0, vz: 0, mode: 'walk' }); a.anchor = null; a.msg = '🏢 Back at AEGIS HQ (the Hero Tower)'; a.msgT = 2; }
+    if ((e.key === 'q' || e.key === 'Q') && !e.repeat) { const f = { x: Math.sin(a.camYaw), z: Math.cos(a.camYaw) };
+      if (H.n === 'Micron') { P.scale = P.scale === 1 ? .3 : P.scale < 1 ? 2.5 : 1; a.msg = P.scale < 1 ? '🐜 SHRUNK!' : P.scale > 1 ? '🗿 GIANT!' : '🧍 Normal size'; a.msgT = 1.5; }
+      else if (H.n === 'Astral Weaver') { P.x += f.x * 30; P.z += f.z * 30; a.msg = '🌀 Blink!'; a.msgT = 1; }
+      else if (H.n === 'Night Cipher') { a.stealth = !a.stealth; a.msg = a.stealth ? '👻 Stealth camouflage ON' : 'Stealth OFF'; a.msgT = 1.5; }
+      else if (H.n === 'Obsidian Lynx') { P.vx = f.x * 80; P.vz = f.z * 80; P.vy = 8; a.msg = '🐾 POUNCE!'; a.msgT = 1; }
+      else if (H.n === 'Bastion' || H.n === 'Stormforged') { P.vy = -60; P.mode = 'fall'; a.msg = H.n === 'Bastion' ? '💥 JET STOMP!' : '⚡ THUNDER SLAM!'; a.msgT = 1.2; for (const it of [...a.items]) if (it.type !== 'cat' && Math.hypot(it.x - P.x, it.z - P.z) < 40) arHit(it, 5); }
+      else if (H.n === 'MK-10 Crimson Ascendant') { for (const it of [...a.items]) if (it.type !== 'cat' && Math.hypot(it.x - P.x, it.y - P.y, it.z - P.z) < 60) arHit(it, 5); a.msg = '💥 Energy burst!'; a.msgT = 1; }
+      else { a.msg = `Q for ${H.n} is not built yet (Phase 2)`; a.msgT = 2; } } });
+  addEventListener('mousemove', e => { const a = ar; if (!a || !a.fr || document.pointerLockElement !== cv) return; a.camYaw -= e.movementX * .003; a.camPitch = Math.max(-.6, Math.min(1.2, a.camPitch + e.movementY * .003)); });
+  cv.addEventListener('mousedown', e => { const a = ar; if (!a || !a.fr) return; if (document.pointerLockElement !== cv) { cv.requestPointerLock?.(); return; } if (e.button === 0) frAttack(a); });
+  $g('arFreeBtn').onclick = frStart;
   function arWalk(a, dt) {
     $g('arHud').hidden = true;
     const T = a.THREE, K = k => keys[k], f = a.introFire, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
@@ -2828,7 +2957,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     a.msgT -= dt; if (a.msgT > 0) { cx.font = 'bold 22px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const w = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - w / 2, H * .16, w, 38); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H * .16 + 27); cx.textAlign = 'start'; }
     $g('gLevel').textContent = '🚶 On foot'; $g('gScore').textContent = ''; $g('gLives').textContent = a.suitT == null ? '↑ ↓ walk · ← → turn · reach the fire, then Space or click to suit up' : '';
   }
-  function arStop() { $g('arHud').hidden = true; $g('arTeam').hidden = true; $g('arDraw').hidden = true; $g('arBoss').hidden = true; $g('arWeap').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
+  function arStop() { if (document.pointerLockElement) document.exitPointerLock(); $g('arHud').hidden = true; $g('arTeam').hidden = true; $g('arDraw').hidden = true; $g('arBoss').hidden = true; $g('arWeap').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
   addEventListener('keydown', e => { if (ar && ar.walk && e.key === ' ') ar.wantSuit = true;
     // speed control: number keys 1-5, or + and -
     if (ar && !ar.walk && !ar.menu) { const t = ar.throttle ?? .6; if ('12345'.includes(e.key) && e.key.length === 1) ar.throttle = +e.key * .2; if (e.key === '+' || e.key === '=') ar.throttle = Math.min(1, t + .1); if (e.key === '-') ar.throttle = Math.max(.1, t - .1); } });
