@@ -2404,7 +2404,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     if (!a.jets) { a.jets = [fireFX(a, .55, true), fireFX(a, .55, true)]; a.jets.forEach(j => a.sc.add(j)); a.shadowM = new T.Mesh(new T.CircleGeometry(2.4, 24), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35, depthWrite: false })); a.shadowM.rotation.x = -Math.PI / 2; a.sc.add(a.shadowM); }
     const foot = a.sprite.position.y - h / 2 + .3, rx = Math.cos(a.yaw), rz = -Math.sin(a.yaw);
     a.jets.forEach((j, i) => { j.visible = a.sprite.visible && !a.menu; j.position.set(a.sprite.position.x + rx * (i ? .5 : -.5) * w * .4, foot, a.sprite.position.z + rz * (i ? .5 : -.5) * w * .4); fireTick(j, .016); });
-    a.shadowM.visible = a.sprite.visible; a.shadowM.position.set(a.sprite.position.x, (a.inArena ? .02 : .05), a.sprite.position.z); const sh = Math.max(.3, 1 - a.hero.position.y / 60); a.shadowM.scale.setScalar(sh * w / 3); a.shadowM.material.opacity = .35 * sh;
+    a.shadowM.visible = false; a.shadowM.position.set(a.sprite.position.x, (a.inArena ? .02 : .05), a.sprite.position.z); const sh = Math.max(.3, 1 - a.hero.position.y / 60); a.shadowM.scale.setScalar(sh * w / 3); a.shadowM.material.opacity = .35 * sh;
   }
   // The hero team (original heroes) that arrives to fight the Necromancer with you
   const ALLIES = [['🛡️', 'Liberty Vanguard', '#2563eb', 'throws his star shield'], ['⚡', 'Storm Sovereign', '#facc15', 'calls down lightning'], ['💚', 'Gamma Colossus', '#16a34a', 'SMASHES'],
