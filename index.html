@@ -79,6 +79,9 @@ body:not(:has(#gate.on)) #xsign{display:none}
 #arHud{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;display:flex;gap:10px}
 #arHud button{padding:10px 18px;border-radius:999px;border:2px solid #a855f7;background:rgba(30,10,50,.8);color:#fff;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 0 14px #a855f7}
 #arHud button:disabled{opacity:.5;cursor:default}#arTowerBtn{border-color:#eab308!important;box-shadow:0 0 14px #eab308!important}
+#arTeam{position:fixed;inset:20px;z-index:5;background:#0b1530;border:2px solid #3b82f6;border-radius:16px;overflow:auto;padding:14px;text-shadow:none}
+#arTeam h3{margin:0 0 8px;color:#93c5fd}#arTeamGrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#arTeamClose{margin-top:10px;padding:8px 18px;border-radius:999px;border:2px solid #3b82f6;background:#1c1328;color:#fff;font-weight:800;cursor:pointer}
 #arWeap{position:fixed;inset:20px;z-index:5;background:#0f1a14;border:2px solid #f59e0b;border-radius:16px;overflow:auto;padding:14px;text-shadow:none}
 #arWeap h3{margin:0 0 8px;color:#fde68a}#arWeapGrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #arWeapClose{margin-top:10px;padding:8px 18px;border-radius:999px;border:2px solid #f59e0b;background:#1c1328;color:#fff;font-weight:800;cursor:pointer}
@@ -560,8 +563,9 @@ body:not(.codeMode) #code{display:none}
     <p id="arSuit" class="arSuit"></p>
     <p id="arStats"></p>
     <div id="arPick" class="arPick"></div>
-    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arBossBtn">⚔️ Boss Arena</button><button type="button" id="arWeapBtn">🗡️ Unlocked weapons</button><button type="button" id="arMapBtn">🗺️ Map</button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
+    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arBossBtn">⚔️ Boss Arena</button><button type="button" id="arWeapBtn">🗡️ Unlocked weapons</button><button type="button" id="arTeamBtn">🦸 Hero team</button><button type="button" id="arMapBtn">🗺️ Map</button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
     <div id="arBoss" hidden><h3>⚔️ Boss Arena · 20 bosses + 5 secret bosses</h3><div id="arBossGrid"></div><button type="button" id="arBossClose">✕ Close</button></div>
+    <div id="arTeam" hidden><h3>🦸 Your hero team · pick up to 6 heroes to fly and fight beside you</h3><div id="arTeamGrid"></div><button type="button" id="arTeamClose">✕ Close</button></div>
     <div id="arWeap" hidden><h3>🗡️ Unlocked weapons · your best one is equipped, or click one to equip it</h3><div id="arWeapGrid"></div><button type="button" id="arWeapClose">✕ Close</button></div>
     <div id="arDraw" hidden><h3>📐 Suit drawings</h3><img src="aegis.jpg" alt="Project Aegis poster: MK-01 to MK-10 exosuits" style="width:100%;max-width:1100px;border-radius:12px;display:block;margin:0 auto 12px"><div id="arDrawGrid"></div><button type="button" id="arDrawClose">✕ Close drawings</button></div>
     <button type="button" id="arSecret" title="?" aria-label="Secret">🛡️</button>
@@ -2346,7 +2350,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     for (const o of [...a.items, ...(bo ? [bo] : [])]) { const [u, v] = MP(o.x, o.z); cx.fillStyle = o === bo ? '#ef4444' : o.type === 'cat' ? '#22c55e' : o.type === 'fire' ? '#f97316' : '#e5e7eb'; cx.beginPath(); cx.arc(u, v, o === bo ? 5 : 3, 0, 7); cx.fill(); }
     { const [u, v] = MP(a.x, a.z); cx.fillStyle = '#22d3ee'; cx.beginPath(); cx.arc(u, v, 4, 0, 7); cx.fill(); cx.strokeStyle = '#22d3ee'; cx.beginPath(); cx.moveTo(u, v); cx.lineTo(u - fx * 10, v - fz * 10); cx.stroke(); }
     if (a.msgT > 0) { cx.font = 'bold 20px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const w = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - w / 2, H * .16, w, 36); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H * .16 + 25); cx.textAlign = 'start'; }
-    arMagicTick(a, dt); $g('arHud').hidden = false;
+    arMagicTick(a, dt); arSquad(a, dt); $g('arHud').hidden = false;
     $g('gLevel').textContent = a.inTower ? '🏢 Inside the Hero Tower' : '🦾 Armor Up: Hero City'; $g('gScore').textContent = `ALT ${Math.round(a.y)} m · 🚀 SPEED ${Math.round((a.throttle ?? .6) * 100)}%${a.slowT > 0 ? ' ⏳SLOWED' : ''}${bestWeapon(a.d) != null ? ' · 🗡️ ' + WEAPONS[bestWeapon(a.d)][0] : ''}`;
     $g('gLives').textContent = '↑↓ / W S fly · ← → / A D turn · E up · Q down · Space = repulsors · F = chest beam · 1-5 or +/- or mouse wheel = speed';
     raf = requestAnimationFrame(arLoop);
@@ -2416,18 +2420,65 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     ['🕷️', 'Shadow Viper', '#111827', 'strikes with venom stingers'], ['🏹', 'Phantom Arrow', '#7c3aed', 'fires an exploding arrow'], ['🌀', 'Arcane Sentinel', '#f97316', 'casts a magic shield-spell'],
     ['🕸️', 'Silk Phantom', '#dc2626', 'webs him up'], ['🐾', 'Obsidian Fang', '#1f2937', 'slashes with vibranium-black claws'], ['💠', 'Quantum Specter', '#22d3ee', 'phases through and zaps'],
     ['🔮', 'Chaos Empress', '#e11d48', 'blasts chaos magic'], ['🌟', 'Nova Ascendant', '#f59e0b', 'fires a cosmic beam'], ['🐜', 'Microshift', '#b91c1c', 'shrinks and kicks'], ['🦅', 'Sky Talon', '#64748b', 'dive-bombs from the sky']];
-  function arAllies(a, bo, dt, start) {
-    const T = a.THREE;
-    if (!bo) { (a.allies || []).forEach(h => a.sc.remove(h.obj)); a.allies = []; return; }
-    if (start) { a.allies = ALLIES.map((al, k) => { const g = new T.Group(), m = new T.Mesh(new T.CapsuleGeometry(1.1, 2.6, 6, 12), a.M(al[2], { metalness: .6, roughness: .3, emissive: al[2], emissiveIntensity: .25 })); g.add(m);
-      const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 54px system-ui'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 8; x.strokeText(al[0] + ' ' + al[1], 256, 80); x.fillText(al[0] + ' ' + al[1], 256, 80);
-      const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(14, 3.5, 1); lab.position.y = 4.5; g.add(lab); a.sc.add(g);
-      return { al, obj: g, ang: k / ALLIES.length * Math.PI * 2, cd: 1 + Math.random() * 3, rad: 45 + (k % 3) * 12 }; }); return; }
-    for (const h of a.allies) { h.ang += dt * .35; h.obj.position.set(bo.x + Math.cos(h.ang) * h.rad, Math.max(8, bo.y - 10 + Math.sin(h.ang * 2) * 8), bo.z + Math.sin(h.ang) * h.rad); h.obj.lookAt(bo.x, bo.y, bo.z);
-      h.cd -= dt; if (h.cd <= 0) { h.cd = 3 + Math.random() * 3; bo.hp -= .6; bo.flash = .1; a.msg = `${h.al[0]} ${h.al[1]} ${h.al[3]}!`; a.msgT = 1.6;
-        const L = new T.Line(new T.BufferGeometry().setFromPoints([h.obj.position.clone(), new T.Vector3(bo.x, bo.y + 12, bo.z)]), new T.LineBasicMaterial({ color: h.al[2] })); a.sc.add(L); setTimeout(() => a.sc.remove(L), 250); } }
-    if (bo.hp <= 0 && a.boss === bo) arHit(bo, 0);
+  // ===== Your hero team: they fly beside you everywhere and fight with you =====
+  function arHeroModel(k) {
+    const a = ar, T = a.THREE, [em, name, col] = ALLIES[k], g = new T.Group(), M = a.M;
+    const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+    const suit = new T.MeshPhysicalMaterial({ color: col, metalness: .5, roughness: .35, clearcoat: .6 }), dark = M('#111827', { metalness: .3, roughness: .6 }), skin = M('#c68863', { metalness: 0, roughness: .7 }),
+      glowC = { 'Storm Sovereign': '#fde047', 'Chaos Empress': '#f43f5e', 'Nova Ascendant': '#fde68a', 'Quantum Specter': '#67e8f9', 'Arcane Sentinel': '#fb923c', 'Shadow Viper': '#ef4444' }[name] || '#e0f2fe', glow = new T.MeshBasicMaterial({ color: glowC });
+    if (name === 'Quantum Specter') { suit.transparent = true; suit.opacity = .7; }
+    add(new T.CapsuleGeometry(.85, 1.6, 6, 14), suit, 0, 4, 0).scale.set(1.25, 1, .85); add(new T.SphereGeometry(.6, 18, 14), name === 'Gamma Colossus' ? M('#16a34a') : skin, 0, 5.85, 0);
+    add(new T.SphereGeometry(.63, 18, 14, 0, 6.3, 0, 1.6), name === 'Silk Phantom' || name === 'Shadow Viper' || name === 'Obsidian Fang' ? suit : dark, 0, 5.95, 0);
+    add(new T.BoxGeometry(1.5, .3, .9), dark, 0, 2.85, 0);
+    for (const sx of [-1, 1]) { add(new T.SphereGeometry(.45, 12, 10), suit, sx * 1.2, 4.85, 0); add(new T.CapsuleGeometry(.3, 1.5, 4, 10), suit, sx * 1.35, 3.7, 0);
+      add(new T.SphereGeometry(.28, 10, 8), ['Chaos Empress', 'Nova Ascendant', 'Storm Sovereign', 'Quantum Specter'].includes(name) ? glow : dark, sx * 1.4, 2.7, 0);
+      add(new T.CapsuleGeometry(.36, 1.8, 4, 10), suit, sx * .48, 1.3, 0); add(new T.BoxGeometry(.5, .35, .85), dark, sx * .48, .05, .15); }
+    // each hero's signature gear
+    if (name === 'Liberty Vanguard') { const sh = add(new T.CylinderGeometry(1.3, 1.3, .18, 32), M('#1d4ed8', { metalness: .9, roughness: .2 }), -1.9, 3.8, .4); sh.rotation.z = Math.PI / 2; const st = add(new T.CircleGeometry(.5, 5), new T.MeshBasicMaterial({ color: '#fff' }), -2.01, 3.8, .4); st.rotation.y = -Math.PI / 2; }
+    if (name === 'Storm Sovereign' || name === 'Arcane Sentinel') { add(new T.PlaneGeometry(2.6, 4, 2, 4), new T.MeshStandardMaterial({ color: name === 'Storm Sovereign' ? '#b91c1c' : '#991b1b', side: T.DoubleSide }), 0, 3.4, -.8); }
+    if (name === 'Storm Sovereign') { add(new T.CylinderGeometry(.08, .08, 3, 8), dark, 1.6, 3.6, .3); add(new T.SphereGeometry(.4, 12, 10), glow, 1.6, 5.2, .3); }
+    if (name === 'Arcane Sentinel') { const ring = add(new T.TorusGeometry(.8, .08, 8, 32), glow, 1.9, 3.3, .8); ring.rotation.y = Math.PI / 2; }
+    if (name === 'Phantom Arrow') { const bow = add(new T.TorusGeometry(1.4, .07, 6, 24, Math.PI), M('#4c1d95'), -1.7, 3.4, .3); bow.rotation.z = Math.PI / 2; add(new T.BoxGeometry(.3, 1.6, .3), dark, 0, 4.2, -.85); }
+    if (name === 'Obsidian Fang') for (const sx of [-1, 1]) for (let c = 0; c < 3; c++) { const cl = add(new T.ConeGeometry(.06, .6, 6), M('#e5e7eb', { metalness: 1 }), sx * 1.4 + (c - 1) * .12, 2.35, .25); cl.rotation.x = Math.PI; }
+    if (name === 'Sky Talon') for (const sx of [-1, 1]) { const w = add(new T.BoxGeometry(3.2, .1, 1), M('#94a3b8', { metalness: .9 }), sx * 2.2, 4.6, -.6); w.rotation.z = sx * .35; }
+    if (name === 'Shadow Viper' || name === 'Silk Phantom') for (const sx of [-1, 1]) add(new T.BoxGeometry(.06, 2.2, .05), glow, sx * .45, 4, .72);
+    if (name === 'Nova Ascendant' || name === 'Quantum Specter') { const L = new T.PointLight(glowC, 20, 18); L.position.y = 4; g.add(L); }
+    const s = name === 'Gamma Colossus' ? 1.45 : name === 'Microshift' ? .55 : 1; g.scale.setScalar(s * .9);
+    const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.font = 'bold 46px system-ui'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.fillStyle = '#fff';
+    x.strokeText(em + ' ' + name, 256, 64); x.fillText(em + ' ' + name, 256, 64); const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(6 / s, 1.1 / s, 1); lab.position.y = 7.6; g.add(lab);
+    a.sc.add(g); return g;
   }
+  const squadOf = d => d.squad || [0, 1, 2, 5];
+  function arSquadEnsure(a) {
+    const want = squadOf(a.d).join(','); if (a.allyKey === want) return; (a.allies || []).forEach(h => a.sc.remove(h.obj)); a.allyKey = want;
+    a.allies = squadOf(a.d).map((k, n) => ({ al: ALLIES[k], obj: arHeroModel(k), slot: n, cd: 1 + Math.random() * 2, x: a.x, y: a.y, z: a.z }));
+  }
+  function arSquad(a, dt) {
+    arSquadEnsure(a); const T = a.THREE, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), rx = Math.cos(a.yaw), rz = -Math.sin(a.yaw), n = a.allies.length;
+    const foes = [...a.items.filter(i => i.type !== 'cat'), ...(a.boss ? [a.boss] : [])];
+    a.allies.forEach((h, i) => {
+      // flying formation beside and behind you
+      const side = (i % 2 ? 1 : -1) * (10 + Math.floor(i / 2) * 7), back = Math.floor(i / 2) * 4 - 2, tx = a.x + rx * side - fx * back, tz = a.z + rz * side - fz * back, ty = Math.max(1, a.y + Math.sin(a.t * 2 + i) * 1.2);
+      h.x += (tx - h.x) * Math.min(1, dt * 3); h.y += (ty - h.y) * Math.min(1, dt * 3); h.z += (tz - h.z) * Math.min(1, dt * 3); h.obj.position.set(h.x, h.y, h.z); h.obj.rotation.y = a.yaw;
+      h.obj.visible = !a.walk && !a.menu;
+      h.cd -= dt; if (h.cd > 0 || a.walk || a.menu) return;
+      const tgt = a.boss && Math.hypot(a.boss.x - h.x, a.boss.z - h.z) < 260 ? a.boss : foes.filter(o => o !== a.boss).map(o => [o, Math.hypot(o.x - h.x, o.y - h.y, o.z - h.z)]).filter(q => q[1] < 140).sort((p, q) => p[1] - q[1]).map(q => q[0])[0];
+      if (!tgt) { h.cd = .6; return; } h.cd = 2.5 + Math.random() * 2;
+      const ty2 = tgt.y + (tgt === a.boss ? (tgt.off || 4) : 0), L = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(h.x, h.y + 4, h.z), new T.Vector3(tgt.x, ty2, tgt.z)]), new T.LineBasicMaterial({ color: h.al[2] }));
+      a.sc.add(L); setTimeout(() => a.sc.remove(L), 220); arHit(tgt, tgt === a.boss ? 1.2 : 2);
+      if (tgt === a.boss || Math.random() < .35) { a.msg = `${h.al[0]} ${h.al[1]} ${h.al[3]}!`; a.msgT = 1.4; }
+    });
+  }
+  // kept so older code keeps working: the squad is always with you now
+  function arAllies(a, bo, dt, start) { if (bo && a.boss === bo && bo.hp <= 0) arHit(bo, 0); }
+  function arSquadMenu() {
+    const d = arLoad(), sq = squadOf(d);
+    $g('arTeamGrid').innerHTML = ALLIES.map((al, k) => `<button type="button" class="bcard${sq.includes(k) ? ' done' : ''}" data-h="${k}" style="border-color:${al[2]}"><span>${al[0]} ${al[1]}</span><small>${al[3]}</small><i>${sq.includes(k) ? '✅ In your squad' : '➕ Add to squad'}</i></button>`).join('');
+    $g('arTeam').hidden = false;
+    for (const b of document.querySelectorAll('#arTeamGrid .bcard')) b.onclick = () => { const dd = arLoad(); let q = squadOf(dd).slice(); const k = +b.dataset.h;
+      q = q.includes(k) ? q.filter(x => x !== k) : q.length >= 6 ? (q.shift(), [...q, k]) : [...q, k]; dd.squad = q; setJ('pika-armor', dd); if (ar) ar.d.squad = q; arSquadMenu(); };
+  }
+  $g('arTeamBtn').onclick = arSquadMenu; $g('arTeamClose').onclick = () => $g('arTeam').hidden = true;
   /* ===== Boss Arena: 20 bosses + 5 secret bosses, each fought in its own arena ===== */
   // [name, a.k.a., power, theme, mechanic, signature weapon index or -1]
   const BOSSES = [
@@ -2540,7 +2591,6 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     for (const o of [...a.borbs]) { o.life -= dt; o.m.position.addScaledVector(o.v, dt); const hitMe = o.m.position.distanceTo(new T.Vector3(a.x, a.y + 3, a.z)) < 3.2;
       if (hitMe && a.inv <= 0) { a.hp -= 1 + Math.floor(k / 6); a.inv = .9; a.msg = `💥 ${BOSSES[k][1]} hit you!`; a.msgT = 1.2; } if (hitMe || o.life <= 0) { a.sc.remove(o.m); a.borbs.splice(a.borbs.indexOf(o), 1); } }
     if (bo.tele && Math.random() < dt * .5) bo.tele = false;
-    if (k >= 7) arAllies(a, bo, dt);
   }
   function arBossList() {
     const d = arLoad(), cards = BOSSES.map((b, k) => { const done = bossBeaten(d, k), open = k < 20 ? bossOpen(d, k) : bossBeaten(d, 19) && bossOpen(d, k), w = b[5];
@@ -2713,7 +2763,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     a.msgT -= dt; if (a.msgT > 0) { cx.font = 'bold 22px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const w = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - w / 2, H * .16, w, 38); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H * .16 + 27); cx.textAlign = 'start'; }
     $g('gLevel').textContent = '🚶 On foot'; $g('gScore').textContent = ''; $g('gLives').textContent = a.suitT == null ? '↑ ↓ walk · ← → turn · reach the fire, then Space or click to suit up' : '';
   }
-  function arStop() { $g('arHud').hidden = true; $g('arDraw').hidden = true; $g('arBoss').hidden = true; $g('arWeap').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
+  function arStop() { $g('arHud').hidden = true; $g('arTeam').hidden = true; $g('arDraw').hidden = true; $g('arBoss').hidden = true; $g('arWeap').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
   addEventListener('keydown', e => { if (ar && ar.walk && e.key === ' ') ar.wantSuit = true;
     // speed control: number keys 1-5, or + and -
     if (ar && !ar.walk && !ar.menu) { const t = ar.throttle ?? .6; if ('12345'.includes(e.key) && e.key.length === 1) ar.throttle = +e.key * .2; if (e.key === '+' || e.key === '=') ar.throttle = Math.min(1, t + .1); if (e.key === '-') ar.throttle = Math.max(.1, t - .1); } });
