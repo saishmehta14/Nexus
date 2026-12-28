@@ -76,6 +76,12 @@ body:not(:has(#gate.on)) #xsign{display:none}
 #arMenu{position:absolute;left:0;right:0;bottom:40px;z-index:3;text-align:center;color:#fff;text-shadow:0 2px 6px #000}
 #arMenu h2{margin:0;font-size:34px}.arSuit{font-size:26px;font-weight:900;margin:4px 0}
 #arMenu .mbtns button{font-size:18px;padding:10px 20px}
+#arWeap{position:fixed;inset:20px;z-index:5;background:#0f1a14;border:2px solid #f59e0b;border-radius:16px;overflow:auto;padding:14px;text-shadow:none}
+#arWeap h3{margin:0 0 8px;color:#fde68a}#arWeapGrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#arWeapClose{margin-top:10px;padding:8px 18px;border-radius:999px;border:2px solid #f59e0b;background:#1c1328;color:#fff;font-weight:800;cursor:pointer}
+.arPick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px auto;max-width:1000px}
+.arPick button{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(0,0,0,.5);border:2px solid #475569;border-radius:10px;padding:3px;width:76px;color:#fff;font-size:10px;font-weight:700;cursor:pointer;text-shadow:none}
+.arPick img{height:62px;object-fit:contain}.arPick button.on{border-color:#facc15;box-shadow:0 0 12px #facc15}.arPick button.lock{opacity:.4;cursor:default}.arPick button.lock img{filter:grayscale(1) brightness(.4)}
 #arBoss{position:fixed;inset:20px;z-index:5;background:#140a1f;border:2px solid #ef4444;border-radius:16px;overflow:auto;padding:14px;text-shadow:none}
 #arBoss h3{margin:0 0 8px;color:#fca5a5}#arBossGrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #arBossGrid .armory{width:100%;background:#1f1630;border-radius:10px;padding:8px;font-size:14px}
@@ -549,8 +555,10 @@ body:not(.codeMode) #code{display:none}
     <h2>🦾 Your Armor</h2>
     <p id="arSuit" class="arSuit"></p>
     <p id="arStats"></p>
-    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arBossBtn">⚔️ Boss Arena</button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
+    <div id="arPick" class="arPick"></div>
+    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arBossBtn">⚔️ Boss Arena</button><button type="button" id="arWeapBtn">🗡️ Unlocked weapons</button><button type="button" id="arMapBtn">🗺️ Map</button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
     <div id="arBoss" hidden><h3>⚔️ Boss Arena · 20 bosses + 5 secret bosses</h3><div id="arBossGrid"></div><button type="button" id="arBossClose">✕ Close</button></div>
+    <div id="arWeap" hidden><h3>🗡️ Unlocked weapons · your best one is equipped, or click one to equip it</h3><div id="arWeapGrid"></div><button type="button" id="arWeapClose">✕ Close</button></div>
     <div id="arDraw" hidden><h3>📐 Suit drawings</h3><img src="aegis.jpg" alt="Project Aegis poster: MK-01 to MK-10 exosuits" style="width:100%;max-width:1100px;border-radius:12px;display:block;margin:0 auto 12px"><div id="arDrawGrid"></div><button type="button" id="arDrawClose">✕ Close drawings</button></div>
     <button type="button" id="arSecret" title="?" aria-label="Secret">🛡️</button>
   </div>
@@ -2114,7 +2122,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   const GLOWC = ['#facc15', '#60a5fa', '#fb923c', '#67e8f9', '#c084fc', '#facc15', '#22d3ee', '#a78bfa', '#fb923c', '#7dd3fc', '#a5f3fc', '#a5f3fc'];
   const SP = [40, 52, 60, 58, 64, 55, 62, 72, 78, 85, 95, 100], DMG = [1, 1, 2, 2, 2, 3, 3, 4, 5, 7, 8, 12], HP = [5, 6, 8, 10, 9, 16, 12, 14, 16, 24, 40, 60];
   const arLoad = () => getJ('pika-armor', { xp: 0, trick: false, titan: false });
-  const suitOf = d => d.nano && d.wearNano !== false ? NANO : d.titan ? BJ : SUITS.slice(0, 10).reduce((k, su, i) => d.xp >= su[1] ? i : k, 0);
+  const suitOf = d => d.pick != null && suitOK(d, d.pick) ? d.pick : d.nano && d.wearNano !== false ? NANO : d.titan ? BJ : SUITS.slice(0, 10).reduce((k, su, i) => d.xp >= su[1] ? i : k, 0);
   let THREE = null;
   async function startArmor() {
     view('none'); stopAll(); size();
@@ -2126,17 +2134,17 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     const rd = new THREE.WebGLRenderer({ canvas: box, antialias: true }); rd.setPixelRatio(Math.min(2, devicePixelRatio)); rd.setSize(innerWidth, innerHeight, false); rd.shadowMap.enabled = true;
     const sc = new THREE.Scene(); sc.background = new THREE.Color('#f8b886'); sc.fog = new THREE.Fog('#f8b886', 200, 700);
     const cam = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .5, 1500);
-    sc.add(new THREE.HemisphereLight('#bfdbfe', '#4b5563', 1.1)); const sun = new THREE.DirectionalLight('#ffd6a5', 2.2); sun.position.set(-150, 260, -100); sun.castShadow = true;
+    const hemi = new THREE.HemisphereLight('#bfdbfe', '#4b5563', 1.1); sc.add(hemi); const sun = new THREE.DirectionalLight('#ffd6a5', 2.2); sun.position.set(-150, 260, -100); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 300, bottom: -300, far: 800 }); sc.add(sun);
     const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: .3, ...o });
-    const N = 9, B = 24, S = 18, half = N * (B + S) / 2, blds = [];
+    const N = 9, B = 24, S = 18, half = N * (B + S) / 2, blds = [], winMat = M('#fde68a', { emissive: '#fbbf24', emissiveIntensity: .6 });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), M('#374151', { roughness: .95, metalness: 0 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const x = -half + i * (B + S) + S / 2, z = -half + j * (B + S) + S / 2, tower = i === 4 && j === 4, h = tower ? 150 : 15 + Math.random() * 65;
       const col = tower ? '#eab308' : new THREE.Color().setHSL(.58 + Math.random() * .1, .15, .3 + Math.random() * .25);
       const m = new THREE.Mesh(new THREE.BoxGeometry(B, h, B), M(col, { emissive: tower ? '#713f12' : '#0b1220', emissiveIntensity: .4 })); m.position.set(x + B / 2, h / 2, z + B / 2); m.castShadow = m.receiveShadow = true; sc.add(m);
       // little glowing windows
-      for (let k = 0; k < Math.floor(h / 12); k++) { const w = new THREE.Mesh(new THREE.BoxGeometry(B + .2, 1.2, B * .7), M('#fde68a', { emissive: '#fbbf24', emissiveIntensity: .6 })); w.position.set(x + B / 2, 6 + k * 12, z + B / 2); sc.add(w); }
+      for (let k = 0; k < Math.floor(h / 12); k++) { const w = new THREE.Mesh(new THREE.BoxGeometry(B + .2, 1.2, B * .7), winMat); w.position.set(x + B / 2, 6 + k * 12, z + B / 2); sc.add(w); }
       blds.push({ x, z, w: B, h, tower });
     }
     // put the whole city in one group so boss arenas can hide it
@@ -2214,9 +2222,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     sc.add(hero);
     const emojiTex = e => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '100px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); return new THREE.CanvasTexture(c); };
     const TEX = { cat: emojiTex('🐱'), fire: emojiTex('🔥') };
-    ar = { THREE, rd, sc, cam, d, blds, half, hero, person, extras, glow, city, legs, arms, suitMat, gold, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
+    ar = { THREE, rd, sc, cam, d, blds, half, hero, person, extras, glow, city, ground, sun, hemi, winMat, legs, arms, suitMat, gold, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
       msg: '🦾 Welcome to Hero City! Space = repulsors · F = chest beam', msgT: 5, last: performance.now(), t: 0, boss: null, TEX, M, lvShown: lv0 };
-    arSuitLook();
+    arSuitLook(); arApplyMap(ar);
     for (let k = 0; k < 8; k++) arSpawn();
     ar.menu = true; ar.parts = []; hero.children.forEach(c => ar.parts.push(c)); arMenuShow(); raf = requestAnimationFrame(arLoop);
   }
@@ -2242,8 +2250,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     ar.sc.add(g); return g; }
   function arSpawn() { const a = ar; if (a.inArena) return; let x, z; do { [x, z] = arStreet(); } while (Math.hypot(x - a.x, z - a.z) < 120);
     const r = Math.random(), type = r < .3 ? 'cat' : r < .55 ? 'fire' : 'drone', it = { type, x, z, y: type === 'cat' ? 4 + Math.random() * 25 : type === 'fire' ? 4 : 18 + Math.random() * 25, hp: type === 'fire' ? 3 : type === 'drone' ? 4 : 1, cd: 2 + Math.random() * 2 };
-    if (type === 'drone') it.obj = arDrone(); else { it.obj = new a.THREE.Sprite(new a.THREE.SpriteMaterial({ map: a.TEX[type] })); it.obj.scale.setScalar(type === 'fire' ? 9 : 6); if (type === 'fire') { it.light = new a.THREE.PointLight('#f97316', 40, 40); it.obj.add(it.light); } }
-    it.obj.position.set(x, it.y, z); a.sc.add(it.obj); a.items.push(it); }
+    if (type === 'drone') it.obj = arDrone(); else if (type === 'fire') it.obj = fireFX(a, 1.1); else { it.obj = new a.THREE.Sprite(new a.THREE.SpriteMaterial({ map: a.TEX[type] })); it.obj.scale.setScalar(6); }
+    it.obj.position.set(x, type === 'fire' ? 0 : it.y, z); a.sc.add(it.obj); a.items.push(it); }
   function arXp(n, why) { const a = ar, before = suitOf(a.d); a.d.xp += n; setJ('pika-armor', a.d); const after = suitOf(a.d); a.msg = `+${n} XP · ${why}`; a.msgT = 2.5;
     if (after > before) { a.hp = HP[after]; a.msg = `⚡ SUIT EVOLVED! You now wear the ${SUITS[after][0]}!`; a.msgT = 4; } }
   function arKill(it) { ar.sc.remove(it.obj); ar.items.splice(ar.items.indexOf(it), 1); }
@@ -2298,7 +2306,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     if (a.beamObj) { a.beamObj.children[0].material.opacity = a.uni * 1.5; if (a.uni <= 0) { a.sc.remove(a.beamObj); a.beamObj = null; } }
     for (const it of [...a.items]) { const dist = Math.hypot(it.x - a.x, it.z - a.z, it.y - a.y);
       if (it.type === 'cat' && dist < 7) { arKill(it); arXp(15, '🐱 Cat rescued'); arSpawn(); continue; }
-      if (it.type === 'fire') { it.light.intensity = 30 + Math.random() * 30; it.obj.scale.setScalar(8 + Math.random()); }
+      if (it.type === 'fire') fireTick(it.obj, dt);
       if (it.type === 'drone') { it.obj.rotors.forEach((r, k) => r.rotation.y += (k % 2 ? 30 : -30) * dt);
         if (dist < 120 && dist > 18) { it.x += (a.x - it.x) / dist * 14 * dt; it.z += (a.z - it.z) / dist * 14 * dt; it.y += (a.y + 4 - it.y) / dist * 14 * dt; }
         it.obj.position.set(it.x, it.y + Math.sin(a.t * 2 + it.x) * .6, it.z); it.obj.lookAt(a.x, a.y + 3, a.z);
@@ -2340,7 +2348,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   function arMenuShow() { const a = ar, lv = suitOf(a.d), su = SUITS[lv]; $g('arMenu').hidden = false; $g('arSuit').textContent = su[0]; $g('arSuit').style.color = [0, 4, 5].includes(lv) ? ACCENT[lv] : su[2];
     $g('arStats').innerHTML = `❤️ ${HP[lv]} hearts · 🚀 speed ${SP[lv]} · 💥 damage ×${DMG[lv]} · ⭐ ${a.d.xp} XP<br><i>${su[3]}</i> · ${su[4]}${lv === NANO ? '<br>🔺 Nano repulsors fire 3 blasts at once!' : ''}`;
-    const w = $g('arWear'); w.hidden = !a.d.nano; w.textContent = lv === NANO ? '🔁 Wear my normal suit' : '🔺 Wear NANOTECH'; }
+    const w = $g('arWear'); w.hidden = true; $g('arMapBtn').textContent = '🗺️ Map: ' + MAPS[a.d.map || 0][0]; arPicker(); }
   const ACCENT = ['#facc15', '#3b82f6', '#1f2937', '#38bdf8', '#7e22ce', '#eab308', '#22d3ee', '#c4b5fd', '#f97316', '#f59e0b', '#f8fafc', '#d4a017'];
   function arSuitLook() { const a = ar, lv = suitOf(a.d), T = a.THREE; a.lvShown = lv; a.suitMat.color.set(SUITS[lv][2]); a.gold.color.set(ACCENT[lv]); a.suitMat.roughness = lv === 0 ? .5 : lv === 4 ? .35 : .22; a.suitMat.emissive = new T.Color(lv === NANO ? '#450a0a' : lv === BJ ? '#0e7490' : '#000'); a.suitMat.metalness = lv === NANO ? 1 : .8; a.hp = HP[lv];
     a.glow.color.set(GLOWC[lv]); for (const [k, g] of Object.entries(a.extras)) g.forEach(m => m.visible = (EXTRA[k] || []).includes(lv)); a.hero.scale.setScalar(lv === 5 ? 1 : .8); }
@@ -2349,7 +2357,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   $g('arGo').onclick = () => { if (!ar) return; const a = ar; a.menu = false; $g('arMenu').hidden = true; pad(true);
     // start as a normal person on the street; a fire is burning just ahead
     a.walk = true; a.x = -a.half - 30; a.z = -a.half - 4; a.y = 0; a.yaw = Math.PI / 2; a.hero.visible = false; a.person.visible = true;
-    const f = { type: 'fire', x: a.x + 55, z: a.z, y: 4, hp: 3, intro: true, obj: new a.THREE.Sprite(new a.THREE.SpriteMaterial({ map: a.TEX.fire })) }; f.obj.scale.setScalar(12); f.light = new a.THREE.PointLight('#f97316', 60, 60); f.obj.add(f.light); f.obj.position.set(f.x, f.y, f.z); a.sc.add(f.obj); a.items.push(f); a.introFire = f;
+    const f = { type: 'fire', x: a.x + 55, z: a.z, y: 4, hp: 3, intro: true, obj: fireFX(a, 1.6) }; f.obj.position.set(f.x, 0, f.z); a.sc.add(f.obj); a.items.push(f); a.introFire = f;
     a.msg = '🚶 You are walking home… wait, what\'s that? 🔥 Walk to the fire!'; a.msgT = 6; };
   $g('arWear').onclick = () => { if (!ar) return; ar.d.wearNano = suitOf(ar.d) !== NANO; setJ('pika-armor', ar.d); arSuitLook(); arMenuShow(); };
   $g('arSecret').onclick = () => { if (!ar) return; const first = !ar.d.nano; ar.d.nano = true; ar.d.wearNano = true; setJ('pika-armor', ar.d); arSuitLook(); arMenuShow();
@@ -2392,7 +2400,11 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     const tex = suitTexCache[key]; if (a.sprite.material.map !== tex) { a.sprite.material.map = tex; a.sprite.material.needsUpdate = true; }
     const img = tex.image, h = (lv === 5 ? 9 : 7.5) * grow, w = img && img.width ? h * img.width / img.height : h * .5;
     a.sprite.visible = a.hero.visible && grow > .02; a.hero.visible = false; a.sprite.scale.set(w, h, 1); a.sprite.material.opacity = Math.min(1, grow * 1.3);
-    a.sprite.position.set(a.hero.position.x, a.hero.position.y + 3.6 + (1 - grow) * 1.2, a.hero.position.z);
+    a.sprite.position.set(a.hero.position.x, a.hero.position.y + 3.6 + (1 - grow) * 1.2, a.hero.position.z); a.sprite.material.rotation = Math.sin(a.t * 1.7) * .035;
+    if (!a.jets) { a.jets = [fireFX(a, .55, true), fireFX(a, .55, true)]; a.jets.forEach(j => a.sc.add(j)); a.shadowM = new T.Mesh(new T.CircleGeometry(2.4, 24), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35, depthWrite: false })); a.shadowM.rotation.x = -Math.PI / 2; a.sc.add(a.shadowM); }
+    const foot = a.sprite.position.y - h / 2 + .3, rx = Math.cos(a.yaw), rz = -Math.sin(a.yaw);
+    a.jets.forEach((j, i) => { j.visible = a.sprite.visible && !a.menu; j.position.set(a.sprite.position.x + rx * (i ? .5 : -.5) * w * .4, foot, a.sprite.position.z + rz * (i ? .5 : -.5) * w * .4); fireTick(j, .016); });
+    a.shadowM.visible = a.sprite.visible; a.shadowM.position.set(a.sprite.position.x, (a.inArena ? .02 : .05), a.sprite.position.z); const sh = Math.max(.3, 1 - a.hero.position.y / 60); a.shadowM.scale.setScalar(sh * w / 3); a.shadowM.material.opacity = .35 * sh;
   }
   // The hero team (original heroes) that arrives to fight the Necromancer with you
   const ALLIES = [['🛡️', 'Liberty Vanguard', '#2563eb', 'throws his star shield'], ['⚡', 'Storm Sovereign', '#facc15', 'calls down lightning'], ['💚', 'Gamma Colossus', '#16a34a', 'SMASHES'],
@@ -2442,17 +2454,38 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     void: ['#000000', '#0a0014', '#111827', '#7c3aed'], gold: ['#78350f', '#92400e', '#451a03', '#fde047'], time: ['#422006', '#713f12', '#1c1917', '#fbbf24'],
     cosmic: ['#0f0326', '#1e1b4b', '#111827', '#f0abfc'], tech: ['#020617', '#0f172a', '#1e293b', '#22c55e'], aegis: ['#0c0a09', '#1c1917', '#27272a', '#ef4444'] };
   const bossBeaten = (d, k) => (d.bosses || []).includes(k), bossOpen = (d, k) => k === 0 || bossBeaten(d, k - 1);
-  const bestWeapon = d => { let best = null; for (const k of d.bosses || []) { const w = BOSSES[k][5]; if (w >= 0 && (!best || RARITY[WEAPONS[w][1]][0] >= RARITY[WEAPONS[best][1]][0])) best = w; } return best; };
+  const bestWeapon = d => { if (d.weap != null && (d.bosses || []).some(k => BOSSES[k][5] === d.weap)) return d.weap; let best = null; for (const k of d.bosses || []) { const w = BOSSES[k][5]; if (w >= 0 && (!best || RARITY[WEAPONS[w][1]][0] >= RARITY[WEAPONS[best][1]][0])) best = w; } return best; };
   const wMult = d => { const w = bestWeapon(d); return w == null ? 1 : RARITY[WEAPONS[w][1]][0]; };
   function arBossModel(k) {
-    const a = ar, T = a.THREE, th = THEME[BOSSES[k][3]], g = new T.Group(), M = a.M, big = 2.2 + Math.min(k, 24) * .07;
-    const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-    const body = M(th[2], { metalness: .7, roughness: .35, emissive: th[3], emissiveIntensity: .12 }), glowM = new T.MeshBasicMaterial({ color: th[3] });
-    add(new T.CapsuleGeometry(1.4, 2.6, 6, 14), body, 0, 4, 0); add(new T.SphereGeometry(.95, 18, 14), body, 0, 6.6, 0);
-    for (const sx of [-1, 1]) { add(new T.SphereGeometry(.18, 8, 6), glowM, sx * .35, 6.7, .85); const sh = add(new T.ConeGeometry(.45, 1.6, 8), glowM, sx * 1.7, 5.7, 0); sh.rotation.z = -sx * .6;
-      add(new T.CapsuleGeometry(.45, 2.2, 4, 10), body, sx * 1.9, 3.8, 0); add(new T.CapsuleGeometry(.5, 2.4, 4, 10), body, sx * .7, 1, 0); }
-    const crown = add(new T.TorusGeometry(.8, .12, 8, 20), glowM, 0, 7.5, 0); crown.rotation.x = Math.PI / 2; add(new T.CircleGeometry(.6, 6), glowM, 0, 4.4, 1.45);
-    const aura = new T.PointLight(th[3], 80, 70); aura.position.set(0, 5, 3); g.add(aura); g.scale.setScalar(big);
+    const a = ar, T = a.THREE, th = THEME[BOSSES[k][3]], g = new T.Group(), big = 2.2 + Math.min(k, 24) * .07, mech = BOSSES[k][4];
+    const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; g.add(m); return m; };
+    const armor = new T.MeshPhysicalMaterial({ color: th[2], metalness: .85, roughness: .28, clearcoat: .7, emissive: th[3], emissiveIntensity: .06 }),
+      trim = new T.MeshPhysicalMaterial({ color: th[3], metalness: .9, roughness: .2, emissive: th[3], emissiveIntensity: .35 }), dark = a.M('#0c0a09', { metalness: .4, roughness: .7 }),
+      glowM = new T.MeshBasicMaterial({ color: th[3] }), cap = (r, l) => new T.CapsuleGeometry(r, l, 6, 14), sph = r => new T.SphereGeometry(r, 20, 16);
+    // muscular armored body
+    add(cap(1.25, 1.6), dark, 0, 4.1, 0, 1.35, 1, .9); add(sph(1.1), armor, 0, 4.9, .25, 1.3, .9, .7); add(sph(.32), glowM, 0, 4.9, 1);
+    for (let i = 0; i < 3; i++) add(new T.BoxGeometry(1.5 - i * .15, .32, .9), i % 2 ? dark : armor, 0, 3.75 - i * .38, .35);
+    add(new T.CylinderGeometry(1.15, 1.25, .45, 20), trim, 0, 2.7, 0); add(new T.BoxGeometry(.6, .5, .3), glowM, 0, 2.7, 1.15);
+    // helmet, face mask, glowing eyes, horns or crest
+    add(new T.CylinderGeometry(.45, .55, .5, 14), dark, 0, 5.95, 0); add(sph(.85), armor, 0, 6.7, 0, .95, 1.05, 1);
+    add(new T.BoxGeometry(1, .5, .2), dark, 0, 6.55, .78); for (const sx of [-1, 1]) add(new T.BoxGeometry(.32, .1, .1), glowM, sx * .25, 6.78, .86);
+    if (['lava', 'grave', 'shadow', 'void', 'magic', 'aegis'].includes(BOSSES[k][3])) for (const sx of [-1, 1]) { const h = add(new T.ConeGeometry(.22, 1.6, 10), trim, sx * .6, 7.55, -.1); h.rotation.z = -sx * .5; }
+    else { const c = add(new T.TorusGeometry(.75, .1, 8, 24), trim, 0, 7.45, 0); c.rotation.x = Math.PI / 2; for (let i = 0; i < 5; i++) add(new T.ConeGeometry(.1, .5, 6), trim, Math.cos(i * 1.26) * .75, 7.7, Math.sin(i * 1.26) * .75); }
+    // shoulders with spikes, arms, gauntlets
+    for (const sx of [-1, 1]) {
+      add(sph(.85), armor, sx * 1.95, 5.35, 0, 1.15, .8, 1.05); const sp = add(new T.ConeGeometry(.28, 1.1, 8), trim, sx * 2.25, 6.05, 0); sp.rotation.z = -sx * .5;
+      add(cap(.45, 1.2), dark, sx * 2.1, 4.2, 0); add(cap(.55, 1), armor, sx * 2.2, 2.75, .1); add(new T.BoxGeometry(.75, .65, .8), dark, sx * 2.2, 1.85, .15);
+      add(new T.TorusGeometry(.5, .08, 6, 16), trim, sx * 2.2, 2.3, .1).rotation.x = Math.PI / 2;
+      // legs: thigh, knee guard, shin, boot
+      add(cap(.6, 1.4), dark, sx * .75, 1.1, 0); add(new T.BoxGeometry(.85, 1.2, .3), armor, sx * .78, 1.25, .5); add(sph(.45), trim, sx * .75, -.1, .25);
+      add(cap(.55, 1.3), armor, sx * .75, -1.35, 0); add(new T.BoxGeometry(.85, .55, 1.4), dark, sx * .75, -2.45, .25);
+    }
+    // flowing cape
+    const cape = add(new T.PlaneGeometry(3.6, 6.5, 6, 10), new T.MeshStandardMaterial({ color: th[0] === '#000000' ? '#1e1b4b' : th[2], side: T.DoubleSide, roughness: .8, emissive: th[3], emissiveIntensity: .05 }), 0, 2.4, -1.05); cape.rotation.x = .12; g.cape = cape;
+    // signature weapon: a glowing great-sword or a staff with an energy orb
+    if (['tele', 'summon', 'revive', 'pull', 'slow'].includes(mech)) { add(new T.CylinderGeometry(.12, .12, 7, 8), dark, 2.6, 2.5, .6); add(sph(.55), glowM, 2.6, 6.2, .6); const l = new T.PointLight(th[3], 30, 20); l.position.set(2.6, 6.2, .6); g.add(l); }
+    else { const bl = add(new T.BoxGeometry(.18, 5.2, .7), new T.MeshPhysicalMaterial({ color: '#e5e7eb', metalness: 1, roughness: .1, emissive: th[3], emissiveIntensity: .4 }), 2.6, 4.2, .6); add(new T.BoxGeometry(.3, .25, 1.6), trim, 2.6, 1.55, .6); add(new T.CylinderGeometry(.13, .13, 1, 8), dark, 2.6, 1, .6); bl.rotation.z = -.15; }
+    const aura = new T.PointLight(th[3], 90, 70); aura.position.set(0, 5, 3); g.add(aura); g.scale.setScalar(big);
     const c = document.createElement('canvas'); c.width = 640; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 50px system-ui'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.fillStyle = th[3];
     x.strokeText(BOSSES[k][1], 320, 80); x.fillText(BOSSES[k][1], 320, 80); const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(7, 1.4, 1); lab.position.y = 9.5; g.add(lab);
     a.sc.add(g); return { g, big };
@@ -2466,7 +2499,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
         const fl = new T.Mesh(new T.SphereGeometry(3, 12, 10), new T.MeshBasicMaterial({ color: '#fff' })); fl.position.set(p.position.x, 60, p.position.z); g.add(fl); a.pillars.push(p, fl); }
       a.sc.add(g); a.arenaG = g; }
     a.arenaG.visible = true; a.arenaPlat.material.color.set(th[2]); a.arenaRing.material.color.set(th[3]); a.pillars.forEach((p, i) => i % 2 ? p.material.color?.set(th[3]) : p.material.color.set(th[2]));
-    a.sc.background = new T.Color(th[0]); a.sc.fog = new T.Fog(th[1], 120, 520);
+    a.sc.background = new T.Color(th[0]); a.sc.fog = new T.Fog(th[1], 160, 900); arArenaDeco(a, BOSSES[k][3]); a.ground.visible = false;
     a.x = 0; a.z = -110; a.y = 12; a.yaw = 0; a.hp = HP[suitOf(a.d)]; a.cam.position.set(0, 21, -132); a.cam.lookAt(0, 16, -90);
     const secret = k >= 20, hp = secret ? 500 + (k - 20) * 150 : 25 + k * 16, m = arBossModel(k), mech = BOSSES[k][4];
     a.boss = { type: 'arena', k, name: `${secret ? '❓' : '⚔️'} ${BOSSES[k][1]} · ${BOSSES[k][0]}`, x: 0, z: 30, y: 6, hp, max: hp, cd: 2, obj: m.g, off: 4 * m.big, r: 3.5 * m.big, mech, ang: 0, t: 0, revived: false };
@@ -2475,7 +2508,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   function arLeaveArena() {
     const a = ar, T = a.THREE; a.inArena = false; if (a.arenaG) a.arenaG.visible = false; a.city.visible = true; (a.borbs || []).forEach(o => a.sc.remove(o.m)); a.borbs = [];
-    a.sc.background = new T.Color('#f8b886'); a.sc.fog = new T.Fog('#f8b886', 200, 700); a.x = -a.half - 8; a.z = -a.half - 8; a.y = 10; a.yaw = Math.PI / 4; for (let k = 0; k < 8; k++) arSpawn(); a.cam.position.set(a.x - 16, 19, a.z - 16);
+    if (a.deco) { a.sc.remove(a.deco); a.deco = null; } a.ground.visible = true; arApplyMap(a); a.x = -a.half - 8; a.z = -a.half - 8; a.y = 10; a.yaw = Math.PI / 4; for (let k = 0; k < 8; k++) arSpawn(); a.cam.position.set(a.x - 16, 19, a.z - 16);
   }
   function arBossWin(bo) {
     const a = ar, k = bo.k; a.sc.remove(bo.obj); a.boss = null; arAllies(a, null, 0); a.d.bosses = [...new Set([...(a.d.bosses || []), k])];
@@ -2485,7 +2518,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   }
   // boss behaviour inside the arena
   function arArenaBoss(a, bo, dt) {
-    const T = a.THREE, mech = bo.mech, all = mech === 'all', k = bo.k, th = THEME[BOSSES[k][3]]; bo.t += dt;
+    const T = a.THREE, mech = bo.mech, all = mech === 'all', k = bo.k, th = THEME[BOSSES[k][3]]; bo.t += dt; if (a.deco) a.deco.tick(bo.t); if (bo.obj.cape) bo.obj.cape.rotation.x = .15 + Math.sin(bo.t * 2.2) * .12;
     bo.ang += dt * (mech === 'rapid' || all ? .5 : .25); if (!bo.tele) { bo.x = Math.cos(bo.ang) * 45; bo.z = Math.sin(bo.ang) * 45; } bo.y = 6 + Math.sin(bo.t) * 3;
     if ((mech === 'tele' || all) && (bo.tp = (bo.tp ?? 4) - dt) <= 0) { bo.tp = all ? 5 : 3.5; bo.tele = true; const an = Math.random() * 6.28, r = 30 + Math.random() * 80; bo.x = Math.cos(an) * r; bo.z = Math.sin(an) * r; a.msg = `💨 ${BOSSES[k][1]} teleported!`; a.msgT = 1.2; }
     if ((mech === 'summon' || all) && (bo.sm = (bo.sm ?? 6) - dt) <= 0) { bo.sm = 8; for (let i = 0; i < 2; i++) { const it = { type: 'drone', x: bo.x + (i ? 15 : -15), z: bo.z, y: bo.y + 10, hp: 4, cd: 2, obj: arDrone() }; it.obj.position.set(it.x, it.y, it.z); a.sc.add(it.obj); a.items.push(it); } a.msg = `💀 ${BOSSES[k][1]} summons minions!`; a.msgT = 1.5; }
@@ -2516,6 +2549,73 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       ar.walk = false; ar.person.visible = false; ar.hero.visible = true; arEnterArena(k); };
   }
   $g('arBossBtn').onclick = arBossList; $g('arBossClose').onclick = () => $g('arBoss').hidden = true;
+  /* ===== 3D fire, jet flames, maps, weapons screen, suit picker ===== */
+  let FIRETEX = null;
+  function fireTex(T) { if (FIRETEX) return FIRETEX; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); FIRETEX = new T.CanvasTexture(c); return FIRETEX; }
+  // a fire made of glowing flame particles that rise, shrink and fade from yellow to red, with smoke on top
+  function fireFX(a, size = 1, jet = false) {
+    const T = a.THREE, g = new T.Group(); g.parts = []; g.size = size; g.jet = jet;
+    for (let i = 0; i < (jet ? 14 : 38); i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: fireTex(T), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+      sp.life = Math.random(); sp.ox = 0; sp.oz = 0; g.add(sp); g.parts.push(sp); }
+    if (!jet) { g.smoke = []; for (let i = 0; i < 10; i++) { const sm = new T.Sprite(new T.SpriteMaterial({ map: fireTex(T), color: '#3f3f46', transparent: true, depthWrite: false, opacity: .3 })); sm.life = Math.random(); sm.seed = i; g.add(sm); g.smoke.push(sm); }
+      g.light = new T.PointLight('#f97316', 50, 45 * size); g.light.position.y = 3 * size; g.add(g.light);
+      const ember = new T.Mesh(new T.CircleGeometry(2.2 * size, 24), new T.MeshBasicMaterial({ color: '#7c2d12' })); ember.rotation.x = -Math.PI / 2; ember.position.y = .06; g.add(ember); }
+    return g;
+  }
+  function fireTick(g, dt) {
+    const z = g.size;
+    for (const sp of g.parts) { sp.life += dt * (g.jet ? 3.2 : 1.15); if (sp.life > 1) { sp.life -= 1; sp.ox = (Math.random() - .5) * (g.jet ? .5 : 3) * z; sp.oz = (Math.random() - .5) * (g.jet ? .5 : 3) * z; }
+      const L = sp.life;
+      if (g.jet) { sp.position.set(sp.ox, -L * 3 * z, sp.oz); const k = (1 - L) * 1.5 * z; sp.scale.set(k, k, 1); sp.material.color.setHSL(.55 - L * .05, 1, .8 - .35 * L); sp.material.opacity = 1 - L; }
+      else { sp.position.set(sp.ox * (1 - L * .7), L * 9 * z, sp.oz * (1 - L * .7)); const k = (2.8 - L * 1.9) * z * Math.min(1, L / .12); sp.scale.set(k, k * 1.35, 1); sp.material.color.setHSL(.14 - .13 * L, 1, .62 - .32 * L); sp.material.opacity = (1 - L) * .95; } }
+    for (const sm of g.smoke || []) { sm.life += dt * .35; if (sm.life > 1) sm.life -= 1; sm.position.set(Math.sin(sm.life * 6 + sm.seed) * z, (8 + sm.life * 10) * z, 0); const k = (2 + sm.life * 4) * z; sm.scale.set(k, k, 1); sm.material.opacity = .28 * (1 - sm.life); }
+    if (g.light) g.light.intensity = 40 + Math.random() * 35;
+  }
+  // city maps
+  const MAPS = [['🌇 Sunset City', '#f8b886', '#374151', 2.2, '#ffd6a5', 1.1, .6], ['🌃 Night City', '#0b1026', '#1e293b', .35, '#93c5fd', .45, 2.2],
+    ['❄️ Snow City', '#dbeafe', '#f1f5f9', 1.5, '#ffffff', 1.3, .5], ['🏜️ Desert City', '#fcd34d', '#c8a165', 2.6, '#fff1c1', 1.1, .4]];
+  function arApplyMap(a) { const T = a.THREE, m = MAPS[a.d.map || 0]; a.sc.background = new T.Color(m[1]); a.sc.fog = new T.Fog(m[1], 200, 700); a.ground.material.color.set(m[2]);
+    a.sun.intensity = m[3]; a.sun.color.set(m[4]); a.hemi.intensity = m[5]; a.winMat.emissiveIntensity = m[6]; }
+  function suitOK(d, i) { return i <= TOP ? d.xp >= SUITS[i][1] : i === BJ ? !!d.titan : !!d.nano; }
+  const SUITPIC = i => `suits/mk${String((i === NANO ? 9 : i === BJ ? 1 : i) + 1).padStart(2, '0')}_front.png`;
+  function arPicker() { const a = ar, cur = suitOf(a.d), box = $g('arPick'); box.innerHTML = '';
+    SUITS.forEach((su, i) => { const ok = suitOK(a.d, i), b = document.createElement('button'); b.type = 'button'; b.className = (i === cur ? 'on' : '') + (ok ? '' : ' lock');
+      b.innerHTML = `<img src="${SUITPIC(i)}" alt=""><span>${ok ? su[0].replace(/^MK-\d+ /, '') : i <= TOP ? '🔒 ' + su[1] + ' XP' : i === BJ ? '🔒 Boss 20' : '🔒 secret'}</span>`;
+      b.title = su[0]; b.onclick = () => { if (!ok) return; a.d.pick = i; setJ('pika-armor', a.d); arSuitLook(); arMenuShow(); }; box.append(b); }); }
+  function arWeapons() { const d = arLoad(), from = {}; BOSSES.forEach((b, k) => { if (b[5] >= 0) from[b[5]] = k; }); const eq = bestWeapon(d);
+    $g('arWeapGrid').innerHTML = WEAPONS.map((w, i) => { const k = from[i], got = bossBeaten(d, k), r = RARITY[w[1]];
+      return `<button type="button" class="bcard${got ? ' done' : ''}" data-w="${i}" ${got ? '' : 'disabled'} style="border-color:${got ? r[1] : '#444'}"><b>${got ? '🗡️' : '🔒'} ${got ? w[0] : '???'}</b>
+        <span style="color:${r[1]}">${w[1]} · ×${r[0]} damage</span><small>${got ? w[2] : ''}</small><small>From boss: ${got || bossOpen(d, k) ? BOSSES[k][1] : '???'}</small><i>${got ? (i === eq ? '✅ EQUIPPED' : 'Click to equip') : 'Beat the boss to unlock'}</i></button>`; }).join('');
+    $g('arWeap').hidden = false;
+    for (const b of document.querySelectorAll('#arWeapGrid .bcard')) b.onclick = () => { const dd = arLoad(); dd.weap = +b.dataset.w; setJ('pika-armor', dd); if (ar) ar.d.weap = dd.weap; arWeapons(); }; }
+  $g('arWeapBtn').onclick = arWeapons; $g('arWeapClose').onclick = () => $g('arWeap').hidden = true;
+  $g('arMapBtn').onclick = () => { if (!ar) return; ar.d.map = ((ar.d.map || 0) + 1) % MAPS.length; setJ('pika-armor', ar.d); arApplyMap(ar); arMenuShow(); };
+  // themed ground and props around each boss arena
+  function arArenaDeco(a, key) {
+    const T = a.THREE, th = THEME[key]; if (a.deco) a.sc.remove(a.deco); const g = new T.Group(); a.deco = g; g.tick = () => {};
+    const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+    const ring = (n, r0, r1, f) => { for (let i = 0; i < n; i++) { const an = Math.random() * 6.28, r = r0 + Math.random() * (r1 - r0); f(Math.cos(an) * r, Math.sin(an) * r, i); } };
+    const sea = (col, emi) => { const m = add(new T.CircleGeometry(900, 48), new T.MeshStandardMaterial({ color: col, emissive: emi || '#000', emissiveIntensity: emi ? .8 : 0, roughness: .3, metalness: .2 }), 0, -9, 0); m.rotation.x = -Math.PI / 2; m.castShadow = false; m.receiveShadow = true; return m; };
+    const stars = () => { const v = []; for (let i = 0; i < 1500; i++) { const u = Math.random() * 6.28, w = Math.acos(2 * Math.random() - 1), r = 700; v.push(r * Math.sin(w) * Math.cos(u), Math.abs(r * Math.cos(w)), r * Math.sin(w) * Math.sin(u)); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.add(new T.Points(geo, new T.PointsMaterial({ color: '#fff', size: 2, fog: false }))); };
+    const rocks = col => ring(22, 190, 420, (x, z) => { const r = add(new T.DodecahedronGeometry(6 + Math.random() * 14), a.M(col, { roughness: .9 }), x, -4 + Math.random() * 30, z); r.rotation.set(Math.random(), Math.random(), 0); });
+    if (key === 'lava') { const l = sea('#f97316', '#ea580c'); rocks('#1c1917'); g.tick = t => { l.material.emissiveIntensity = .6 + Math.sin(t * 2) * .25; }; }
+    else if (key === 'ice') { sea('#e0f2fe'); ring(40, 175, 420, (x, z) => { const c = add(new T.ConeGeometry(4 + Math.random() * 6, 20 + Math.random() * 50, 6), new T.MeshPhysicalMaterial({ color: '#bae6fd', roughness: .05, transmission: .4, transparent: true, opacity: .85 }), x, 10, z); c.position.y = c.geometry.parameters.height / 2 - 9; }); }
+    else if (key === 'ocean') { const w = sea('#0369a1'); w.material.transparent = true; w.material.opacity = .9; ring(12, 220, 420, (x, z) => add(new T.CylinderGeometry(3, 6, 30, 8), a.M('#334155'), x, 0, z)); g.tick = t => { w.position.y = -9 + Math.sin(t * 1.3) * 1.5; }; }
+    else if (key === 'void' || key === 'cosmic' || key === 'shadow') { stars(); rocks(key === 'cosmic' ? '#4c1d95' : '#18181b'); if (key === 'cosmic') { const pl = add(new T.SphereGeometry(80, 32, 24), a.M('#7c3aed', { emissive: '#4c1d95', emissiveIntensity: .4 }), -300, 160, 420); pl.castShadow = false; }
+      const bh = key === 'void' ? add(new T.TorusGeometry(60, 8, 16, 64), new T.MeshBasicMaterial({ color: th[3] }), 0, 140, 420) : null; if (bh) g.tick = t => { bh.rotation.z = t * .3; }; }
+    else if (key === 'grave') { sea('#1a2e05'); ring(40, 165, 330, (x, z) => { const t = add(new T.BoxGeometry(5, 8, 1.5), a.M('#57534e'), x, -5, z); t.lookAt(0, -5, 0); });
+      ring(14, 200, 380, (x, z) => { const tr = add(new T.CylinderGeometry(1, 2, 30, 6), a.M('#292524'), x, 6, z); tr.rotation.z = (Math.random() - .5) * .4; }); }
+    else if (key === 'gold' || key === 'time') { sea(key === 'gold' ? '#78350f' : '#422006'); ring(16, 180, 260, (x, z) => add(new T.CylinderGeometry(5, 5, 70, 12), a.M('#d4a017', { metalness: .9, roughness: .3 }), x, 26, z));
+      if (key === 'time') { const clk = add(new T.TorusGeometry(110, 4, 12, 64), new T.MeshBasicMaterial({ color: '#fbbf24' }), 0, 120, 380), hand = add(new T.BoxGeometry(4, 90, 2), new T.MeshBasicMaterial({ color: '#fbbf24' }), 0, 120, 380); g.tick = t => { hand.rotation.z = -t; clk.rotation.z = t * .1; }; } }
+    else if (key === 'tech') { sea('#020617'); const gh = new T.GridHelper(1600, 80, '#22c55e', '#14532d'); gh.position.y = -8.5; g.add(gh); ring(20, 180, 400, (x, z) => add(new T.BoxGeometry(14, 14 + Math.random() * 60, 14), a.M('#0f172a', { emissive: '#22c55e', emissiveIntensity: .25 }), x, 10, z)); }
+    else if (key === 'storm') { sea('#1e293b'); rocks('#334155'); const bolt = add(new T.BoxGeometry(2, 300, 2), new T.MeshBasicMaterial({ color: '#fde047' }), 200, 140, 200); g.tick = t => { bolt.visible = Math.random() < .04; bolt.position.x = Math.sin(t * 3) * 300; }; }
+    else if (key === 'nuke') { sea('#365314', '#3f6212'); rocks('#1f2937'); }
+    else if (key === 'magic') { sea('#14532d'); ring(10, 200, 300, (x, z) => { const r = add(new T.TorusGeometry(16, 1.5, 8, 40), new T.MeshBasicMaterial({ color: '#eab308' }), x, 40, z); r.lookAt(0, 40, 0); }); g.tick = t => g.children.forEach(m => m.geometry.type === 'TorusGeometry' && (m.rotation.z = t)); }
+    else { sea(th[2]); rocks('#44403c'); }
+    a.sc.add(g);
+  }
   function arWalk(a, dt) {
     const T = a.THREE, K = k => keys[k], f = a.introFire, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
     if (a.suitT == null) {
@@ -2539,14 +2639,14 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       if (a.suitT > total) { a.walk = false; a.suitT = null; a.person.visible = false; a.y = 3; a.hp = HP[suitOf(a.d)]; a.msg = '🦾 Suit online! Put out the fire with your repulsors (Space)!'; a.msgT = 5; }
     }
     a.person.position.set(a.x, a.suitT == null ? 0 : a.person.position.y, a.z); a.person.rotation.y = a.yaw;
-    f.light.intensity = 40 + Math.random() * 40; f.obj.scale.setScalar(11 + Math.random() * 2);
+    fireTick(f.obj, dt);
     const want = new T.Vector3(a.x - fx * (a.suitT == null ? 13 : 16), a.suitT == null ? 6 : 7, a.z - fz * (a.suitT == null ? 13 : 16)); a.cam.position.lerp(want, .1); a.cam.lookAt(a.x + fx * 6, 4, a.z + fz * 6);
     a.rd.render(a.sc, a.cam); cx.clearRect(0, 0, W, H);
     if (a.suitT != null) { cx.fillStyle = `rgba(56,189,248,${.25 * Math.sin(a.suitT * 8) ** 2})`; cx.fillRect(0, 0, W, H); }
     a.msgT -= dt; if (a.msgT > 0) { cx.font = 'bold 22px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const w = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - w / 2, H * .16, w, 38); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H * .16 + 27); cx.textAlign = 'start'; }
     $g('gLevel').textContent = '🚶 On foot'; $g('gScore').textContent = ''; $g('gLives').textContent = a.suitT == null ? '↑ ↓ walk · ← → turn · reach the fire, then Space or click to suit up' : '';
   }
-  function arStop() { $g('arDraw').hidden = true; $g('arBoss').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
+  function arStop() { $g('arDraw').hidden = true; $g('arBoss').hidden = true; $g('arWeap').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
   addEventListener('keydown', e => { if (ar && ar.walk && e.key === ' ') ar.wantSuit = true;
     // speed control: number keys 1-5, or + and -
     if (ar && !ar.walk && !ar.menu) { const t = ar.throttle ?? .6; if ('12345'.includes(e.key) && e.key.length === 1) ar.throttle = +e.key * .2; if (e.key === '+' || e.key === '=') ar.throttle = Math.min(1, t + .1); if (e.key === '-') ar.throttle = Math.max(.1, t - .1); } });
