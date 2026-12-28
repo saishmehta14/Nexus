@@ -76,6 +76,12 @@ body:not(:has(#gate.on)) #xsign{display:none}
 #arMenu{position:absolute;left:0;right:0;bottom:40px;z-index:3;text-align:center;color:#fff;text-shadow:0 2px 6px #000}
 #arMenu h2{margin:0;font-size:34px}.arSuit{font-size:26px;font-weight:900;margin:4px 0}
 #arMenu .mbtns button{font-size:18px;padding:10px 20px}
+#arBoss{position:fixed;inset:20px;z-index:5;background:#140a1f;border:2px solid #ef4444;border-radius:16px;overflow:auto;padding:14px;text-shadow:none}
+#arBoss h3{margin:0 0 8px;color:#fca5a5}#arBossGrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#arBossGrid .armory{width:100%;background:#1f1630;border-radius:10px;padding:8px;font-size:14px}
+.bcard{width:200px;display:flex;flex-direction:column;gap:3px;text-align:left;background:#1c1328;color:#e5e7eb;border:2px solid;border-radius:12px;padding:8px;cursor:pointer;font:inherit}
+.bcard span{font-weight:900;font-size:17px}.bcard small{font-size:11px;opacity:.85}.bcard i{font-style:normal;font-weight:800;color:#fde68a;margin-top:auto}.bcard:disabled{opacity:.4;cursor:default}.bcard.done{background:#14301f}
+#arBossClose{margin-top:10px;padding:8px 18px;border-radius:999px;border:2px solid #ef4444;background:#1c1328;color:#fff;font-weight:800;cursor:pointer}
 #arDraw{position:fixed;inset:20px;z-index:5;background:#0b1e3f;border:2px solid #38bdf8;border-radius:16px;overflow:auto;padding:14px;text-shadow:none}
 #arDraw h3{margin:0 0 8px;color:#7dd3fc}#arDrawGrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #arDrawGrid figure{margin:0;width:220px;background:#0f2a55;border:1px solid #1e40af;border-radius:12px;padding:6px}#arDrawGrid figcaption{font-weight:800;color:#e0f2fe;font-size:14px}
@@ -543,7 +549,8 @@ body:not(.codeMode) #code{display:none}
     <h2>🦾 Your Armor</h2>
     <p id="arSuit" class="arSuit"></p>
     <p id="arStats"></p>
-    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
+    <div class="mbtns"><button type="button" id="arGo">▶ Start mission</button><button type="button" id="arWear" hidden></button><button type="button" id="arBossBtn">⚔️ Boss Arena</button><button type="button" id="arDrawBtn">📐 Suit drawings</button><button type="button" class="gBack" id="arBack">← All games</button></div>
+    <div id="arBoss" hidden><h3>⚔️ Boss Arena · 20 bosses + 5 secret bosses</h3><div id="arBossGrid"></div><button type="button" id="arBossClose">✕ Close</button></div>
     <div id="arDraw" hidden><h3>📐 Suit drawings</h3><img src="aegis.jpg" alt="Project Aegis poster: MK-01 to MK-10 exosuits" style="width:100%;max-width:1100px;border-radius:12px;display:block;margin:0 auto 12px"><div id="arDrawGrid"></div><button type="button" id="arDrawClose">✕ Close drawings</button></div>
     <button type="button" id="arSecret" title="?" aria-label="Secret">🛡️</button>
   </div>
@@ -2132,6 +2139,8 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       for (let k = 0; k < Math.floor(h / 12); k++) { const w = new THREE.Mesh(new THREE.BoxGeometry(B + .2, 1.2, B * .7), M('#fde68a', { emissive: '#fbbf24', emissiveIntensity: .6 })); w.position.set(x + B / 2, 6 + k * 12, z + B / 2); sc.add(w); }
       blds.push({ x, z, w: B, h, tower });
     }
+    // put the whole city in one group so boss arenas can hide it
+    const city = new THREE.Group(); [...sc.children].filter(o => o.isMesh).forEach(o => city.add(o)); sc.add(city);
     // shiny reflections: a soft sunset "environment" the metal can mirror
     { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
       gr.addColorStop(0, '#1e3a8a'); gr.addColorStop(.45, '#fdba74'); gr.addColorStop(.55, '#fff7ed'); gr.addColorStop(1, '#1f2937'); g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
@@ -2205,7 +2214,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     sc.add(hero);
     const emojiTex = e => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '100px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); return new THREE.CanvasTexture(c); };
     const TEX = { cat: emojiTex('🐱'), fire: emojiTex('🔥') };
-    ar = { THREE, rd, sc, cam, d, blds, half, hero, person, extras, glow, legs, arms, suitMat, gold, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
+    ar = { THREE, rd, sc, cam, d, blds, half, hero, person, extras, glow, city, legs, arms, suitMat, gold, flames, hands: [handL, handR], hand: 0, x: -half - 8, y: 10, z: -half - 8, yaw: Math.PI / 4, hp: HP[lv0], items: [], shots: [], bolts: [], cd: 0, uni: 0, uniCd: 0, inv: 0,
       msg: '🦾 Welcome to Hero City! Space = repulsors · F = chest beam', msgT: 5, last: performance.now(), t: 0, boss: null, TEX, M, lvShown: lv0 };
     arSuitLook();
     for (let k = 0; k < 8; k++) arSpawn();
@@ -2231,15 +2240,16 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       add(new THREE.BoxGeometry(1.7, .7, 1.7), gd, 0, 7.9, 0); for (const s of [-1, 1]) { add(new THREE.BoxGeometry(1, 3.4, 1), pu, s * 2.1, 4, 0); add(new THREE.BoxGeometry(1.1, 3, 1.1), M('#1e3a8a'), s * .8, 1, 0); }
       add(new THREE.BoxGeometry(1.3, 1.3, 1.3), gd, 2.1, 2, 0); }
     ar.sc.add(g); return g; }
-  function arSpawn() { const a = ar; let x, z; do { [x, z] = arStreet(); } while (Math.hypot(x - a.x, z - a.z) < 120);
+  function arSpawn() { const a = ar; if (a.inArena) return; let x, z; do { [x, z] = arStreet(); } while (Math.hypot(x - a.x, z - a.z) < 120);
     const r = Math.random(), type = r < .3 ? 'cat' : r < .55 ? 'fire' : 'drone', it = { type, x, z, y: type === 'cat' ? 4 + Math.random() * 25 : type === 'fire' ? 4 : 18 + Math.random() * 25, hp: type === 'fire' ? 3 : type === 'drone' ? 4 : 1, cd: 2 + Math.random() * 2 };
     if (type === 'drone') it.obj = arDrone(); else { it.obj = new a.THREE.Sprite(new a.THREE.SpriteMaterial({ map: a.TEX[type] })); it.obj.scale.setScalar(type === 'fire' ? 9 : 6); if (type === 'fire') { it.light = new a.THREE.PointLight('#f97316', 40, 40); it.obj.add(it.light); } }
     it.obj.position.set(x, it.y, z); a.sc.add(it.obj); a.items.push(it); }
   function arXp(n, why) { const a = ar, before = suitOf(a.d); a.d.xp += n; setJ('pika-armor', a.d); const after = suitOf(a.d); a.msg = `+${n} XP · ${why}`; a.msgT = 2.5;
     if (after > before) { a.hp = HP[after]; a.msg = `⚡ SUIT EVOLVED! You now wear the ${SUITS[after][0]}!`; a.msgT = 4; } }
   function arKill(it) { ar.sc.remove(it.obj); ar.items.splice(ar.items.indexOf(it), 1); }
-  function arHit(o, dmg) { const a = ar; o.hp -= dmg; o.flash = .15;
-    if (o.hp > 0) return; if (o === a.boss) { const tt = o.type; a.sc.remove(o.obj); a.boss = null;
+  function arHit(o, dmg) { const a = ar; if (o === a.boss) { if (o.shieldT > 0) return; dmg *= wMult(a.d); } o.hp -= dmg; o.flash = .15;
+    if (o.hp > 0) return;
+    if (o === a.boss && o.type === 'arena') { if ((o.mech === 'revive' || o.mech === 'all' && o.k >= 20) && !o.revived) { o.revived = true; o.hp = o.max * .5; a.msg = `☠️ ${BOSSES[o.k][1]} came back to life!`; a.msgT = 3; return; } return arBossWin(o); } if (o === a.boss) { const tt = o.type; a.sc.remove(o.obj); a.boss = null;
       if (tt === 'trick') { a.d.trick = true; arXp(150, '🃏 You defeated the Trickster!'); } else if (tt === 'necro') { a.d.necro = true; arAllies(a, null, 0); arXp(500, '💀 THE NECROMANCER IS DEFEATED! The hero team cheers!'); a.msgT = 6; } else { a.d.titan = true; setJ('pika-armor', a.d); a.hp = HP[BJ]; a.msg = '🏆 THE TITAN IS DEFEATED! You unlocked the BILL JOHN suit with ALL POWERS!'; a.msgT = 7; } }
     else if (a.items.includes(o)) { arKill(o); arXp(o.type === 'fire' ? 20 : 30, o.type === 'fire' ? '🔥 Fire put out' : '🤖 Drone destroyed'); arSpawn(); } }
   function arLoop(now) {
@@ -2249,13 +2259,13 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       a.flames.forEach(f => f.scale.y = f.userData.s.y * (.6 + Math.random() * .5)); arSprite(a, 'front', a.build != null ? Math.min(1, a.build / 1.5) : 1); a.cam.position.set(hx - 9, 6, hz - 9); a.cam.lookAt(hx, 3.8, hz); a.rd.render(a.sc, a.cam); cx.clearRect(0, 0, W, H);
       $g('gLevel').textContent = '🦾 Armor Up: Hero City'; $g('gScore').textContent = ''; $g('gLives').textContent = ''; raf = requestAnimationFrame(arLoop); return; }
     if (a.walk) { arWalk(a, dt); raf = requestAnimationFrame(arLoop); return; }
-    const lv = suitOf(a.d), sp = SP[lv] * (a.throttle ?? .6), K = k => keys[k];
+    a.slowT = Math.max(0, (a.slowT || 0) - dt); const lv = suitOf(a.d), sp = SP[lv] * (a.throttle ?? .6) * (a.slowT > 0 ? .45 : 1), K = k => keys[k];
     if (lv !== a.lvShown) { const h = a.hp; arSuitLook(); a.hp = Math.max(h, a.hp); }
     if (K('ArrowLeft') || K('a')) a.yaw += 2 * dt; if (K('ArrowRight') || K('d')) a.yaw -= 2 * dt;
     const fw = (K('ArrowUp') || K('w') ? 1 : 0) - (K('ArrowDown') || K('s') ? 1 : 0), nx = a.x + Math.sin(a.yaw) * fw * sp * dt, nz = a.z + Math.cos(a.yaw) * fw * sp * dt;
     if (K('e') || K('Shift')) a.y += sp * .7 * dt; if (K('q')) a.y -= sp * .7 * dt; a.y = Math.max(1, Math.min(220, a.y));
-    const inside = (x, z) => a.blds.find(b => x > b.x - 2 && x < b.x + b.w + 2 && z > b.z - 2 && z < b.z + b.w + 2 && a.y < b.h + 1);
-    if (!inside(nx, a.z)) a.x = nx; if (!inside(a.x, nz)) a.z = nz; const lim = a.half + 60; a.x = Math.max(-lim, Math.min(lim, a.x)); a.z = Math.max(-lim, Math.min(lim, a.z));
+    const inside = (x, z) => !a.inArena && a.blds.find(b => x > b.x - 2 && x < b.x + b.w + 2 && z > b.z - 2 && z < b.z + b.w + 2 && a.y < b.h + 1);
+    if (!inside(nx, a.z)) a.x = nx; if (!inside(a.x, nz)) a.z = nz; if (a.inArena) { const r = Math.hypot(a.x, a.z); if (r > 145) { a.x *= 145 / r; a.z *= 145 / r; } } const lim = a.half + 60; a.x = Math.max(-lim, Math.min(lim, a.x)); a.z = Math.max(-lim, Math.min(lim, a.z));
     a.cd -= dt; a.uniCd -= dt; a.uni = Math.max(0, a.uni - dt); a.inv = Math.max(0, a.inv - dt); a.msgT -= dt;
     // hero pose
     a.hero.position.set(a.x, a.y + Math.sin(a.t * 3) * .2, a.z); a.hero.rotation.y = a.yaw; a.hero.rotation.x = fw * .35;
@@ -2264,9 +2274,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     a.hero.visible = !(a.inv > 0 && Math.floor(a.t * 12) % 2); arSprite(a, 'back', 1);
     // bosses
     const tw = a.blds.find(b => b.tower);
-    if (!a.boss && lv >= 3 && !a.d.trick) { a.boss = { type: 'trick', name: '🃏 The Trickster', x: 0, z: -a.half - 10, y: 10, hp: 15, max: 15, cd: 2, tp: 4 }; a.boss.obj = arBoss('trick'); a.msg = '🃏 The Trickster has appeared! Defeat him!'; a.msgT = 4; }
-    if (!a.boss && a.d.titan && !a.d.necro && lv >= TOP) { a.boss = { type: 'necro', name: '💀 The Necromancer', x: 0, z: 0, y: 190, hp: 120, max: 120, cd: 2, off: 12, r: 16 }; a.boss.obj = arBoss('necro'); a.msg = '💀 THE NECROMANCER HAS COME! The hero team is on the way!'; a.msgT = 6; arAllies(a, a.boss, 0, true); }
-    if (!a.boss && lv >= TOP && a.d.trick && !a.d.titan) { a.boss = { type: 'titan', name: '🗿 The Titan', x: tw.x + tw.w / 2, z: tw.z + tw.w / 2, y: tw.h, hp: 40, max: 40, cd: 2, off: 14, r: 16 }; a.boss.obj = arBoss('titan'); a.msg = '🗿 The Titan is on the HERO TOWER! Fly up and stop him!'; a.msgT = 5; }
+    if (false && !a.boss && lv >= 3 && !a.d.trick) { a.boss = { type: 'trick', name: '🃏 The Trickster', x: 0, z: -a.half - 10, y: 10, hp: 15, max: 15, cd: 2, tp: 4 }; a.boss.obj = arBoss('trick'); a.msg = '🃏 The Trickster has appeared! Defeat him!'; a.msgT = 4; }
+    if (false && !a.boss && a.d.titan && !a.d.necro && lv >= TOP) { a.boss = { type: 'necro', name: '💀 The Necromancer', x: 0, z: 0, y: 190, hp: 120, max: 120, cd: 2, off: 12, r: 16 }; a.boss.obj = arBoss('necro'); a.msg = '💀 THE NECROMANCER HAS COME! The hero team is on the way!'; a.msgT = 6; arAllies(a, a.boss, 0, true); }
+    if (false && !a.boss && lv >= TOP && a.d.trick && !a.d.titan) { a.boss = { type: 'titan', name: '🗿 The Titan', x: tw.x + tw.w / 2, z: tw.z + tw.w / 2, y: tw.h, hp: 40, max: 40, cd: 2, off: 14, r: 16 }; a.boss.obj = arBoss('titan'); a.msg = '🗿 The Titan is on the HERO TOWER! Fly up and stop him!'; a.msgT = 5; }
     const bo = a.boss, targets = [...a.items.filter(i => i.type !== 'cat'), ...(bo ? [bo] : [])];
     const fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
     const aim = () => targets.map(o => { const dx = o.x - a.x, dz = o.z - a.z, dy = o.y + (o === bo ? (bo.off || 4) : 0) - (a.y + 3), dd = Math.hypot(dx, dy, dz); return { o, dx, dy, dz, dd, dot: (dx * fx + dz * fz) / Math.hypot(dx, dz) }; }).filter(q => q.dot > .85 && q.dd < 260).sort((u, v) => u.dd - v.dd)[0];
@@ -2297,16 +2307,16 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       if (it.flash) { it.flash -= dt; it.obj.visible = Math.floor(a.t * 30) % 2 === 0 || it.flash <= 0; } }
     for (const b of [...a.bolts]) { b.life -= dt; b.m.position.addScaledVector(b.v, dt); const hitMe = b.m.position.distanceTo(new T.Vector3(a.x, a.y + 3, a.z)) < 3;
       if (hitMe && a.inv <= 0) { a.hp--; a.inv = 1.2; a.msg = '💥 A drone laser hit you!'; a.msgT = 1.5; } if (hitMe || b.life <= 0) { a.sc.remove(b.m); a.bolts.splice(a.bolts.indexOf(b), 1); } }
-    if (bo) { const dist = Math.hypot(bo.x - a.x, bo.z - a.z, bo.y - a.y);
+    if (bo) { const dist = Math.hypot(bo.x - a.x, bo.z - a.z, bo.y - a.y); if (bo.type === 'arena') arArenaBoss(a, bo, dt);
       if (bo.type === 'trick') { bo.tp -= dt; if (bo.tp <= 0) { bo.tp = 4; const [x, z] = arStreet(); bo.x = x; bo.z = z; bo.y = 5 + Math.random() * 30; } }
       bo.obj.position.set(bo.x, bo.y, bo.z); bo.obj.lookAt(a.x, bo.y, a.z); bo.obj.visible = !(bo.flash > 0 && Math.floor(a.t * 30) % 2); bo.flash = Math.max(0, (bo.flash || 0) - dt);
-      bo.cd -= dt; if (bo.cd <= 0 && dist < (bo.type === 'necro' ? 220 : 120)) { bo.cd = bo.type === 'titan' ? 1.4 : bo.type === 'necro' ? 1.6 : 2; if (a.inv <= 0) { a.hp -= bo.type === 'trick' ? 1 : 2; a.inv = 1; a.msg = { titan: '🗿 The Titan smashed you!', trick: '🃏 The Trickster zapped you!', necro: '💀 The Necromancer hit you with dark energy!' }[bo.type]; a.msgT = 1.5; } }
+      if (bo.type !== 'arena') bo.cd -= dt; if (bo.type !== 'arena' && bo.cd <= 0 && dist < (bo.type === 'necro' ? 220 : 120)) { bo.cd = bo.type === 'titan' ? 1.4 : bo.type === 'necro' ? 1.6 : 2; if (a.inv <= 0) { a.hp -= bo.type === 'trick' ? 1 : 2; a.inv = 1; a.msg = { titan: '🗿 The Titan smashed you!', trick: '🃏 The Trickster zapped you!', necro: '💀 The Necromancer hit you with dark energy!' }[bo.type]; a.msgT = 1.5; } }
       if (bo.type === 'necro') { bo.sum = (bo.sum || 6) - dt; if (bo.sum <= 0) { bo.sum = 7; arSpawn(); const it = a.items[a.items.length - 1]; if (it.type !== 'drone') { a.sc.remove(it.obj); a.items.pop(); } else { it.x = bo.x + 20; it.z = bo.z; it.y = bo.y; } } bo.y = 190 + Math.sin(a.t * .7) * 15; arAllies(a, bo, dt); } }
     if (tw && !bo && a.y > tw.h - 1 && a.y < tw.h + 12 && a.x > tw.x && a.x < tw.x + tw.w && a.z > tw.z && a.z < tw.z + tw.w && a.hp < HP[lv]) { a.hp = HP[lv]; a.msg = '🏢 Hero Tower repaired your suit!'; a.msgT = 2; }
     if (a.hp <= 0) { const xp = a.d.xp; arStop(); pad(false); cancelAnimationFrame(raf); return endScreen('🔋 Suit offline!', `Your suit ran out of power.<br>You keep your <b>${xp} XP</b>. Fly back in and try again!`, startArmor, '🦾 Suit up again'); }
     // third-person camera behind the armor
     let want = new T.Vector3(a.x - fx * 22, a.y + 9, a.z - fz * 22);
-    const solid = v => a.blds.some(b => v.x > b.x - 1 && v.x < b.x + b.w + 1 && v.z > b.z - 1 && v.z < b.z + b.w + 1 && v.y < b.h + 1);
+    const solid = v => !a.inArena && a.blds.some(b => v.x > b.x - 1 && v.x < b.x + b.w + 1 && v.z > b.z - 1 && v.z < b.z + b.w + 1 && v.y < b.h + 1);
     for (let k = 1; k >= .1; k -= .1) { const v = new T.Vector3(a.x + (want.x - a.x) * k, a.y + 4 + (want.y - a.y - 4) * k, a.z + (want.z - a.z) * k); if (!solid(v)) { want = v; break; } }
     a.cam.position.lerp(want, .2); a.cam.lookAt(a.x + fx * 20, a.y + 4, a.z + fz * 20);
     if (a.cam.aspect !== innerWidth / innerHeight) { a.cam.aspect = innerWidth / innerHeight; a.cam.updateProjectionMatrix(); a.rd.setSize(innerWidth, innerHeight, false); }
@@ -2316,7 +2326,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     if (q) { const v = new T.Vector3(q.o.x, q.o.y + (q.o === bo ? (bo.off || 4) : 0), q.o.z).project(a.cam), sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * H; cx.strokeStyle = '#ef4444'; cx.lineWidth = 3; cx.beginPath(); cx.arc(sx, sy, 20, 0, 7); cx.stroke(); cx.fillStyle = '#ef4444'; cx.font = 'bold 12px system-ui'; cx.fillText('LOCKED', sx - 22, sy - 26); }
     cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(10, H - 112, 400, 102); cx.fillStyle = suit[2]; cx.font = 'bold 18px system-ui'; cx.fillText(`🦾 ${suit[0]}`, 22, H - 86);
     cx.fillStyle = '#fff'; cx.font = '14px system-ui'; cx.fillText(`${'❤️'.repeat(Math.min(12, Math.max(0, a.hp)))}${a.hp > 12 ? ' ×' + a.hp : ''}`, 22, H - 64);
-    const nxt = lv < TOP ? SUITS[lv + 1][1] : null; cx.fillText(nxt ? `XP ${a.d.xp} / ${nxt} to ${SUITS[lv + 1][0]}` : lv === TOP ? `XP ${a.d.xp} · defeat the Titan to unlock BILL JOHN` : (lv === NANO ? `XP ${a.d.xp} · 🔺 NANOTECH · triple repulsors` : `XP ${a.d.xp} · ALL POWERS`), 22, H - 42);
+    const nxt = lv < TOP ? SUITS[lv + 1][1] : null; cx.fillText(nxt ? `XP ${a.d.xp} / ${nxt} to ${SUITS[lv + 1][0]}` : lv === TOP ? `XP ${a.d.xp} · beat Boss 20 AEGIS ZERO to unlock BILL JOHN` : (lv === NANO ? `XP ${a.d.xp} · 🔺 NANOTECH · triple repulsors` : `XP ${a.d.xp} · ALL POWERS`), 22, H - 42);
     cx.fillText(a.uniCd > 0 ? `Chest beam charging… ${Math.ceil(a.uniCd)}s` : '💠 Chest beam READY (press F)', 22, H - 20);
     if (bo) { cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(W / 2 - 200, 50, 400, 34); cx.fillStyle = '#ef4444'; cx.fillRect(W / 2 - 194, 70, 388 * Math.max(0, bo.hp) / bo.max, 8); cx.fillStyle = '#fff'; cx.font = 'bold 14px system-ui'; cx.textAlign = 'center'; cx.fillText(bo.name, W / 2, 65); cx.textAlign = 'start'; }
     const mm = 140, mx0 = W - mm - 14, my0 = 60, scl = mm / (a.half * 2 + 120); cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(mx0, my0, mm, mm); const MP = (x, z) => [mx0 + mm - (x + a.half + 60) * scl, my0 + mm - (z + a.half + 60) * scl];
@@ -2324,7 +2334,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     for (const o of [...a.items, ...(bo ? [bo] : [])]) { const [u, v] = MP(o.x, o.z); cx.fillStyle = o === bo ? '#ef4444' : o.type === 'cat' ? '#22c55e' : o.type === 'fire' ? '#f97316' : '#e5e7eb'; cx.beginPath(); cx.arc(u, v, o === bo ? 5 : 3, 0, 7); cx.fill(); }
     { const [u, v] = MP(a.x, a.z); cx.fillStyle = '#22d3ee'; cx.beginPath(); cx.arc(u, v, 4, 0, 7); cx.fill(); cx.strokeStyle = '#22d3ee'; cx.beginPath(); cx.moveTo(u, v); cx.lineTo(u - fx * 10, v - fz * 10); cx.stroke(); }
     if (a.msgT > 0) { cx.font = 'bold 20px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const w = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - w / 2, H * .16, w, 36); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H * .16 + 25); cx.textAlign = 'start'; }
-    $g('gLevel').textContent = '🦾 Armor Up: Hero City'; $g('gScore').textContent = `ALT ${Math.round(a.y)} m · 🚀 SPEED ${Math.round((a.throttle ?? .6) * 100)}%`;
+    $g('gLevel').textContent = '🦾 Armor Up: Hero City'; $g('gScore').textContent = `ALT ${Math.round(a.y)} m · 🚀 SPEED ${Math.round((a.throttle ?? .6) * 100)}%${a.slowT > 0 ? ' ⏳SLOWED' : ''}${bestWeapon(a.d) != null ? ' · 🗡️ ' + WEAPONS[bestWeapon(a.d)][0] : ''}`;
     $g('gLives').textContent = '↑↓ / W S fly · ← → / A D turn · E up · Q down · Space = repulsors · F = chest beam · 1-5 or +/- or mouse wheel = speed';
     raf = requestAnimationFrame(arLoop);
   }
@@ -2396,11 +2406,116 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 54px system-ui'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 8; x.strokeText(al[0] + ' ' + al[1], 256, 80); x.fillText(al[0] + ' ' + al[1], 256, 80);
       const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(14, 3.5, 1); lab.position.y = 4.5; g.add(lab); a.sc.add(g);
       return { al, obj: g, ang: k / ALLIES.length * Math.PI * 2, cd: 1 + Math.random() * 3, rad: 45 + (k % 3) * 12 }; }); return; }
-    for (const h of a.allies) { h.ang += dt * .35; h.obj.position.set(bo.x + Math.cos(h.ang) * h.rad, bo.y - 10 + Math.sin(h.ang * 2) * 8, bo.z + Math.sin(h.ang) * h.rad); h.obj.lookAt(bo.x, bo.y, bo.z);
+    for (const h of a.allies) { h.ang += dt * .35; h.obj.position.set(bo.x + Math.cos(h.ang) * h.rad, Math.max(8, bo.y - 10 + Math.sin(h.ang * 2) * 8), bo.z + Math.sin(h.ang) * h.rad); h.obj.lookAt(bo.x, bo.y, bo.z);
       h.cd -= dt; if (h.cd <= 0) { h.cd = 3 + Math.random() * 3; bo.hp -= .6; bo.flash = .1; a.msg = `${h.al[0]} ${h.al[1]} ${h.al[3]}!`; a.msgT = 1.6;
         const L = new T.Line(new T.BufferGeometry().setFromPoints([h.obj.position.clone(), new T.Vector3(bo.x, bo.y + 12, bo.z)]), new T.LineBasicMaterial({ color: h.al[2] })); a.sc.add(L); setTimeout(() => a.sc.remove(L), 250); } }
     if (bo.hp <= 0 && a.boss === bo) arHit(bo, 0);
   }
+  /* ===== Boss Arena: 20 bosses + 5 secret bosses, each fought in its own arena ===== */
+  // [name, a.k.a., power, theme, mechanic, signature weapon index or -1]
+  const BOSSES = [
+    ['Viktor Voss', 'Juggernaut', 'Superhuman strength', 'rock', 'smash', 0], ['Kael Striker', 'Overdrive', 'Supersonic speed', 'storm', 'rapid', 1],
+    ['Magnus Pyre', 'Inferno', 'Fire and lava manipulation', 'lava', 'orbs', 2], ['Nikolai Frost', 'Cryomancer', 'Ice and freezing storms', 'ice', 'slow', 3],
+    ['Silas Vex', 'Phantom', 'Invisibility and teleportation', 'shadow', 'tele', 4], ['Atlas Kane', 'Colossus', 'Indestructible metallic armor', 'rock', 'shield', -1],
+    ['Darius Thalor', 'Leviathan', 'Water and ocean manipulation', 'ocean', 'orbs', 5], ['Elias Vector', 'Necromancer', 'Summoning undead armies', 'grave', 'summon', 6],
+    ['Orion Veyr', 'Annihilator', 'Nuclear and cosmic energy', 'nuke', 'rapid', 7], ['Loki', 'God of Mischief', 'Illusions, magic and shapeshifting', 'magic', 'tele', 8],
+    ['Azrael Kryos', 'Oblivion', 'Darkness and black holes', 'void', 'pull', 9], ['Lucien Aster', 'Godbreaker', 'Power absorption', 'gold', 'shield', 10],
+    ['Thanatos', 'God of Death', 'Reality manipulation and resurrection', 'grave', 'revive', 11], ['Malakai Void', 'Apocalypse', 'Elemental destruction', 'lava', 'rapid', 12],
+    ['Erebus', 'Dark Sovereign', 'Shadow manipulation', 'shadow', 'tele', 13], ['Kronos', 'Timekeeper', 'Time manipulation', 'time', 'slow', 14],
+    ['Aetherion', 'Celestial', 'Cosmic storms', 'cosmic', 'rapid', 15], ['Zarek Nexus', 'Overlord', 'Technology manipulation', 'tech', 'summon', -1],
+    ['Unknown', 'Omega', 'Reality destruction', 'void', 'pull', 16], ['Unknown', 'AEGIS ZERO', 'All ten armor abilities', 'aegis', 'all', 17],
+    ['The Fallen One', 'The Exiled God', 'Secret boss ★★★★★', 'gold', 'revive', -1], ['Ragnarok', 'The End of Worlds', 'Secret boss ★★★★★', 'lava', 'all', 18],
+    ['Nemesis', 'The Eternal Enemy', 'Secret boss ★★★★★', 'shadow', 'all', 19], ['Eclipse', 'The Devourer of Light', 'Secret boss ★★★★★', 'void', 'all', -1],
+    ['Infinity', 'The Eternal Entity', 'Secret boss ★★★★★★', 'cosmic', 'all', 20]];
+  // [weapon, rarity, ability]
+  const WEAPONS = [["Titan's Wrath", 'Legendary', 'Crushing blows'], ['Hyperstrike', 'Epic', 'Lightning-fast shots'], ['Phoenix', 'Legendary', 'Blazing fire blasts'], ['Frostbite', 'Epic', 'Freezing shots'],
+    ['Eclipse Blades', 'Legendary', 'Shadow strikes'], ['Celestial Trident', 'Mythic', 'Ocean power'], ['Soulreaper', 'Mythic', 'Soul-draining strikes'], ['Voidcaster', 'Mythic', 'Void energy'],
+    ['Deception Scepter', 'Mythic', 'Illusion blasts'], ['Voidfang', 'Legendary', 'Black-hole bite'], ['Godcleaver', 'Mythic', 'Steals power'], ['Omniforge', 'Transcendent', 'Creation and destruction'],
+    ['Worldbreaker', 'Cosmic', 'Elemental destruction'], ['Crown of Eternity', 'Cosmic', 'Shadow command'], ['Chronos Scepter', 'Cosmic', 'Bends time'], ['Starfall', 'Cosmic', 'Cosmic storms'],
+    ['Singularity Core', 'Transcendent', 'Collapse dimensions'], ['Infinity Prism', 'Transcendent', 'Unlimited amplification'], ['Ragnarok Blade', 'Transcendent', 'Destroy worlds'],
+    ['Nemesis Fang', 'Cosmic', 'Never misses'], ['Genesis Orb', 'Transcendent', 'Create universes']];
+  const RARITY = { Epic: [1.3, '#a855f7'], Legendary: [1.6, '#f59e0b'], Mythic: [2, '#ef4444'], Cosmic: [2.6, '#22d3ee'], Transcendent: [3.5, '#f0abfc'] };
+  // arena looks: [sky, fog, platform, glow]
+  const THEME = { rock: ['#57534e', '#78716c', '#44403c', '#f59e0b'], storm: ['#1e3a8a', '#334155', '#475569', '#facc15'], lava: ['#450a0a', '#7f1d1d', '#1c1917', '#f97316'],
+    ice: ['#bae6fd', '#e0f2fe', '#f8fafc', '#38bdf8'], shadow: ['#0b0b12', '#1e1b2e', '#18181b', '#a855f7'], ocean: ['#0c4a6e', '#075985', '#164e63', '#22d3ee'],
+    grave: ['#1a2e05', '#14280a', '#292524', '#22c55e'], nuke: ['#365314', '#4d7c0f', '#1f2937', '#a3e635'], magic: ['#14532d', '#166534', '#1e293b', '#eab308'],
+    void: ['#000000', '#0a0014', '#111827', '#7c3aed'], gold: ['#78350f', '#92400e', '#451a03', '#fde047'], time: ['#422006', '#713f12', '#1c1917', '#fbbf24'],
+    cosmic: ['#0f0326', '#1e1b4b', '#111827', '#f0abfc'], tech: ['#020617', '#0f172a', '#1e293b', '#22c55e'], aegis: ['#0c0a09', '#1c1917', '#27272a', '#ef4444'] };
+  const bossBeaten = (d, k) => (d.bosses || []).includes(k), bossOpen = (d, k) => k === 0 || bossBeaten(d, k - 1);
+  const bestWeapon = d => { let best = null; for (const k of d.bosses || []) { const w = BOSSES[k][5]; if (w >= 0 && (!best || RARITY[WEAPONS[w][1]][0] >= RARITY[WEAPONS[best][1]][0])) best = w; } return best; };
+  const wMult = d => { const w = bestWeapon(d); return w == null ? 1 : RARITY[WEAPONS[w][1]][0]; };
+  function arBossModel(k) {
+    const a = ar, T = a.THREE, th = THEME[BOSSES[k][3]], g = new T.Group(), M = a.M, big = 2.2 + Math.min(k, 24) * .07;
+    const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+    const body = M(th[2], { metalness: .7, roughness: .35, emissive: th[3], emissiveIntensity: .12 }), glowM = new T.MeshBasicMaterial({ color: th[3] });
+    add(new T.CapsuleGeometry(1.4, 2.6, 6, 14), body, 0, 4, 0); add(new T.SphereGeometry(.95, 18, 14), body, 0, 6.6, 0);
+    for (const sx of [-1, 1]) { add(new T.SphereGeometry(.18, 8, 6), glowM, sx * .35, 6.7, .85); const sh = add(new T.ConeGeometry(.45, 1.6, 8), glowM, sx * 1.7, 5.7, 0); sh.rotation.z = -sx * .6;
+      add(new T.CapsuleGeometry(.45, 2.2, 4, 10), body, sx * 1.9, 3.8, 0); add(new T.CapsuleGeometry(.5, 2.4, 4, 10), body, sx * .7, 1, 0); }
+    const crown = add(new T.TorusGeometry(.8, .12, 8, 20), glowM, 0, 7.5, 0); crown.rotation.x = Math.PI / 2; add(new T.CircleGeometry(.6, 6), glowM, 0, 4.4, 1.45);
+    const aura = new T.PointLight(th[3], 80, 70); aura.position.set(0, 5, 3); g.add(aura); g.scale.setScalar(big);
+    const c = document.createElement('canvas'); c.width = 640; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 50px system-ui'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.fillStyle = th[3];
+    x.strokeText(BOSSES[k][1], 320, 80); x.fillText(BOSSES[k][1], 320, 80); const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(7, 1.4, 1); lab.position.y = 9.5; g.add(lab);
+    a.sc.add(g); return { g, big };
+  }
+  function arEnterArena(k) {
+    const a = ar, T = a.THREE, th = THEME[BOSSES[k][3]];
+    [...a.items].forEach(arKill); a.city.visible = false; a.inArena = true; a.introFire = null;
+    if (!a.arenaG) { const g = new T.Group(); a.arenaPlat = new T.Mesh(new T.CylinderGeometry(150, 150, 6, 64), a.M('#333', { roughness: .8 })); a.arenaPlat.position.y = -3; a.arenaPlat.receiveShadow = true; g.add(a.arenaPlat);
+      a.arenaRing = new T.Mesh(new T.TorusGeometry(150, 1.5, 8, 96), new T.MeshBasicMaterial({ color: '#fff' })); a.arenaRing.rotation.x = Math.PI / 2; g.add(a.arenaRing); a.pillars = [];
+      for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2, p = new T.Mesh(new T.CylinderGeometry(3, 4, 60, 10), a.M('#444')); p.position.set(Math.cos(an) * 165, 27, Math.sin(an) * 165); p.castShadow = true; g.add(p);
+        const fl = new T.Mesh(new T.SphereGeometry(3, 12, 10), new T.MeshBasicMaterial({ color: '#fff' })); fl.position.set(p.position.x, 60, p.position.z); g.add(fl); a.pillars.push(p, fl); }
+      a.sc.add(g); a.arenaG = g; }
+    a.arenaG.visible = true; a.arenaPlat.material.color.set(th[2]); a.arenaRing.material.color.set(th[3]); a.pillars.forEach((p, i) => i % 2 ? p.material.color?.set(th[3]) : p.material.color.set(th[2]));
+    a.sc.background = new T.Color(th[0]); a.sc.fog = new T.Fog(th[1], 120, 520);
+    a.x = 0; a.z = -110; a.y = 12; a.yaw = 0; a.hp = HP[suitOf(a.d)]; a.cam.position.set(0, 21, -132); a.cam.lookAt(0, 16, -90);
+    const secret = k >= 20, hp = secret ? 500 + (k - 20) * 150 : 25 + k * 16, m = arBossModel(k), mech = BOSSES[k][4];
+    a.boss = { type: 'arena', k, name: `${secret ? '❓' : '⚔️'} ${BOSSES[k][1]} · ${BOSSES[k][0]}`, x: 0, z: 30, y: 6, hp, max: hp, cd: 2, obj: m.g, off: 4 * m.big, r: 3.5 * m.big, mech, ang: 0, t: 0, revived: false };
+    a.borbs = []; a.msg = `⚔️ BOSS ${k < 20 ? k + 1 : 'SECRET'}: ${BOSSES[k][1]} (${BOSSES[k][2]})`; a.msgT = 4;
+    if (k >= 7) arAllies(a, a.boss, 0, true);
+  }
+  function arLeaveArena() {
+    const a = ar, T = a.THREE; a.inArena = false; if (a.arenaG) a.arenaG.visible = false; a.city.visible = true; (a.borbs || []).forEach(o => a.sc.remove(o.m)); a.borbs = [];
+    a.sc.background = new T.Color('#f8b886'); a.sc.fog = new T.Fog('#f8b886', 200, 700); a.x = -a.half - 8; a.z = -a.half - 8; a.y = 10; a.yaw = Math.PI / 4; for (let k = 0; k < 8; k++) arSpawn(); a.cam.position.set(a.x - 16, 19, a.z - 16);
+  }
+  function arBossWin(bo) {
+    const a = ar, k = bo.k; a.sc.remove(bo.obj); a.boss = null; arAllies(a, null, 0); a.d.bosses = [...new Set([...(a.d.bosses || []), k])];
+    if (k === 19) a.d.titan = true; setJ('pika-armor', a.d); const w = BOSSES[k][5];
+    arXp(k >= 20 ? 3000 : 100 + k * 60, `🏆 ${BOSSES[k][1]} DEFEATED!${w >= 0 ? ` 🗡️ You unlocked ${WEAPONS[w][0]} (${WEAPONS[w][1]})!` : ''}${k === 19 ? ' 🦾 BILL JOHN suit unlocked!' : ''}`); a.msgT = 6;
+    setTimeout(() => { if (ar === a) arLeaveArena(); }, 3500);
+  }
+  // boss behaviour inside the arena
+  function arArenaBoss(a, bo, dt) {
+    const T = a.THREE, mech = bo.mech, all = mech === 'all', k = bo.k, th = THEME[BOSSES[k][3]]; bo.t += dt;
+    bo.ang += dt * (mech === 'rapid' || all ? .5 : .25); if (!bo.tele) { bo.x = Math.cos(bo.ang) * 45; bo.z = Math.sin(bo.ang) * 45; } bo.y = 6 + Math.sin(bo.t) * 3;
+    if ((mech === 'tele' || all) && (bo.tp = (bo.tp ?? 4) - dt) <= 0) { bo.tp = all ? 5 : 3.5; bo.tele = true; const an = Math.random() * 6.28, r = 30 + Math.random() * 80; bo.x = Math.cos(an) * r; bo.z = Math.sin(an) * r; a.msg = `💨 ${BOSSES[k][1]} teleported!`; a.msgT = 1.2; }
+    if ((mech === 'summon' || all) && (bo.sm = (bo.sm ?? 6) - dt) <= 0) { bo.sm = 8; for (let i = 0; i < 2; i++) { const it = { type: 'drone', x: bo.x + (i ? 15 : -15), z: bo.z, y: bo.y + 10, hp: 4, cd: 2, obj: arDrone() }; it.obj.position.set(it.x, it.y, it.z); a.sc.add(it.obj); a.items.push(it); } a.msg = `💀 ${BOSSES[k][1]} summons minions!`; a.msgT = 1.5; }
+    if ((mech === 'slow' || all) && (bo.sl = (bo.sl ?? 7) - dt) <= 0) { bo.sl = 9; a.slowT = 3; a.msg = mech === 'slow' && k === 3 ? '❄️ You are frozen! You move slower!' : '⏳ Time slows down! You move slower!'; a.msgT = 2; }
+    if ((mech === 'shield' || all) && (bo.shd = (bo.shd ?? 6) - dt) <= 0) { bo.shd = 8; bo.shieldT = 2.5; a.msg = `🛡️ ${BOSSES[k][1]} is shielded! Wait…`; a.msgT = 2; }
+    bo.shieldT = Math.max(0, (bo.shieldT || 0) - dt); if (!bo.bubble) { bo.bubble = new T.Mesh(new T.SphereGeometry(bo.r * 1.4, 20, 14), new T.MeshBasicMaterial({ color: th[3], transparent: true, opacity: .25 })); a.sc.add(bo.bubble); }
+    bo.bubble.visible = bo.shieldT > 0; bo.bubble.position.set(bo.x, bo.y + bo.off, bo.z);
+    if ((mech === 'pull' || all) && Math.hypot(bo.x - a.x, bo.z - a.z) > 20) { a.x += (bo.x - a.x) * .12 * dt; a.z += (bo.z - a.z) * .12 * dt; }
+    if (mech === 'smash' && (bo.sms = (bo.sms ?? 5) - dt) <= 0) { bo.sms = 5; if (a.y < 10 && a.inv <= 0) { a.hp -= 2; a.inv = 1; a.msg = '💥 GROUND SMASH! Fly higher to dodge it!'; a.msgT = 1.6; } else { a.msg = '💥 Ground smash! (you dodged it by flying)'; a.msgT = 1.2; } }
+    // energy orbs aimed at you: keep moving to dodge
+    bo.cd -= dt; if (bo.cd <= 0) { bo.cd = Math.max(.35, (mech === 'rapid' || all ? .7 : 1.4) - k * .03); const n = k >= 12 ? 3 : 1;
+      for (let i = 0; i < n; i++) { const m = new T.Mesh(new T.SphereGeometry(1 + k * .03, 10, 8), new T.MeshBasicMaterial({ color: th[3] })); m.position.set(bo.x, bo.y + bo.off, bo.z); a.sc.add(m);
+        const v = new T.Vector3(a.x - bo.x, a.y + 3 - bo.y - bo.off, a.z - bo.z).normalize().applyAxisAngle(new T.Vector3(0, 1, 0), (i - (n - 1) / 2) * .18).multiplyScalar(45 + k * 2.5); a.borbs.push({ m, v, life: 5 }); } }
+    for (const o of [...a.borbs]) { o.life -= dt; o.m.position.addScaledVector(o.v, dt); const hitMe = o.m.position.distanceTo(new T.Vector3(a.x, a.y + 3, a.z)) < 3.2;
+      if (hitMe && a.inv <= 0) { a.hp -= 1 + Math.floor(k / 6); a.inv = .9; a.msg = `💥 ${BOSSES[k][1]} hit you!`; a.msgT = 1.2; } if (hitMe || o.life <= 0) { a.sc.remove(o.m); a.borbs.splice(a.borbs.indexOf(o), 1); } }
+    if (bo.tele && Math.random() < dt * .5) bo.tele = false;
+    if (k >= 7) arAllies(a, bo, dt);
+  }
+  function arBossList() {
+    const d = arLoad(), cards = BOSSES.map((b, k) => { const done = bossBeaten(d, k), open = k < 20 ? bossOpen(d, k) : bossBeaten(d, 19) && bossOpen(d, k), w = b[5];
+      return `<button type="button" class="bcard${done ? ' done' : ''}" data-k="${k}" ${open ? '' : 'disabled'} style="border-color:${THEME[b[3]][3]}">
+        <b>${k < 20 ? 'Level ' + (k + 1) : '❓ SECRET'}</b><span style="color:${THEME[b[3]][3]}">${open || done ? b[1] : '🔒 ???'}</span><small>${open || done ? b[0] + ' · ' + b[2] : 'Beat the boss before to unlock'}</small>
+        ${w >= 0 && (open || done) ? `<small style="color:${RARITY[WEAPONS[w][1]][1]}">🗡️ ${WEAPONS[w][0]} · ${WEAPONS[w][1]}</small>` : ''}<i>${done ? '✅ Beaten · fight again' : open ? '⚔️ FIGHT' : ''}</i></button>`; }).join('');
+    const ws = (d.bosses || []).map(k => BOSSES[k][5]).filter(w => w >= 0), bw = bestWeapon(d);
+    $g('arBossGrid').innerHTML = `<div class="armory"><b>🗡️ Armory</b> ${ws.length ? ws.map(w => `<span style="color:${RARITY[WEAPONS[w][1]][1]}">${WEAPONS[w][0]}${w === bw ? ' (equipped)' : ''}</span>`).join(' · ') : 'Beat bosses to unlock their weapons!'}</div>` + cards;
+    $g('arBoss').hidden = false;
+    for (const btn of document.querySelectorAll('#arBossGrid .bcard')) btn.onclick = () => { const k = +btn.dataset.k; if (!ar) return; $g('arBoss').hidden = true; $g('arMenu').hidden = true; ar.menu = false; pad(true);
+      ar.walk = false; ar.person.visible = false; ar.hero.visible = true; arEnterArena(k); };
+  }
+  $g('arBossBtn').onclick = arBossList; $g('arBossClose').onclick = () => $g('arBoss').hidden = true;
   function arWalk(a, dt) {
     const T = a.THREE, K = k => keys[k], f = a.introFire, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
     if (a.suitT == null) {
@@ -2431,7 +2546,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     a.msgT -= dt; if (a.msgT > 0) { cx.font = 'bold 22px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const w = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - w / 2, H * .16, w, 38); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H * .16 + 27); cx.textAlign = 'start'; }
     $g('gLevel').textContent = '🚶 On foot'; $g('gScore').textContent = ''; $g('gLives').textContent = a.suitT == null ? '↑ ↓ walk · ← → turn · reach the fire, then Space or click to suit up' : '';
   }
-  function arStop() { $g('arDraw').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
+  function arStop() { $g('arDraw').hidden = true; $g('arBoss').hidden = true; $g('arMenu').hidden = true; const a = ar; ar = null; const box = $g('arCv'); if (box) box.hidden = true; cv.style.background = ''; cv.style.zIndex = ''; if (a && a.rd) a.rd.dispose(); }
   addEventListener('keydown', e => { if (ar && ar.walk && e.key === ' ') ar.wantSuit = true;
     // speed control: number keys 1-5, or + and -
     if (ar && !ar.walk && !ar.menu) { const t = ar.throttle ?? .6; if ('12345'.includes(e.key) && e.key.length === 1) ar.throttle = +e.key * .2; if (e.key === '+' || e.key === '=') ar.throttle = Math.min(1, t + .1); if (e.key === '-') ar.throttle = Math.max(.1, t - .1); } });
