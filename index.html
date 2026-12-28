@@ -2424,30 +2424,81 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     ['🔮', 'Chaos Empress', '#e11d48', 'blasts chaos magic'], ['🌟', 'Nova Ascendant', '#f59e0b', 'fires a cosmic beam'], ['🐜', 'Microshift', '#b91c1c', 'shrinks and kicks'], ['🦅', 'Sky Talon', '#64748b', 'dive-bombs from the sky']];
   // ===== Your hero team: they fly beside you everywhere and fight with you =====
   function arHeroModel(k) {
-    const a = ar, T = a.THREE, [em, name, col] = ALLIES[k], g = new T.Group(), M = a.M;
-    const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-    const suit = new T.MeshPhysicalMaterial({ color: col, metalness: .5, roughness: .35, clearcoat: .6 }), dark = M('#111827', { metalness: .3, roughness: .6 }), skin = M('#c68863', { metalness: 0, roughness: .7 }),
-      glowC = { 'Storm Sovereign': '#fde047', 'Chaos Empress': '#f43f5e', 'Nova Ascendant': '#fde68a', 'Quantum Specter': '#67e8f9', 'Arcane Sentinel': '#fb923c', 'Shadow Viper': '#ef4444' }[name] || '#e0f2fe', glow = new T.MeshBasicMaterial({ color: glowC });
-    if (name === 'Quantum Specter') { suit.transparent = true; suit.opacity = .7; }
-    add(new T.CapsuleGeometry(.85, 1.6, 6, 14), suit, 0, 4, 0).scale.set(1.25, 1, .85); add(new T.SphereGeometry(.6, 18, 14), name === 'Gamma Colossus' ? M('#16a34a') : skin, 0, 5.85, 0);
-    add(new T.SphereGeometry(.63, 18, 14, 0, 6.3, 0, 1.6), name === 'Silk Phantom' || name === 'Shadow Viper' || name === 'Obsidian Fang' ? suit : dark, 0, 5.95, 0);
-    add(new T.BoxGeometry(1.5, .3, .9), dark, 0, 2.85, 0);
-    for (const sx of [-1, 1]) { add(new T.SphereGeometry(.45, 12, 10), suit, sx * 1.2, 4.85, 0); add(new T.CapsuleGeometry(.3, 1.5, 4, 10), suit, sx * 1.35, 3.7, 0);
-      add(new T.SphereGeometry(.28, 10, 8), ['Chaos Empress', 'Nova Ascendant', 'Storm Sovereign', 'Quantum Specter'].includes(name) ? glow : dark, sx * 1.4, 2.7, 0);
-      add(new T.CapsuleGeometry(.36, 1.8, 4, 10), suit, sx * .48, 1.3, 0); add(new T.BoxGeometry(.5, .35, .85), dark, sx * .48, .05, .15); }
-    // each hero's signature gear
-    if (name === 'Liberty Vanguard') { const sh = add(new T.CylinderGeometry(1.3, 1.3, .18, 32), M('#1d4ed8', { metalness: .9, roughness: .2 }), -1.9, 3.8, .4); sh.rotation.z = Math.PI / 2; const st = add(new T.CircleGeometry(.5, 5), new T.MeshBasicMaterial({ color: '#fff' }), -2.01, 3.8, .4); st.rotation.y = -Math.PI / 2; }
-    if (name === 'Storm Sovereign' || name === 'Arcane Sentinel') { add(new T.PlaneGeometry(2.6, 4, 2, 4), new T.MeshStandardMaterial({ color: name === 'Storm Sovereign' ? '#b91c1c' : '#991b1b', side: T.DoubleSide }), 0, 3.4, -.8); }
-    if (name === 'Storm Sovereign') { add(new T.CylinderGeometry(.08, .08, 3, 8), dark, 1.6, 3.6, .3); add(new T.SphereGeometry(.4, 12, 10), glow, 1.6, 5.2, .3); }
-    if (name === 'Arcane Sentinel') { const ring = add(new T.TorusGeometry(.8, .08, 8, 32), glow, 1.9, 3.3, .8); ring.rotation.y = Math.PI / 2; }
-    if (name === 'Phantom Arrow') { const bow = add(new T.TorusGeometry(1.4, .07, 6, 24, Math.PI), M('#4c1d95'), -1.7, 3.4, .3); bow.rotation.z = Math.PI / 2; add(new T.BoxGeometry(.3, 1.6, .3), dark, 0, 4.2, -.85); }
-    if (name === 'Obsidian Fang') for (const sx of [-1, 1]) for (let c = 0; c < 3; c++) { const cl = add(new T.ConeGeometry(.06, .6, 6), M('#e5e7eb', { metalness: 1 }), sx * 1.4 + (c - 1) * .12, 2.35, .25); cl.rotation.x = Math.PI; }
-    if (name === 'Sky Talon') for (const sx of [-1, 1]) { const w = add(new T.BoxGeometry(3.2, .1, 1), M('#94a3b8', { metalness: .9 }), sx * 2.2, 4.6, -.6); w.rotation.z = sx * .35; }
-    if (name === 'Shadow Viper' || name === 'Silk Phantom') for (const sx of [-1, 1]) add(new T.BoxGeometry(.06, 2.2, .05), glow, sx * .45, 4, .72);
-    if (name === 'Nova Ascendant' || name === 'Quantum Specter') { const L = new T.PointLight(glowC, 20, 18); L.position.y = 4; g.add(L); }
-    const s = name === 'Gamma Colossus' ? 1.45 : name === 'Microshift' ? .55 : 1; g.scale.setScalar(s * .9);
+    const a = ar, T = a.THREE, [em, name, col] = ALLIES[k], g = new T.Group();
+    // each hero's look: suit colors, skin, mask type, hair
+    const H = {
+      'Liberty Vanguard': { m: '#1e3a8a', a2: '#dc2626', a3: '#f8fafc', mask: 'cowl', hair: null, skin: '#e0ac8a' },
+      'Storm Sovereign': { m: '#374151', a2: '#9ca3af', a3: '#b91c1c', mask: 'none', hair: '#eab308', skin: '#f1c7a5', long: true },
+      'Gamma Colossus': { m: '#4c1d95', a2: '#3f3f46', a3: '#16a34a', mask: 'none', hair: '#111827', skin: '#16a34a', big: true },
+      'Shadow Viper': { m: '#0a0a0a', a2: '#1f2937', a3: '#ef4444', mask: 'none', hair: '#b91c1c', skin: '#f1c7a5', long: true },
+      'Phantom Arrow': { m: '#3b0764', a2: '#111827', a3: '#a855f7', mask: 'none', hair: '#a16207', skin: '#e0ac8a' },
+      'Arcane Sentinel': { m: '#1e3a8a', a2: '#7c2d12', a3: '#f59e0b', mask: 'none', hair: '#1f2937', skin: '#e0ac8a' },
+      'Silk Phantom': { m: '#b91c1c', a2: '#1e40af', a3: '#0a0a0a', mask: 'full', eyes: '#f8fafc', skin: '#b91c1c' },
+      'Obsidian Fang': { m: '#0a0a0a', a2: '#27272a', a3: '#a855f7', mask: 'full', eyes: '#c4b5fd', skin: '#0a0a0a', ears: true },
+      'Quantum Specter': { m: '#0e7490', a2: '#94a3b8', a3: '#facc15', mask: 'full', eyes: '#67e8f9', skin: '#0891b2' },
+      'Chaos Empress': { m: '#9f1239', a2: '#4c0519', a3: '#f43f5e', mask: 'none', hair: '#7c2d12', skin: '#f1c7a5', long: true },
+      'Nova Ascendant': { m: '#1d4ed8', a2: '#b91c1c', a3: '#facc15', mask: 'none', hair: '#fde047', skin: '#f1c7a5' },
+      'Microshift': { m: '#991b1b', a2: '#0a0a0a', a3: '#9ca3af', mask: 'full', eyes: '#fca5a5', skin: '#991b1b', antenna: true },
+      'Sky Talon': { m: '#4b5563', a2: '#b91c1c', a3: '#e5e7eb', mask: 'none', hair: '#111827', skin: '#7c4a2d', goggles: true } }[name];
+    const phys = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, metalness: .35, roughness: .38, clearcoat: .6, clearcoatRoughness: .25, ...o });
+    const suit = phys(H.m), acc = phys(H.a2), trim = phys(H.a3, { metalness: .6, roughness: .25 }), skin = new T.MeshStandardMaterial({ color: H.skin, roughness: .6, metalness: name === 'Quantum Specter' ? .6 : 0 }),
+      glow = new T.MeshBasicMaterial({ color: H.eyes || H.a3 }), dark = phys('#111827', { roughness: .6 });
+    if (name === 'Quantum Specter') { suit.transparent = true; suit.opacity = .85; }
+    const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); return m; };
+    const taper = (r1, r2, h) => new T.CylinderGeometry(r1, r2, h, 18, 1), ball = r => new T.SphereGeometry(r, 22, 16);
+    // torso: a V-shaped lathe (broad chest, narrow waist)
+    const prof = [[.0, 0], [.62, 0], [.66, .3], [.6, .8], [.72, 1.3], [.95, 1.85], [1.02, 2.25], [.85, 2.55], [.38, 2.72], [0, 2.75]].map(([x, y]) => new T.Vector2(x, y));
+    add(new T.LatheGeometry(prof, 28), suit, 0, 2.55, 0, 1.25, 1, .72);
+    for (const sx of [-1, 1]) add(ball(.55), suit, sx * .42, 4.55, .32, 1.05, .78, .5);
+    for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) add(new T.CapsuleGeometry(.16, .14, 4, 8), acc, sx * .2, 3.85 - i * .36, .48, 1, 1, .6, 0, 0, Math.PI / 2);
+    add(taper(.82, .8, .32), dark, 0, 2.75, 0, 1.05, 1, .78); add(new T.BoxGeometry(.42, .3, .14), trim, 0, 2.75, .62);
+    for (const sx of [-1, 1]) add(new T.BoxGeometry(.06, 1.7, .06), trim, sx * .62, 3.8, .52, 1, 1, 1, 0, 0, sx * -.12);
+    // chest emblem
+    if (name === 'Liberty Vanguard' || name === 'Nova Ascendant') add(new T.CircleGeometry(.36, 5), trim, 0, 4.55, .7, 1, 1, 1, 0, 0, Math.PI / 2);
+    if (name === 'Liberty Vanguard') for (let i = 0; i < 3; i++) add(new T.BoxGeometry(1.25, .14, .05), i % 2 ? trim : acc, 0, 3.55 - i * .26, .6);
+    if (name === 'Silk Phantom') { add(new T.CircleGeometry(.3, 8), dark, 0, 4.6, .71); for (let i = 0; i < 8; i++) add(new T.BoxGeometry(.04, 1.6, .04), dark, Math.cos(i * .785) * .45, 4.1 + Math.sin(i * .785) * .45, .62, 1, 1, 1, 0, 0, i * .785); }
+    if (name === 'Storm Sovereign') for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) add(new T.CircleGeometry(.14, 16), trim.clone(), sx * .4, 4.75 - i * .38, .72);
+    if (name === 'Quantum Specter' || name === 'Obsidian Fang') add(new T.BoxGeometry(.05, 2, .05), glow, 0, 3.8, .62);
+    // neck and head
+    add(taper(.3, .36, .45), H.mask === 'full' ? suit : skin, 0, 5.4, 0);
+    const head = add(ball(.55), H.mask === 'full' ? suit : skin, 0, 6.05, .03, .92, 1.1, .98);
+    if (H.mask === 'full') { for (const sx of [-1, 1]) add(ball(.16), glow, sx * .2, 6.12, .48, 1.2, .7, .4, 0, 0, sx * .35); }
+    else { for (const sx of [-1, 1]) add(ball(.06), dark, sx * .18, 6.12, .5); add(ball(.07), skin, 0, 5.98, .54, 1, 1, .8); }
+    if (H.mask === 'cowl') { add(new T.SphereGeometry(.58, 22, 16, 0, Math.PI * 2, 0, Math.PI / 1.9), suit, 0, 6.12, 0, .95, 1.05, 1); for (const sx of [-1, 1]) add(new T.ConeGeometry(.08, .3, 6), trim, sx * .5, 6.25, 0, 1, 1, 1, 0, 0, -sx * 1.2); add(new T.BoxGeometry(.18, .2, .05), trim, 0, 6.5, .52); }
+    if (H.hair) { add(new T.SphereGeometry(.6, 22, 16, 0, Math.PI * 2, 0, Math.PI / 2.1), new T.MeshStandardMaterial({ color: H.hair, roughness: .9 }), 0, 6.22, -.05, .96, 1, 1);
+      if (H.long) add(new T.CapsuleGeometry(.4, .9, 4, 10), new T.MeshStandardMaterial({ color: H.hair, roughness: .9 }), 0, 5.6, -.38, 1.3, 1, .5); }
+    if (H.ears) for (const sx of [-1, 1]) add(new T.ConeGeometry(.12, .35, 6), suit, sx * .3, 6.65, 0);
+    if (H.antenna) for (const sx of [-1, 1]) add(taper(.02, .03, .9), trim, sx * .25, 6.85, 0, 1, 1, 1, 0, 0, -sx * .4);
+    if (H.goggles) add(new T.BoxGeometry(.9, .2, .2), new T.MeshBasicMaterial({ color: '#ef4444' }), 0, 6.15, .45);
+    if (name === 'Chaos Empress') add(new T.ConeGeometry(.35, .5, 3), trim, 0, 6.7, .3, 1, 1, .3);
+    if (name === 'Quantum Specter') add(new T.OctahedronGeometry(.12), new T.MeshBasicMaterial({ color: '#facc15' }), 0, 6.35, .5);
+    // arms: shoulder, tapered upper arm, elbow, forearm, glove, fist
+    for (const sx of [-1, 1]) {
+      add(ball(.48), name === 'Gamma Colossus' ? skin : suit, sx * 1.2, 4.95, 0, 1.1, .9, 1);
+      add(taper(.36, .3, 1.25), name === 'Gamma Colossus' ? skin : suit, sx * 1.42, 4.15, 0, 1, 1, 1, 0, 0, sx * .12);
+      add(ball(.28), acc, sx * 1.5, 3.45, 0);
+      add(taper(.3, .25, 1.15), ['Gamma Colossus', 'Storm Sovereign'].includes(name) ? skin : acc, sx * 1.56, 2.8, .06, 1, 1, 1, 0, 0, sx * .05);
+      add(ball(.27), ['Chaos Empress', 'Nova Ascendant', 'Arcane Sentinel', 'Storm Sovereign'].includes(name) ? glow : dark, sx * 1.6, 2.1, .1, 1, 1.15, .95);
+      // legs: thigh, knee, shin, boot with toe
+      add(taper(.46, .36, 1.55), H.m === '#4c1d95' ? suit : suit, sx * .48, 1.6, 0, 1, 1, .95);
+      add(ball(.33), acc, sx * .48, .78, .05);
+      add(taper(.35, .27, 1.35), name === 'Liberty Vanguard' || name === 'Silk Phantom' ? acc : suit, sx * .48, .05, 0);
+      add(new T.BoxGeometry(.5, .5, .7), name === 'Gamma Colossus' ? skin : dark, sx * .48, -.85, .08); add(ball(.27), name === 'Gamma Colossus' ? skin : dark, sx * .48, -.95, .4, 1, .7, 1.1);
+    }
+    // gear
+    if (name === 'Liberty Vanguard') { const sh = new T.Group(); [[1.35, '#1e40af'], [1.05, '#cbd5e1'], [.75, '#1e40af'], [.45, '#94a3b8']].forEach(([r, c], i) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, .12, 40), phys(c, { metalness: .8 })); m.position.y = i * .02; sh.add(m); });
+      const st = new T.Mesh(new T.CircleGeometry(.36, 5), new T.MeshBasicMaterial({ color: '#f8fafc' })); st.position.y = .1; st.rotation.x = -Math.PI / 2; sh.add(st); sh.position.set(-1.95, 3.5, .35); sh.rotation.set(0, 0, Math.PI / 2); sh.rotation.y = -.3; g.add(sh); }
+    if (name === 'Storm Sovereign' || name === 'Arcane Sentinel') { const cape = add(new T.PlaneGeometry(2.4, 4.4, 4, 8), new T.MeshStandardMaterial({ color: H.a3 === '#f59e0b' ? '#991b1b' : H.a3, side: T.DoubleSide, roughness: .85 }), 0, 3.1, -.75, 1, 1, 1, .1); g.cape = cape; }
+    if (name === 'Storm Sovereign') { add(taper(.07, .07, 2.4), acc, 1.75, 2.4, .45); add(new T.BoxGeometry(.6, .5, .9), phys('#9ca3af', { metalness: .95 }), 1.75, 3.65, .45); add(ball(.18), glow, 1.75, 3.65, .95); }
+    if (name === 'Arcane Sentinel') add(new T.TorusGeometry(.6, .05, 8, 32), glow, 1.95, 2.3, .6, 1, 1, 1, 0, Math.PI / 2);
+    if (name === 'Phantom Arrow') { add(new T.TorusGeometry(1.4, .06, 6, 24, Math.PI), phys('#3b0764'), -1.85, 2.7, .3, 1, 1, 1, 0, 0, Math.PI / 2); add(taper(.2, .2, 1.4), dark, .35, 4.3, -.65, 1, 1, 1, 0, 0, .4); for (let i = 0; i < 3; i++) add(taper(.02, .02, .5), trim, .55 + i * .06, 5.1, -.65, 1, 1, 1, 0, 0, .4); }
+    if (name === 'Obsidian Fang') { for (const sx of [-1, 1]) for (let c = 0; c < 3; c++) add(new T.ConeGeometry(.04, .45, 6), phys('#e5e7eb', { metalness: 1 }), sx * 1.6 + (c - 1) * .1, 1.75, .25, 1, 1, 1, Math.PI); add(new T.TorusGeometry(.42, .05, 6, 24), phys('#d4d4d8', { metalness: 1 }), 0, 5.2, .1, 1, 1, 1, Math.PI / 2.3); }
+    if (name === 'Shadow Viper') add(new T.BoxGeometry(1.55, .12, .85), glow, 0, 2.95, 0);
+    if (name === 'Sky Talon') for (const sx of [-1, 1]) { const w = new T.Group(); for (let f = 0; f < 4; f++) { const m = new T.Mesh(new T.BoxGeometry(2.6 - f * .3, .08, .35), phys(f % 2 ? '#9ca3af' : '#4b5563', { metalness: .9 })); m.position.set(sx * (1.3 - f * .1), -f * .3, 0); m.rotation.z = sx * (.2 + f * .12); w.add(m); } w.position.set(sx * .6, 4.6, -.75); g.add(w); }
+    if (name === 'Nova Ascendant' || name === 'Quantum Specter' || name === 'Chaos Empress') { const L = new T.PointLight(H.a3, 18, 16); L.position.set(0, 4, 1.5); g.add(L); }
+    const s = H.big ? 1.45 : name === 'Microshift' ? .55 : 1; g.scale.setScalar(s * .92);
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.font = 'bold 46px system-ui'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.fillStyle = '#fff';
-    x.strokeText(em + ' ' + name, 256, 64); x.fillText(em + ' ' + name, 256, 64); const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(6 / s, 1.1 / s, 1); lab.position.y = 7.6; g.add(lab);
+    x.strokeText(em + ' ' + name, 256, 64); x.fillText(em + ' ' + name, 256, 64); const lab = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false })); lab.scale.set(6 / s, 1.1 / s, 1); lab.position.y = 7.9; g.add(lab);
     a.sc.add(g); return g;
   }
   const squadOf = d => d.squad || [0, 1, 2, 5];
