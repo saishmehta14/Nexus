@@ -2385,9 +2385,9 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   // MK-01 to MK-10 are shown with the real suit pictures from the Project Aegis poster (back view while flying, front view on the start screen)
   const suitTexCache = {};
   function arSprite(a, side, grow) {
-    const lv = suitOf(a.d), T = a.THREE;
+    const lv0 = suitOf(a.d), lv = lv0 === NANO ? 9 : lv0 === BJ ? 1 : lv0, T = a.THREE;
     if (!a.sprite) { a.sprite = new T.Sprite(new T.SpriteMaterial({ transparent: true, alphaTest: .05 })); a.sc.add(a.sprite); }
-    if (lv > TOP || a.walk && a.suitT == null) { a.sprite.visible = false; return; }
+    if (a.walk && a.suitT == null) { a.sprite.visible = false; return; }
     const key = lv + side; if (!suitTexCache[key]) { const t = new T.TextureLoader().load(`suits/mk${String(lv + 1).padStart(2, '0')}_${side}.png`); t.colorSpace = T.SRGBColorSpace; suitTexCache[key] = t; }
     const tex = suitTexCache[key]; if (a.sprite.material.map !== tex) { a.sprite.material.map = tex; a.sprite.material.needsUpdate = true; }
     const img = tex.image, h = (lv === 5 ? 9 : 7.5) * grow, w = img && img.width ? h * img.width / img.height : h * .5;
