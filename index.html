@@ -2821,7 +2821,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     a.fh = a.fh || 0; a.camYaw = Math.PI / 4; a.camPitch = .25; a.camDist = 14; a.lastSpace = 0;
     if (!a.frSprite) { a.frSprite = new T.Sprite(new T.SpriteMaterial({ transparent: true, alphaTest: .05 })); a.sc.add(a.frSprite);
       a.web = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]), new T.LineBasicMaterial({ color: '#f8fafc' })); a.sc.add(a.web); }
-    frSetHero(a, a.fh); frCombatInit(a); a.msg = '🕹️ FREE ROAM · click the game to look around with the mouse · Tab = switch hero'; a.msgT = 6;
+    frSetHero(a, a.fh); frCombatInit(a); lifeInit(a); a.life.g.visible = true; a.msg = '🕹️ FREE ROAM · click the game to look around with the mouse · Tab = switch hero'; a.msgT = 6;
   }
   function frSetHero(a, i) {
     const T = a.THREE, h = FR[i]; a.fh = i; a.p.scale = 1; a.p.mode = a.p.ground ? 'walk' : 'fall'; a.stealth = false;
@@ -2870,11 +2870,15 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       else if (P.y < b.h) { // hit a wall
         const inX = px > b.x - .8 && px < b.x + b.w + .8, inZ = pz > b.z - .8 && pz < b.z + b.w + .8; if (!inX) { P.x = px; P.vx = 0; } if (!inZ) { P.z = pz; P.vz = 0; } if (inX && inZ) { P.x = px; P.z = pz; }
         if (can('climb') && iz > 0 && P.mode !== 'fly') { a.climbing = true; P.vy = 14; P.y = Math.min(b.h, py + 14 * dt); } } } }
-    if (P.y <= 0) { P.y = 0; if (P.vy < 0) P.vy = 0; P.ground = true; }
+    // ground height (city, ocean floor, island, mountain), the bridge deck, and swimming
+    const gy = groundAt(a, P.x, P.z); a.inWater = P.z < WATER_Z() && P.y < 0 && gy < -1;
+    if (a.inWater && P.mode !== 'fly') { P.vy += 34 * dt; P.vy *= 1 - dt * 2; P.vx *= 1 - dt * 1.5; P.vz *= 1 - dt * 1.5; if (K(' ')) P.vy += 55 * dt; if (K('Control')) P.vy -= 40 * dt; }
+    for (const pl of a.plats || []) if (P.x > pl.x0 && P.x < pl.x1 && P.z > pl.z0 && P.z < pl.z1 && py >= pl.h - .05 && P.y <= pl.h) { P.y = pl.h; if (P.vy < 0) P.vy = 0; P.ground = true; }
+    if (P.y <= gy) { P.y = gy; if (P.vy < 0) P.vy = 0; P.ground = true; }
     if (P.ground && P.mode !== 'fly') { if (P.mode === 'fall' || P.mode === 'swing' || P.mode === 'zip') P.mode = 'walk'; a.anchor = null; }
     if (!P.ground && P.mode === 'walk') P.mode = 'fall';
-    const lim = a.half + 120; P.x = Math.max(-lim, Math.min(lim, P.x)); P.z = Math.max(-lim, Math.min(lim, P.z)); P.y = Math.min(P.y, 400);
-    frCombatTick(a, dt);
+    P.x = Math.max(-a.half - 320, Math.min(a.half + 320, P.x)); P.z = Math.max(-900, Math.min(a.half + 200, P.z)); P.y = Math.min(P.y, 400);
+    frCombatTick(a, dt); lifeTick(a, dt);
     // the player picture: leans with speed, bobs while running, squashes on landing
     const spd = Math.hypot(P.vx, P.vz), img = a.frSprite.material.map && a.frSprite.material.map.image, h = 7.5 * sc, w = img && img.width ? h * img.width / img.height : h * .5;
     const bob = P.ground && spd > 1 ? Math.abs(Math.sin(a.t * spd * .5)) * .35 : 0;
@@ -2891,12 +2895,12 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
     a.cam.position.lerp(want, cd < 2 ? 1 : .25); a.cam.lookAt(P.x + Math.sin(a.camYaw) * 10, P.y + 4 * sc + (cd < 2 ? -Math.sin(a.camPitch) * 10 : 1), P.z + Math.cos(a.camYaw) * 10);
     a.cam.fov = 65 + Math.min(20, Math.hypot(P.vx, P.vy, P.vz) * .15); a.cam.updateProjectionMatrix(); a.rd.render(a.sc, a.cam);
     // HUD
-    cx.clearRect(0, 0, W, H_()); a.msgT -= dt; cx.strokeStyle = '#e0f2fe'; cx.lineWidth = 2; cx.beginPath(); cx.arc(W / 2, H_() / 2, 6, 0, 7); cx.stroke();
+    cx.clearRect(0, 0, W, H_()); if (a.inWater) { cx.fillStyle = 'rgba(8,80,120,.38)'; cx.fillRect(0, 0, W, H_()); } a.msgT -= dt; cx.strokeStyle = '#e0f2fe'; cx.lineWidth = 2; cx.beginPath(); cx.arc(W / 2, H_() / 2, 6, 0, 7); cx.stroke();
     cx.fillStyle = 'rgba(2,6,23,.7)'; cx.fillRect(10, H_() - 120, 470, 110); cx.strokeStyle = '#64748b'; cx.strokeRect(10, H_() - 120, 470, 110);
     cx.fillStyle = '#fde68a'; cx.font = 'bold 18px system-ui'; cx.fillText(`🦸 ${H.n}`, 22, H_() - 94); cx.fillStyle = '#e2e8f0'; cx.font = '13px system-ui';
     cx.fillText(`Mode: ${a.climbing ? 'CLIMBING' : P.mode.toUpperCase()} · speed ${Math.round(Math.hypot(P.vx, P.vy, P.vz))} · altitude ${Math.round(P.y)} m${sc !== 1 ? ' · size ×' + sc : ''}${a.stealth ? ' · 👻 STEALTH' : ''}`, 22, H_() - 72);
     const tips = ['WASD move · Mouse look · Space jump · Shift sprint · V camera · Tab hero · H HQ'];
-    tips.push([can('fly') ? 'Double-tap Space: fly · Ctrl: descend' : '', can('swing') ? 'Hold E: web swing (aim at a building)' : '', can('grapple') ? 'E: grappling line to a building' : '', can('climb') ? 'Run into a wall: climb' : '', 'LMB attack · F heavy · RMB block · C dodge · R ultimate · T team', `Q: ${H.q || '(not built yet)'}`].filter(Boolean).join(' · '));
+    tips.push([can('fly') ? 'Double-tap Space: fly · Ctrl: descend' : '', can('swing') ? 'Hold E: web swing (aim at a building)' : '', can('grapple') ? 'E: grappling line to a building' : '', can('climb') ? 'Run into a wall: climb' : '', 'LMB attack · F heavy · RMB block · C dodge · R ultimate · T team · N time of day · K weather', `Q: ${H.q || '(not built yet)'}`].filter(Boolean).join(' · '));
     tips.forEach((t, i) => cx.fillText(t, 22, H_() - 48 + i * 20));
     if (a.msgT > 0) { cx.font = 'bold 20px system-ui'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; const tw2 = cx.measureText(a.msg).width + 30; cx.fillRect(W / 2 - tw2 / 2, H_() * .14, tw2, 36); cx.fillStyle = '#fde68a'; cx.fillText(a.msg, W / 2, H_() * .14 + 25); cx.textAlign = 'start'; }
     frCombatHud(a);
@@ -2944,7 +2948,7 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
   function frSpawnWave(a) {
     const T = a.THREE, P = a.p; a.wave++; const boss = a.wave % 3 === 0, nb = 2 + a.wave, nd = Math.floor(a.wave / 2);
     const spot = () => { for (let i = 0; i < 40; i++) { const an = Math.random() * 6.28, r = 70 + Math.random() * 70, x = P.x + Math.cos(an) * r, z = P.z + Math.sin(an) * r;
-      if (!a.blds.some(b => x > b.x - 2 && x < b.x + b.w + 2 && z > b.z - 2 && z < b.z + b.w + 2) && Math.abs(x) < a.half + 100 && Math.abs(z) < a.half + 100) return [x, z]; } return [P.x + 60, P.z]; };
+      if (!a.blds.some(b => x > b.x - 2 && x < b.x + b.w + 2 && z > b.z - 2 && z < b.z + b.w + 2) && Math.abs(x) < a.half + 100 && z < a.half + 100 && z > WATER_Z() + 10) return [x, z]; } return [P.x + 60, P.z]; };
     for (let i = 0; i < nb; i++) { const [x, z] = spot(); a.en.push({ kind: 'bot', x, y: 0, z, hp: 6 + a.wave * 2, max: 6 + a.wave * 2, cd: 1 + Math.random(), wind: 0, obj: frBot(a), step: Math.random() * 6 }); }
     for (let i = 0; i < nd; i++) { const [x, z] = spot(); const o = arDrone(); o.position.set(x, 20, z); a.sc.add(o); a.en.push({ kind: 'drone', x, y: 18 + Math.random() * 15, z, hp: 5 + a.wave, max: 5 + a.wave, cd: 2 + Math.random() * 2, obj: o }); }
     if (boss) { const k = Math.min(24, Math.floor(a.wave / 3) - 1), m = arBossModel(k); m.g.scale.multiplyScalar(.55); const [x, z] = spot();
@@ -3039,6 +3043,105 @@ setTimeout(flySanta, 1200); setInterval(flySanta, 15000);
       const dx = sx ? Math.cos(a.camYaw) * sx : f.x, dz = sx ? -Math.sin(a.camYaw) * sx : f.z; P.vx = dx * 60; P.vz = dz * 60; a.msg = '💨 Dodge!'; a.msgT = .5; } });
   cv.addEventListener('contextmenu', e => { if (ar && ar.fr) e.preventDefault(); });
   addEventListener('mouseup', e => { if (ar && e.button === 2) ar.block = false; });
+  /* ===== LIVING CITY (Phase 3): traffic, pedestrians, day/night, weather, park, ocean + bridge + snowy island, destructible cars and lamps ===== */
+  const WATER_Z = () => -ar.half - 80;
+  // height of the ground under a point: city and park are flat, the ocean floor is deep, the island rises into a snowy mountain
+  function groundAt(a, x, z) {
+    const wz = WATER_Z(); if (z > wz) return 0;
+    if (z < -500 && z > -860 && Math.abs(x) < 180) { const d = Math.hypot(x, z + 690); return 2 + Math.max(0, 110 * (1 - d / 140)); }
+    return -30;
+  }
+  function lifeInit(a) {
+    if (a.life) return; const T = a.THREE, M = a.M, L = a.life = { cars: [], peds: [], lamps: [], tod: .35, weather: 0, g: new T.Group() }, g = L.g, half = a.half, wz = WATER_Z();
+    const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; g.add(m); return m; };
+    // ground pieces: city ground (stops at the shore), park, ocean floor, water, island, bridge
+    a.ground.visible = false; const cityG = add(new T.PlaneGeometry(1400, 700 - wz), a.ground.material, 0, 0, (700 + wz) / 2); cityG.rotation.x = -Math.PI / 2; L.cityG = cityG;
+    const roadM = M('#1f2937', { roughness: .9 }), lineM = new T.MeshBasicMaterial({ color: '#facc15' });
+    for (let i = 0; i <= 9; i++) { const c = -half + i * 42; for (const vert of [0, 1]) { const r = add(new T.PlaneGeometry(vert ? 14 : 2 * half + 120, vert ? 2 * half + 120 : 14), roadM, vert ? c : 0, .04, vert ? 0 : c); r.rotation.x = -Math.PI / 2;
+      const ln = add(new T.PlaneGeometry(vert ? .4 : 2 * half + 120, vert ? 2 * half + 120 : .4), lineM, vert ? c : 0, .06, vert ? 0 : c); ln.rotation.x = -Math.PI / 2; } }
+    const park = add(new T.PlaneGeometry(220, 420), M('#15803d', { roughness: 1 }), half + 150, .05, 0); park.rotation.x = -Math.PI / 2;
+    const trunk = M('#78350f', { roughness: 1 }), leaf = M('#166534', { roughness: .9 });
+    for (let i = 0; i < 45; i++) { const x = half + 50 + Math.random() * 200, z = -200 + Math.random() * 400; add(new T.CylinderGeometry(.6, .9, 6, 8), trunk, x, 3, z); add(new T.SphereGeometry(3.5 + Math.random() * 2, 12, 10), leaf, x, 8, z); }
+    const pond = add(new T.CircleGeometry(30, 32), M('#0ea5e9', { roughness: .1, metalness: .3 }), half + 150, .1, 120); pond.rotation.x = -Math.PI / 2;
+    const floor = add(new T.PlaneGeometry(1400, 900), M('#c2a26b', { roughness: 1 }), 0, -30, wz - 450); floor.rotation.x = -Math.PI / 2;
+    for (let i = 0; i < 60; i++) { const r = add(new T.DodecahedronGeometry(2 + Math.random() * 4), M(['#f472b6', '#fb923c', '#a3e635', '#64748b'][i % 4], { roughness: .8 }), (Math.random() - .5) * 900, -29, wz - 20 - Math.random() * 400); r.scale.y = 1 + Math.random() * 2; }
+    L.water = add(new T.PlaneGeometry(1400, 900), new T.MeshStandardMaterial({ color: '#0369a1', transparent: true, opacity: .75, roughness: .1, metalness: .2 }), 0, 0, wz - 450); L.water.rotation.x = -Math.PI / 2;
+    const isl = add(new T.CylinderGeometry(175, 185, 34, 48), M('#57534e', { roughness: 1 }), 0, -15, -690); const mtn = add(new T.ConeGeometry(140, 110, 48), M('#78716c', { roughness: 1 }), 0, 57, -690);
+    add(new T.ConeGeometry(62, 49, 48), M('#f8fafc', { roughness: .8 }), 0, 87.5, -690); mtn.castShadow = true;
+    for (let i = 0; i < 30; i++) { const an = Math.random() * 6.28, r = 120 + Math.random() * 45; add(new T.ConeGeometry(3, 10, 8), M('#14532d'), Math.cos(an) * r, 7, -690 + Math.sin(an) * r); }
+    // the bridge from the city to the island
+    const deck = add(new T.BoxGeometry(18, 2, wz + 520), M('#475569', { metalness: .4 }), 0, 11, (wz - 520) / 2); deck.castShadow = true;
+    const towers = [wz - 70, wz - 180]; for (const z of towers) for (const sx of [-1, 1]) add(new T.BoxGeometry(3, 60, 3), M('#b91c1c', { metalness: .5 }), sx * 9, 30, z);
+    for (const sx of [-1, 1]) { const pts = [new T.Vector3(sx * 9, 12, wz), new T.Vector3(sx * 9, 60, towers[0]), new T.Vector3(sx * 9, 30, (towers[0] + towers[1]) / 2), new T.Vector3(sx * 9, 60, towers[1]), new T.Vector3(sx * 9, 12, -520)];
+      g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: '#fca5a5' }))); }
+    a.plats = [{ x0: -9, x1: 9, z0: -520, z1: wz + 2, h: 12 }];
+    // street lamps (can be knocked over)
+    const poleM = M('#334155', { metalness: .7 }); L.bulbM = new T.MeshStandardMaterial({ color: '#fef9c3', emissive: '#fde68a', emissiveIntensity: .2 });
+    for (let i = 0; i <= 9; i++) for (let j = 0; j < 9; j++) { const x = -half + i * 42 - 7.5, z = -half + j * 42 + 21; const lg = new T.Group(); lg.position.set(x, 0, z); g.add(lg);
+      const p = new T.Mesh(new T.CylinderGeometry(.25, .3, 10, 8), poleM); p.position.y = 5; lg.add(p); const b = new T.Mesh(new T.SphereGeometry(.7, 10, 8), L.bulbM); b.position.set(1, 10, 0); lg.add(b); L.lamps.push({ g: lg, x, z, down: false }); }
+    // cars driving along the streets in lanes
+    const bodyCols = ['#dc2626', '#2563eb', '#f8fafc', '#111827', '#facc15', '#16a34a', '#9333ea', '#f97316'], wheelG = new T.CylinderGeometry(.9, .9, .6, 12), wheelM = M('#0a0a0a'), glassM = M('#93c5fd', { metalness: .9, roughness: .1 });
+    L.headM = new T.MeshStandardMaterial({ color: '#fff', emissive: '#fef9c3', emissiveIntensity: .3 }); const tailM = new T.MeshBasicMaterial({ color: '#ef4444' });
+    for (let i = 0; i < 34; i++) { const c = new T.Group(), col = M(bodyCols[i % 8], { metalness: .6, roughness: .3 }); const big = i % 7 === 0;
+      const body = new T.Mesh(new T.BoxGeometry(3.6, 1.6, big ? 10 : 7), col); body.position.y = 1.5; body.castShadow = true; c.add(body);
+      const cab = new T.Mesh(new T.BoxGeometry(3.2, 1.4, big ? 4 : 3.6), glassM); cab.position.set(0, 3, big ? 2.4 : -.4); c.add(cab);
+      for (const [x, z] of [[-1.8, 2.3], [1.8, 2.3], [-1.8, -2.3], [1.8, -2.3]]) { const w = new T.Mesh(wheelG, wheelM); w.rotation.z = Math.PI / 2; w.position.set(x, .9, z * (big ? 1.4 : 1)); c.add(w); }
+      for (const sx of [-1, 1]) { const h = new T.Mesh(new T.BoxGeometry(.7, .4, .2), L.headM); h.position.set(sx * 1.2, 1.7, (big ? 5 : 3.5) + .05); c.add(h); const t2 = new T.Mesh(new T.BoxGeometry(.7, .4, .2), tailM); t2.position.set(sx * 1.2, 1.7, -(big ? 5 : 3.5) - .05); c.add(t2); }
+      const vert = Math.random() < .5, line = 1 + Math.floor(Math.random() * 8), dir = Math.random() < .5 ? 1 : -1; g.add(c);
+      L.cars.push({ g: c, body, col, vert, c: -half + line * 42 + dir * 3.5, s: (Math.random() - .5) * 2 * (half + 60), dir, sp: 14 + Math.random() * 12, hp: 4, dead: 0 }); }
+    // pedestrians walking on the sidewalks
+    const skins = ['#f1c7a5', '#c68863', '#7c4a2d', '#e0ac8a'], shirts = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#f8fafc', '#a855f7', '#0f172a', '#f97316'];
+    for (let i = 0; i < 46; i++) { const p = new T.Group(), sk = M(skins[i % 4], { metalness: 0 }), sh = M(shirts[i % 8], { metalness: 0 }), pa = M(['#1e3a8a', '#111827', '#57534e'][i % 3], { metalness: 0 });
+      const tor = new T.Mesh(new T.CapsuleGeometry(.55, 1, 4, 8), sh); tor.position.y = 3; p.add(tor); const hd = new T.Mesh(new T.SphereGeometry(.42, 10, 8), sk); hd.position.y = 4.4; p.add(hd);
+      p.legs = [-1, 1].map(sx => { const lg = new T.Group(); lg.position.set(sx * .3, 2.2, 0); p.add(lg); const l = new T.Mesh(new T.CapsuleGeometry(.22, 1.4, 4, 8), pa); l.position.y = -1; lg.add(l); return lg; });
+      p.arms = [-1, 1].map(sx => { const ag = new T.Group(); ag.position.set(sx * .75, 3.7, 0); p.add(ag); const l = new T.Mesh(new T.CapsuleGeometry(.17, 1.2, 4, 8), sh); l.position.y = -.8; ag.add(l); return ag; });
+      g.add(p); const vert = Math.random() < .5, line = Math.floor(Math.random() * 10), side = Math.random() < .5 ? -10 : 10;
+      L.peds.push({ g: p, vert, c: -half + line * 42 + side, s: (Math.random() - .5) * 2 * half, dir: Math.random() < .5 ? 1 : -1, sp: 3 + Math.random() * 2, step: Math.random() * 6, panic: 0 }); }
+    // stars for the night sky, rain and snow
+    { const v = []; for (let i = 0; i < 1500; i++) { const u = Math.random() * 6.28, w = Math.acos(Math.random()), r = 900; v.push(r * Math.sin(w) * Math.cos(u), r * Math.cos(w), r * Math.sin(w) * Math.sin(u)); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(v, 3)); L.stars = new T.Points(geo, new T.PointsMaterial({ color: '#fff', size: 2.2, fog: false, transparent: true })); g.add(L.stars); }
+    { const n = 2500, v = new Float32Array(n * 3); for (let i = 0; i < n; i++) { v[i * 3] = (Math.random() - .5) * 160; v[i * 3 + 1] = Math.random() * 90; v[i * 3 + 2] = (Math.random() - .5) * 160; }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(v, 3)); L.precip = new T.Points(geo, new T.PointsMaterial({ color: '#bfdbfe', size: .5, transparent: true, opacity: .7 })); L.precip.visible = false; g.add(L.precip); }
+    a.sc.add(g);
+  }
+  function lifeBoom(a, x, y, z, size) { const fx = fireFX(a, size); fx.position.set(x, y, z); a.sc.add(fx); a.booms = a.booms || []; a.booms.push({ fx, t: 0 }); }
+  // damage cars and lamps near a point (from your attacks)
+  function lifeHit(a, x, y, z, r, dmg) { const L = a.life; if (!L) return false; let hit = false;
+    for (const c of L.cars) { if (c.dead) continue; if (Math.hypot(c.g.position.x - x, c.g.position.z - z) < r + 3 && y < 8) { c.hp -= dmg; hit = true;
+      if (c.hp <= 0) { c.dead = 18; c.col.color.set('#1c1917'); c.g.rotation.z = .3; lifeBoom(a, c.g.position.x, 0, c.g.position.z, 1.3); arXp(1, '💥 A car exploded! (it will be repaired)'); a.msgT = 1; } } }
+    for (const l of L.lamps) if (!l.down && Math.hypot(l.x - x, l.z - z) < r + 1 && y < 12) { l.down = true; l.g.rotation.z = 1.3; hit = true; }
+    return hit; }
+  function lifeTick(a, dt) {
+    const T = a.THREE, L = a.life, P = a.p, half = a.half;
+    // day and night: one full day every 4 minutes
+    L.tod = (L.tod + dt / 240) % 1; const sunA = L.tod * Math.PI * 2 - Math.PI / 2, day = Math.max(0, Math.sin(sunA)), dusk = Math.max(0, 1 - Math.abs(Math.sin(sunA)) * 3);
+    a.sun.position.set(Math.cos(sunA) * 300, Math.sin(sunA) * 300 + 20, -100); a.sun.intensity = .15 + day * 2.2; a.hemi.intensity = .25 + day * .9;
+    const m = MAPS[a.d.map || 0], dayC = new T.Color(m[1]), nightC = new T.Color('#0b1026'), duskC = new T.Color('#fb7185'), sky = nightC.clone().lerp(dayC, Math.min(1, day * 1.6)).lerp(duskC, dusk * .35);
+    if (a.inWater) { const deep = new T.Color('#0e5a72'); a.sc.background = deep; a.sc.fog.color.copy(deep); a.sc.fog.near = 10; a.sc.fog.far = 220; }
+    else if (!a.inArena && !a.inTower) { a.sc.background = sky; a.sc.fog.color.copy(sky); a.sc.fog.near = 200; a.sc.fog.far = 700; }
+    const night = 1 - Math.min(1, day * 2); a.winMat.emissiveIntensity = .4 + night * 2; L.bulbM.emissiveIntensity = .2 + night * 3; L.headM.emissiveIntensity = .3 + night * 3; L.stars.material.opacity = night; L.stars.visible = night > .05;
+    // weather follows you
+    if (L.weather) { L.precip.visible = true; L.precip.position.set(P.x, P.y - 20, P.z); const v = L.precip.geometry.attributes.position, fall = L.weather === 1 ? 70 : 8;
+      for (let i = 0; i < v.count; i++) { let y = v.getY(i) - fall * dt; if (y < 0) y += 90; v.setY(i, y); if (L.weather === 2) v.setX(i, v.getX(i) + Math.sin(a.t + i) * dt * 2); } v.needsUpdate = true;
+      L.precip.material.size = L.weather === 1 ? .35 : 1.1; L.precip.material.color.set(L.weather === 1 ? '#93c5fd' : '#ffffff'); } else L.precip.visible = false;
+    L.water.position.y = Math.sin(a.t * .8) * .4;
+    // traffic
+    for (const c of L.cars) { if (c.dead) { c.dead -= dt; if (c.dead <= 0) { c.dead = 0; c.hp = 4; c.col.color.setHSL(Math.random(), .7, .5); c.g.rotation.z = 0; } continue; }
+      const near = Math.hypot(c.g.position.x - P.x, c.g.position.z - P.z) < 9 && P.y < 4; if (!near) c.s += c.dir * c.sp * dt; const lim = half + 60; if (c.s > lim) c.s = -lim; if (c.s < -lim) c.s = lim;
+      if (c.vert) { c.g.position.set(c.c, 0, c.s); c.g.rotation.y = c.dir > 0 ? 0 : Math.PI; } else { c.g.position.set(c.s, 0, c.c); c.g.rotation.y = c.dir > 0 ? Math.PI / 2 : -Math.PI / 2; } }
+    // pedestrians walk, and run away from danger
+    const danger = (a.en || []).filter(o => o.kind !== 'drone');
+    for (const p of L.peds) { const px = p.vert ? p.c : p.s, pz = p.vert ? p.s : p.c, scared = danger.some(o => Math.hypot(o.x - px, o.z - pz) < 45); if (scared && !p.panic) { p.panic = 4; p.dir = Math.random() < .5 ? 1 : -1; }
+      p.panic = Math.max(0, p.panic - dt); const sp = p.sp * (p.panic ? 3 : 1); p.s += p.dir * sp * dt; if (Math.abs(p.s) > half + 40) p.dir *= -1; p.step += sp * dt * 1.3;
+      p.g.position.set(p.vert ? p.c : p.s, 0, p.vert ? p.s : p.c); p.g.rotation.y = p.vert ? (p.dir > 0 ? 0 : Math.PI) : (p.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+      p.g.legs[0].rotation.x = Math.sin(p.step) * .6; p.g.legs[1].rotation.x = -Math.sin(p.step) * .6; p.g.arms[0].rotation.x = -Math.sin(p.step) * (p.panic ? 1.8 : .5); p.g.arms[1].rotation.x = Math.sin(p.step) * (p.panic ? 1.8 : .5); }
+    // your shots and slams can wreck cars and knock down lamps
+    for (const s of [...(a.pshots || [])]) if (lifeHit(a, s.m.position.x, s.m.position.y, s.m.position.z, 1, s.dmg)) { a.sc.remove(s.m); a.pshots.splice(a.pshots.indexOf(s), 1); }
+    for (const r of a.rings || []) if (!r.hitWorld) { r.hitWorld = true; lifeHit(a, r.m.position.x, r.m.position.y - 1, r.m.position.z, r.big ? 70 : 22, 5); }
+  }
+  addEventListener('keydown', e => { const a = ar; if (!a || !a.fr || !a.life || e.repeat) return; const k = e.key.toLowerCase();
+    if (k === 'n') { a.life.tod = (a.life.tod + .25) % 1; a.msg = ['🌅 Morning', '☀️ Midday', '🌇 Evening', '🌙 Night'][Math.floor(((a.life.tod + .125) % 1) * 4)]; a.msgT = 1.5; }
+    if (k === 'k') { a.life.weather = (a.life.weather + 1) % 3; a.msg = ['☀️ Clear weather', '🌧️ Rain', '❄️ Snow'][a.life.weather]; a.msgT = 1.5; } });
   function arWalk(a, dt) {
     $g('arHud').hidden = true;
     const T = a.THREE, K = k => keys[k], f = a.introFire, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
