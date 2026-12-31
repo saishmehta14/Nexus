@@ -30,7 +30,8 @@
 .snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9;animation:snowfall linear infinite}
 @keyframes snowfall{to{transform:translate(var(--drift),110vh)}}
 aside,.main{position:relative;z-index:1}
-:root[data-bg=black]{color-scheme:dark;--bg:#000;--wall:linear-gradient(#000,#000)}
+:root[data-bg=black]{color-scheme:dark;--bg:#181321;--wall:linear-gradient(#181321,#181321)}
+:root[data-bg=black] aside{background:#181321}
 :root[data-bg=christmas]{color-scheme:dark;--bg:#050a1c;--wall:radial-gradient(ellipse at 50% 0%,#1e3a8a55,transparent 60%),radial-gradient(circle at 85% 95%,#16653440,transparent 40%),linear-gradient(#050a1c,#0b1633)}
 .stars{display:none;position:fixed;inset:0;pointer-events:none;z-index:0}
 :root[data-bg=christmas] .stars{display:block}
