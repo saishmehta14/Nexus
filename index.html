@@ -30,6 +30,7 @@
 .snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9;animation:snowfall linear infinite}
 @keyframes snowfall{to{transform:translate(var(--drift),110vh)}}
 aside,.main{position:relative;z-index:1}
+:root[data-bg=black]{color-scheme:dark;--bg:#000;--wall:linear-gradient(#000,#000)}
 :root[data-bg=christmas]{color-scheme:dark;--bg:#050a1c;--wall:radial-gradient(ellipse at 50% 0%,#1e3a8a55,transparent 60%),radial-gradient(circle at 85% 95%,#16653440,transparent 40%),linear-gradient(#050a1c,#0b1633)}
 .stars{display:none;position:fixed;inset:0;pointer-events:none;z-index:0}
 :root[data-bg=christmas] .stars{display:block}
@@ -1044,6 +1045,7 @@ let engine = null, forceSmall = store0('pika-small'), useF32 = store0('pika-f32'
 
 /* ---------- Background colors ---------- */
 const BGS = [
+  ['black', 'Black', '#000'],
   ['sunshine', 'Sunshine', 'linear-gradient(135deg,#ffcf1f,#ff5fa2,#8b5cf6,#38bdf8)'],
   ['candy', 'Candy', 'linear-gradient(135deg,#ff9ccc,#c4b5fd,#86efac,#fde68a)'],
   ['ocean', 'Ocean', 'linear-gradient(135deg,#38bdf8,#14b8a6,#6366f1,#a5f3fc)'],
@@ -1069,7 +1071,9 @@ for (const [id, label, sw] of BGS) {
   b.setAttribute('aria-label', label + ' background'); b.style.setProperty('--sw', sw);
   b.onclick = () => setBg(id); document.querySelector('.bgs').append(b);
 }
-try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'galaxy'); } catch { setBg('galaxy'); }
+// one-time switch to the black background with snow on
+try { if (!localStorage.getItem('pika-black-v1')) { localStorage.setItem('pika-bg', JSON.stringify('black')); localStorage.setItem('pika-snow', 'on'); localStorage.setItem('pika-black-v1', '1'); } } catch {}
+try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'black'); } catch { setBg('black'); }
 
 /* ---------- Winter snow (December to February; turn off with the ❄️ button) ---------- */
 const WINTER = [11, 0, 1].includes(new Date().getMonth());
@@ -1093,6 +1097,8 @@ for (const el of [...document.querySelectorAll('body > .stars, body > .xtree')].
 
 /* ---------- Christmas extras: a forest of trees and Santa dropping presents ---------- */
 function reindeer(x, y, k = 1, red = false, flip = false) {
+  return '';   // reindeer removed from the background
+
   return `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k})"><ellipse cx="0" cy="-22" rx="16" ry="9" fill="#8b5a2b"/><path d="M-11 -15v16M-5 -15v16M6 -15v16M12 -15v16" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/><path d="M12 -26 l8 -12" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/><ellipse cx="23" cy="-40" rx="7" ry="5" fill="#8b5a2b"/><circle cx="25" cy="-42" r="1.3" fill="#111"/><circle cx="30" cy="-39" r="2.6" fill="${red ? '#ef4444' : '#3b2414'}"${red ? ' class="light"' : ''}/><path d="M19 -44 l-3 -10 m0 0 l-5 -3 m5 3 l1 -6 M24 -45 l2 -10 m0 0 l-3 -5 m3 5 l5 -3" stroke="#d6b27c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-16 -25 q-5 -3 -4 3" stroke="#8b5a2b" stroke-width="3" fill="none"/><path d="M8 -20 h10" stroke="#dc2626" stroke-width="3"/><circle cx="13" cy="-17" r="2" fill="#facc15"/></g>`;
 }
 function tree(x, base, t, lights = true) {
@@ -3939,7 +3945,7 @@ let snowMode = 'on';
 document.getElementById('snowBtn').onclick = () => { snowMode = { on: 'blizzard', blizzard: 'off', off: 'on' }[snowMode]; try { localStorage.setItem('pika-snow', snowMode); } catch {} setSnow(snowMode === 'off' ? false : snowMode); };
 if (WINTER) { let v = null; try { v = localStorage.getItem('pika-snow'); } catch {} snowMode = v === 'false' || v === 'off' ? 'off' : v === 'blizzard' ? 'blizzard' : 'on'; setSnow(snowMode === 'off' ? false : snowMode); }
 // In December, switch to the Christmas night background once (people can still pick another).
-if (new Date().getMonth() === 11) { try { if (!localStorage.getItem('pika-xmas-2026')) { localStorage.setItem('pika-xmas-2026', '1'); setBg('christmas'); } } catch {} }
+// (the automatic December switch to the Christmas background was removed; black is the default now)
 /* Countdown to Christmas, shown on the home screen with the Christmas background */
 function xmasText() {
   const now = new Date(); let y = now.getFullYear();
