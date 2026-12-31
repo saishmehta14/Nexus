@@ -325,6 +325,11 @@ form#f{padding:8px 20px 16px}
 textarea{flex:1;resize:none;border:0;background:none;color:var(--ink);font:16px/1.5 Nunito,sans-serif;padding:8px 0;max-height:200px;outline:none}
 #go{width:44px;flex:none;background:linear-gradient(135deg,#3b82f6,#7c3aed);color:#fff;font-size:20px;display:grid;place-items:center}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.outTools{justify-content:center;margin:10px 0 4px}
+.outTools .tog{background:transparent!important;border:1px solid #ffffff26!important;border-radius:10px!important;padding:7px 13px!important;color:#d4d4e0!important;font:500 13.5px/1 Inter,system-ui,sans-serif!important;min-height:0!important;box-shadow:none!important}
+.outTools .tog:hover{background:#ffffff10!important;border-color:#a78bfa88!important}
+.outTools .tog[aria-pressed=true]{background:#8b5cf633!important;border-color:#a78bfa!important;color:#fff!important}
+.outTools #left{color:#a78bfa;font-size:12.5px}
 .tog{min-height:36px;font-size:14px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-weight:600;color:var(--muted)}
 .tog[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 #left{margin-left:auto;font-size:13px;font-weight:700;color:var(--violet)}
@@ -965,7 +970,9 @@ body:not(.codeMode) #code{display:none}
         <textarea id="t" rows="1" placeholder="Ask Nexus anything..." aria-label="Message Nexus"></textarea>
         <button id="go" type="submit" aria-label="Send">↑</button>
       </div>
-      <div class="tools">
+    </div>
+    <div id="homeChips"></div>
+      <div class="tools outTools">
         <button type="button" class="tog" id="web" aria-pressed="false" style="--c:var(--violet)">🌐 Make a web page</button>
         <button type="button" class="tog" id="think" aria-pressed="false" style="--c:var(--teal)">🧠 Think harder</button>
         <button type="button" class="tog" id="quickBtn" aria-pressed="false" style="--c:var(--y)">⚡ Quick replies</button>
@@ -974,8 +981,6 @@ body:not(.codeMode) #code{display:none}
         <input type="file" id="file" multiple hidden>
         <span id="left" hidden></span>
       </div>
-    </div>
-    <div id="homeChips"></div>
     <div class="note">Free and private: Nexus runs on your own computer, with no tokens or fees. Nexus is a small model, so double-check important facts.</div>
   </form>
 
