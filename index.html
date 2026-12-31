@@ -60,6 +60,11 @@ body>.xtree{top:14px;bottom:auto;right:14px;width:min(150px,16vw)}
 body:not(:has(#gate.on)) #xsign{display:none}
 .xcount.inapp{position:static;transform:none;margin:4px auto 6px;width:max-content;max-width:calc(100% - 16px);flex:none;z-index:auto}
 @media (max-width:520px){.xcount{font-size:12px;padding:4px 10px}}
+/* Christmas trees removed; the countdown is now a glowing New Year message */
+.xtree,.xforest,.xrow{display:none!important}
+.xcount{background:linear-gradient(90deg,#7c3aed,#2563eb,#db2777,#7c3aed)!important;background-size:300% 100%!important;color:#fff!important;border:none!important;box-shadow:0 0 18px #a855f7aa,0 0 4px #fff4 inset!important;font-weight:900!important;animation:nyShift 6s linear infinite}
+@keyframes nyShift{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.xcount{animation:none}}
 .xcount .t{font-variant-numeric:tabular-nums}
 #gate>.card{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.xtree .light,.xtree .topstar{animation:none}}
@@ -558,7 +563,7 @@ body:not(.codeMode) #code{display:none}
 <polygon class="topstar" points="100,6 106,22 123,22 109,32 114,48 100,38 86,48 91,32 77,22 94,22" fill="#facc15" stroke="#fff7" stroke-width="1"/>
 <rect x="40" y="262" width="34" height="28" rx="3" fill="#dc2626"/><rect x="54" y="262" width="6" height="28" fill="#fde68a"/>
 <rect x="128" y="268" width="30" height="22" rx="3" fill="#2563eb"/><rect x="140" y="268" width="6" height="22" fill="#fde68a"/></svg>
-<div class="xcount" id="xsign" role="status" aria-live="off">🎄 <span class="t"></span></div>
+<div class="xcount" id="xsign" role="status" aria-live="off">🎆 <span class="t"></span></div>
 <div id="scam" role="alertdialog" aria-modal="true" hidden><div><h2>🚨 SCAM! 🚨</h2><p>That button was a <b>pretend scam</b>. On a real website, it could have stolen your account or put a virus on your computer.</p><p><b>Never click "Yes", "Claim prize" or "Free stuff" buttons on other websites.</b> If something sounds too good to be true, it is!</p><p class="scamT">Screen frozen: <b id="scamT">30</b> seconds</p></div></div>
 <div id="game" role="dialog" aria-label="Christmas games">
   <canvas id="arCv" hidden style="z-index:1"></canvas>
@@ -934,7 +939,7 @@ body:not(.codeMode) #code{display:none}
 <div class="main">
   <div class="top"><button id="menu" type="button" aria-label="Open chats" style="width:44px;font-size:22px">☰</button><svg width="32" height="32"><use href="#mascot"/></svg><b>Nexus</b><button type="button" class="giftBtn" data-game title="Christmas games" aria-label="Christmas games">🎁</button></div>
   <main id="scroller"><div id="log"></div></main>
-  <div class="xcount inapp" role="status">🎄 <span class="t"></span></div>
+  <div class="xcount inapp" role="status">🎆 <span class="t"></span></div>
   <div id="queue" hidden></div>
 <form id="f">
     <div class="box">
@@ -3949,11 +3954,12 @@ if (WINTER) { let v = null; try { v = localStorage.getItem('pika-snow'); } catch
 // (the automatic December switch to the Christmas background was removed; black is the default now)
 /* Countdown to Christmas, shown on the home screen with the Christmas background */
 function xmasText() {
-  const now = new Date(); let y = now.getFullYear();
-  if (now.getMonth() === 11 && now.getDate() === 25) return 'Merry Christmas! 🎅';
-  if (now.getMonth() === 11 && now.getDate() > 25) y++;
-  const ms = new Date(y, 11, 25) - now, d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1000) % 60;
-  return `${d} day${d === 1 ? '' : 's'}, ${h} h ${String(m).padStart(2, '0')} m ${String(sec).padStart(2, '0')} s until Christmas`;
+  // New Year message: a countdown on New Year's Eve, then a happy new year wish through January
+  const now = new Date(), y = now.getFullYear(), ny = new Date(now.getMonth() === 11 ? y + 1 : y, 0, 1), ms = ny - now;
+  if (now.getMonth() === 11 && ms > 0 && ms < 7 * 864e5) { const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1000) % 60;
+    return `${d ? d + ' day' + (d === 1 ? '' : 's') + ', ' : ''}${h} h ${String(m).padStart(2, '0')} m ${String(sec).padStart(2, '0')} s until ${ny.getFullYear()}! 🎉`; }
+  if (now.getMonth() === 0) return `Happy New Year ${y}! ✨ Thanks for using Nexus · let's build amazing things this year 💜`;
+  return `Welcome to Nexus ✨ · build a game, a web page or anything you can imagine 💜`;
 }
 const xsign = document.getElementById('xsign'); const tickX = () => { const t = xmasText(); for (const el of document.querySelectorAll('.xcount .t')) el.textContent = t; }; tickX(); setInterval(tickX, 1000);
 
