@@ -9,8 +9,7 @@ computer's graphics card, so chats stay private.
 
 **Open Nexus: https://sm-labs-ai.github.io/Nexus/**
 
-Open the GitHub Pages site for this repository in **Chrome or Edge on a computer**,
-or download `index.html` and double-click it.
+Open it in **Chrome or Edge on a computer**. To run it from your own computer, download the repository (**Code → Download ZIP**), unzip it and double-click `index.html`.
 
 The first time you chat, NexusLink connects (shown with a progress bar).
 After that it starts in seconds and works offline.
@@ -23,7 +22,7 @@ After that it starts in seconds and works offline.
 - **Projects:** click **＋ New project** in the sidebar to make a workspace with its own name and icon, **instructions** and **files**. Every chat in a project uses them automatically. Projects are saved (encrypted) in your account.
 - **Uploads:** attach text, code, CSV, JSON or PDF files with 📎 (or drag them in) and ask Nexus about them. Nexus can't see pictures. Long files are cut to what fits in Nexus's memory.
 - **Code mode:** switch to 💻 Code in the sidebar, pick your type of code (HTML, CSS, JavaScript, Python, Java, C++ and more) and write in the editor, with **colored code**. HTML and CSS show live as you type; **JavaScript and Python** run with ▶ Run. Python is real Python 3 in your browser (via Pyodide): `import math` and the rest of the standard library work, packages like numpy and pandas download when you import them, and **matplotlib charts** show in the Output.
-- **Editor helpers:** auto-indent, matching brackets, find & replace, ⛶ full-screen Output, 🗜 ZIP download, and 💡 Explain selection.
+- **Editor helpers:** drag the bar between the editor and the panels to resize them, 🕘 History to go back to an earlier saved version, auto-indent, matching brackets, find & replace, ⛶ full-screen Output, 🗜 ZIP download, and 💡 Explain selection.
 - **Code projects:** press **💾 Save** (or **Ctrl+S**) to keep your code in the sidebar under *My code projects*. Saved projects **autosave** while you type. A project can have **several files** (tabs like `index.html`, `style.css`, `script.js`), and HTML pages use the project's CSS and JS files when they run.
 - **Templates:** *✨ Start from…* gives ready starters: a game loop, a Python quiz, a calculator, a to-do list and a drawing canvas.
 - **Share a project:** *🔗 Share* copies a link with the whole project packed inside it. Whoever opens it sees your code in Nexus (small projects only; no server needed).
@@ -36,7 +35,10 @@ After that it starts in seconds and works offline.
 - **Search:** find old chats and code projects with the search box in the sidebar.
 - **Keyboard shortcuts:** **Ctrl+K** new chat · **Ctrl+/** switch between Chat and Code · **Ctrl+S** save code · **Ctrl+F / Ctrl+H** find and replace in code · **Esc** stop an answer.
 - **Chat tools:** ✏️ edit and resend, ↻ try again, 🔊 read aloud, 📌 pin, ✎ rename, ⬇ export or 🖨 save a chat as PDF.
-- **Make it yours:** accent color and text size in your profile.
+- **Make it yours:** themes (Classic, Ocean, Forest, Sunset, Aurora, Daylight, Candy), accent color, text size, and whether answers appear word by word or all at once, in your profile.
+- **∑ Math mode:** formulas show like real math (fractions, roots, powers). **Tables** in answers show neatly, and number tables have a **📊 Show as chart** button.
+- **🗂 Folders** for chats, **⭐ saved prompts** under the message box, and a **🧭 welcome tour** for first-time visitors.
+- **🐞 Report a problem** in the sidebar opens a GitHub issue with the basic details filled in.
 - **Install as an app:** 📲 in the sidebar (when your browser offers it). Nexus then opens from your desktop or home screen, even offline.
 - **Think harder** and **Quick replies** modes, long chat memory, plain-English math (x², π, ÷ instead of dollar signs), Copy and Stop buttons.
 
@@ -70,9 +72,19 @@ WebGPU) it switches to the "Any computer" brain and remembers that for next time
 - Works best in a recent Chrome or Edge. Without a usable graphics card it runs on the processor, which is slower.
 - Less capable than large cloud AIs, and it can't search the web: double-check important facts.
 
+## Project files
+
+| File | What's inside |
+| --- | --- |
+| `index.html` | The page layout (what you see) |
+| `style.css` | All the colors, sizes and styles |
+| `app.js` | Everything Nexus does (chat, code mode, models, settings) |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installing Nexus as an app and opening it offline |
+| `CHANGELOG.md` | What's new in each update |
+
 ## Customise
 
-Edit the `PERSONA` text near the top of the script in `index.html` to change Nexus's personality.
+Edit the `PERSONA` text near the top of `app.js` to change Nexus's personality.
 
 ## 👥 Team
 - [@saishmehta14](https://github.com/saishmehta14): Founder & Owner

@@ -2,6 +2,27 @@
 
 Newest updates first. Open Nexus at **https://sm-labs-ai.github.io/Nexus/**.
 
+## January 2027 · Update 4
+
+### 💬 Chat
+- **∑ Math mode:** formulas show like real math (fractions, square roots, powers) instead of plain text.
+- **Tables** in answers look neat, and tables of numbers get a **📊 Show as chart** button.
+- **🗂 Folders:** move chats into folders like School, Coding or Fun (click a folder to open or close it).
+- **⭐ Saved prompts:** keep questions you ask often and use them with one click.
+
+### 💻 Code
+- **Resizable editor:** drag the bar between the editor and the panels (double-click it to reset).
+- **🕘 History:** every save keeps a version (up to 25); go back to any of them.
+
+### ✨ Look and feel
+- **🎭 Themes** that change the background and accent together: Classic, Ocean, Forest, Sunset, Aurora, Daylight, Candy.
+- **Show answers** word by word or all at once.
+- **🧭 Welcome tour** for first-time visitors (run it again from your profile).
+- **🐞 Report a problem** opens a GitHub issue with the basic details filled in.
+
+### 🛠️ Behind the scenes
+- Nexus is now split into **`index.html`** (layout), **`style.css`** (styles) and **`app.js`** (code), so it's easier for the team to work on different parts at the same time.
+
 ## January 2027 · Update 3
 
 ### 💬 Chat
