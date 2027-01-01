@@ -4968,6 +4968,7 @@ self.onmessage = async e => {
     py.setStdin({ stdin: () => { if (i >= lines.length) { need = true; throw new Error('Nexus is waiting for your answer'); } postMessage({ k: 'out', t: lines[i] + '\\n' }); return lines[i++]; } });   // echo answers like a terminal
     py.setStdout({ write: buf => { postMessage({ k: 'out', t: dec.decode(buf) }); return buf.length; } });
     py.setStderr({ batched: t => postMessage({ k: 'error', t }) });
+    try { await py.loadPackagesFromImports(code, { messageCallback: () => {}, errorCallback: () => {} }); } catch {}   // fetch extra packages (numpy, pandas…) that the code imports
     const g = py.globals.get('dict')();   // a fresh, empty program each run
     try { py.runPython('import random as _r; _r.seed(' + seed + ')'); await py.runPythonAsync(code, { globals: g }); }   // same seed on every replay, so random results stay the same
     catch (err) { if (!need) throw err; }
