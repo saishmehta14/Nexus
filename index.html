@@ -296,6 +296,7 @@ select{font:600 14px Nunito,sans-serif;min-height:44px;border-radius:12px;border
 .hello{text-align:center;padding:4vh 0 0;display:flex;flex-direction:column;align-items:center}
 .hello h2{font:600 clamp(32px,5vw,46px)/1.1 Fredoka,sans-serif;margin:12px 0 6px}
 .hello>p{color:var(--muted);margin:0}
+.hello .hint{display:none!important}
 .sec{width:100%;text-align:left;margin-top:26px}
 .sec h3{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:8px}
 .sec>p{margin:0 0 12px;color:var(--muted);font-size:15px}
@@ -4275,7 +4276,6 @@ function hello() {
     <h2 class="grad"></h2><p>I'm Nexus. Pick something to build, or ask me anything.</p><svg class="xrow" viewBox="0 0 640 120" aria-hidden="true">${xrow()}</svg>
 
     <div class="sec"><h3>✨ Or ask me anything</h3><p>Questions, stories, code and ideas.</p><div class="chips"></div></div>
-    <div class="sec"><h3>📎 Upload files</h3><p>Attach text, code, CSV, JSON or PDF files (or drop them here) and ask Nexus about them.</p></div>
     ${WINTER ? '' : '<div class="sec wbox"><h3>❄️ Winter games</h3><p>Christmas is over, but the winter fun is still here! Catch presents, match pairs, pop ornaments and more.</p><div class="wgames"><button type="button" data-game="catch">🎁 Catch presents</button><button type="button" data-game="mem">🧠 Memory</button><button type="button" data-game="pop">🎈 Ornament Pop</button><button type="button" data-game="whack">⛄ Whack-a-Snowman</button><button type="button" data-game="words">🔤 Word Scramble</button><button type="button" data-game="run">🦌 Reindeer Run</button><button type="button" data-game="ttt">❌ Santa vs Snowman</button><button type="button" data-game="jingle">🔔 Jingle Bells</button></div></div>'}
     <div class="hint"></div></div>`;
   { const gc = log.querySelector('#goCode'); if (gc) gc.onclick = () => setMode(true); }
