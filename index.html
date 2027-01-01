@@ -63,7 +63,7 @@ body:not(:has(#gate.on)) #xsign{display:none}
 /* Christmas trees removed; the countdown is now a glowing New Year message */
 .xtree,.xforest,.xrow{display:none!important}
 .xcount,.giftBtn,[data-game],.wbox,#gameBtn{display:none!important}
-.hello .bolt svg,.brand .bolt svg{filter:drop-shadow(0 0 14px #8b5cf666)}
+.hello .bolt svg,.brand .bolt svg{filter:none}
 .xcount{background:linear-gradient(90deg,#7c3aed,#2563eb,#db2777,#7c3aed)!important;background-size:300% 100%!important;color:#fff!important;border:none!important;box-shadow:0 0 18px #a855f7aa,0 0 4px #fff4 inset!important;font-weight:900!important;animation:nyShift 6s linear infinite}
 @keyframes nyShift{to{background-position:300% 0}}
 @media (prefers-reduced-motion:reduce){.xcount{animation:none}}
@@ -430,7 +430,7 @@ body:not(.codeMode) #code{display:none}
 
 /* Secret: the logo is a button */
 .bolt{padding:0;min-height:0;border-radius:50%;line-height:0;transition:filter .2s,transform .2s}
-.bolt:hover{filter:drop-shadow(0 0 12px #ffcf1f) drop-shadow(0 0 22px #8b5cf6)}
+.bolt:hover{filter:none}
 .bolt:active{transform:scale(.94)}
 
 /* Profile & usage */
