@@ -29,13 +29,13 @@ After that it starts in seconds and works offline.
 - **Code chat:** ask Nexus for code in its own chat; every answer is saved as a file (`.html`, `.py`, `.js`…).
 - **Nexus help:** **Explain**, **Find bugs**, **Improve**, **Finish my code**, or your own question about the code in the editor.
 - **Nothing downloads until you chat:** Nexus only fetches its brain when you send your first message, with a progress bar. After the first time it starts in seconds.
-- **Light and dark:** switch with **☀️ Light / 🌙 Dark** in the sidebar, or pick a colorful background in your profile. Snow falls in winter (turn it off with ❄️).
+- **Backgrounds:** black by default, or pick a colorful one in your profile. Snow falls in winter (turn it off with ❄️).
 - **Backup and restore:** **⬇ Backup** downloads all your chats, code projects and settings as one file; **⬆ Restore** loads it on any computer.
 - **Voice:** press **🎤 Speak** and say your question (in browsers that support it, like Chrome and Edge).
 - **Search:** find old chats and code projects with the search box in the sidebar.
 - **Keyboard shortcuts:** **Ctrl+K** new chat · **Ctrl+/** switch between Chat and Code · **Ctrl+S** save code · **Ctrl+F / Ctrl+H** find and replace in code · **Esc** stop an answer.
 - **Chat tools:** ✏️ edit and resend, ↻ try again, 🔊 read aloud, 📌 pin, ✎ rename, ⬇ export or 🖨 save a chat as PDF.
-- **Make it yours:** themes (Classic, Ocean, Forest, Sunset, Aurora, Daylight, Candy), accent color, text size, and whether answers appear word by word or all at once, in your profile.
+- **Make it yours:** themes (Classic, Ocean, Forest, Sunset, Aurora), accent color, text size, and whether answers appear word by word or all at once, in your profile.
 - **∑ Math mode:** formulas show like real math (fractions, roots, powers). **Tables** in answers show neatly, and number tables have a **📊 Show as chart** button.
 - **🗂 Folders** for chats, **⭐ saved prompts** under the message box, and a **🧭 welcome tour** for first-time visitors.
 - **🐞 Report a problem** in the sidebar opens a GitHub issue with the basic details filled in.

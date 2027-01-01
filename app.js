@@ -53,7 +53,6 @@ let engine = null, forceSmall = store0('pika-small'), useF32 = store0('pika-f32'
 /* ---------- Background colors ---------- */
 const BGS = [
   ['black', 'Black', '#000'],
-  ['light', 'Light', '#f6f4fb'],
   ['sunshine', 'Sunshine', 'linear-gradient(135deg,#ffcf1f,#ff5fa2,#8b5cf6,#38bdf8)'],
   ['candy', 'Candy', 'linear-gradient(135deg,#ff9ccc,#c4b5fd,#86efac,#fde68a)'],
   ['ocean', 'Ocean', 'linear-gradient(135deg,#38bdf8,#14b8a6,#6366f1,#a5f3fc)'],
@@ -81,6 +80,7 @@ for (const [id, label, sw] of BGS) {
 }
 // one-time switch to the black background with snow on
 try { if (!localStorage.getItem('pika-black-v1')) { localStorage.setItem('pika-bg', JSON.stringify('black')); localStorage.setItem('pika-snow', 'on'); localStorage.setItem('pika-black-v1', '1'); } } catch {}
+try { if (JSON.parse(localStorage.getItem('pika-bg')) === 'light') localStorage.setItem('pika-bg', JSON.stringify('black')); } catch {}   // the white background was removed
 try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'black'); } catch { setBg('black'); }
 
 /* ---------- Winter snow (December to February; turn off with the ❄️ button) ---------- */
@@ -1626,14 +1626,6 @@ layoutCode();
   for (const box of [$('chats'), $('projs'), $('cpList')]) new MutationObserver(() => q.value && apply()).observe(box, { childList: true });
 }
 
-/* ===== Light / dark switch ===== */
-{
-  const b = $('themeBtn');
-  const draw = () => { const light = document.documentElement.dataset.bg === 'light'; b.textContent = light ? '🌙 Dark' : '☀️ Light'; b.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode'); };
-  b.onclick = () => { setBg(document.documentElement.dataset.bg === 'light' ? 'black' : 'light'); draw(); };
-  draw();
-}
-
 /* ===== Keyboard shortcuts ===== */
 document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey;
@@ -1821,7 +1813,7 @@ const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write ev
 
 /* ===== Themes, answer style, welcome tour, report a problem (profile + sidebar) ===== */
 {
-  const THEMES = [['Classic', 'black', 'Purple'], ['Ocean', 'midnight', 'Blue'], ['Forest', 'forest', 'Green'], ['Sunset', 'ember', 'Orange'], ['Aurora', 'aurora', 'Teal'], ['Daylight', 'light', 'Purple'], ['Candy', 'light', 'Pink']];
+  const THEMES = [['Classic', 'black', 'Purple'], ['Ocean', 'midnight', 'Blue'], ['Forest', 'forest', 'Green'], ['Sunset', 'ember', 'Orange'], ['Aurora', 'aurora', 'Teal']];
   for (const [n, bg, acc] of THEMES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { setBg(bg); window.__setAcc?.(acc); store.set('nx-theme', n); drawTheme(); }; $('themes').append(b); }
   function drawTheme() { const n = store.get('nx-theme', ''); $('themes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === n)); }
   drawTheme();
@@ -1839,7 +1831,7 @@ const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write ev
     ['#t', '💬 Ask anything', 'Type a question here and press Enter. Nexus runs on your own computer, free and private. Try 🎤 Speak, ⭐ Prompts and ∑ Math under the box.'],
     ['#modeCode', '💻 Code mode', 'Switch to Code to write HTML, Python, JavaScript and more, run it, and get help. Start from a template with ✨ Start from…'],
     ['#newChat', '💾 Keep your work', 'Chats are listed in the sidebar (pin 📌, rename ✎, folders 🗂). In Code mode, press 💾 Save or Ctrl+S: projects autosave after that.'],
-    ['#backupBtn', '⬇ Backup and more', 'Back up everything, switch ☀️ Light / 🌙 Dark, and click your name at the bottom for themes, accent color and text size. Install Nexus as an app with 📲 when your browser offers it.'],
+    ['#backupBtn', '⬇ Backup and more', 'Back up everything, and click your name at the bottom for themes, accent color and text size. Install Nexus as an app with 📲 when your browser offers it.'],
   ];
   let step = 0;
   function show() {
@@ -1861,7 +1853,8 @@ const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write ev
 }
 
 /* Snow, Light/Dark and Restore live in the profile window; Backup and Report stay in the sidebar */
-$('profSettings').append($('snowBtn'), $('themeBtn'), $('restoreBtn'), $('restoreFile'));
+$('themeBtn').remove();
+$('profSettings').append($('snowBtn'), $('restoreBtn'), $('restoreFile'));
 
 /* ---------- Usage tracking + Profile window ---------- */
 const dayKey = d => d.toLocaleDateString('en-CA');   // local date, like 2026-12-21
