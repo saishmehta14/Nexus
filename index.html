@@ -194,6 +194,11 @@ aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transpa
 .brand b{font:600 26px/1 Fredoka,sans-serif}
 #newChat{display:flex;align-items:center;gap:8px}
 .label{font-size:13px;color:var(--muted);font-weight:700;margin:8px 6px 0}
+#ccLabel,#ccList{display:none}
+body.codeMode #ccLabel{display:block}
+body.codeMode #ccList{display:flex;flex:1;overflow-y:auto;flex-direction:column;gap:2px}
+body.codeMode #chats,body.codeMode #chatsLabel,body.codeMode #projs,body.codeMode .lrow{display:none!important}
+.chat.on{background:light-dark(#ffe79a,#2f2642)}
 #chats{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .chat{display:flex;align-items:center;border-radius:10px}
 .chat button{flex:1;text-align:left;font-weight:600;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px}
@@ -943,6 +948,8 @@ body:not(.codeMode) #code{display:none}
   <div id="projs"></div>
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
+  <div class="label" id="ccLabel">💻 Code chats</div>
+  <div id="ccList"></div>
   <div class="set" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><button type="button" class="tog" id="santaBtn" style="margin-top:6px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎅 Santa: on</button></div>
   <label class="set">Model
     <select id="model"></select>
@@ -5107,11 +5114,31 @@ layoutCode();
 /* ===== Code chat: its own chat, saves each code answer as a file ===== */
 {
   const LS = 'nx-codechat', LF = 'nx-codefiles';
-  let cc = store.get(LS, []), files = store.get(LF, []);
+  let cchats = store.get('nx-codechats', null), files = store.get(LF, []);
+  if (!cchats) { const old = store.get(LS, []); cchats = old.length ? [{ id: 'cc' + Date.now(), title: old[0].content.slice(0, 40), msgs: old }] : []; }
+  let curCC = cchats[cchats.length - 1]?.id || null;
+  const curChat = () => cchats.find(c => c.id === curCC);
+  let cc = curChat()?.msgs || [];
   const FENCE = { html: 'html', htm: 'html', css: 'css', js: 'javascript', javascript: 'javascript', ts: 'typescript', typescript: 'typescript', py: 'python', python: 'python', java: 'java', c: 'c', cpp: 'cpp', 'c++': 'cpp', cs: 'csharp', csharp: 'csharp', go: 'go', rust: 'rust', rs: 'rust', php: 'php', ruby: 'ruby', rb: 'ruby', swift: 'swift', kotlin: 'kotlin', kt: 'kotlin', sql: 'sql', bash: 'bash', sh: 'bash', shell: 'bash' };
   const extOf = id => LANGS.find(l => l[0] === id)?.[2] || 'txt';
   const guess = code => /<html|<!doctype|<body|<div/i.test(code) ? 'html' : /^\s*(def |import |print\(|for .* in )/m.test(code) ? 'python' : /function |const |let |console\./.test(code) ? 'javascript' : 'other';
-  const saveAll = () => { store.set(LS, cc.slice(-40)); store.set(LF, files.slice(-60)); };
+  const saveAll = () => {
+    if (cc.length) { let c = curChat(); if (!c) { c = { id: 'cc' + Date.now(), title: cc[0].content.slice(0, 40), msgs: cc }; cchats.push(c); curCC = c.id; } c.msgs = cc.slice(-40); }
+    store.set('nx-codechats', cchats.slice(-30)); store.set(LF, files.slice(-60)); drawList(); };
+  const TIP = '<p class="tip">Ask for something like "a snake game in HTML" or "a Python quiz". Nexus writes it and saves it as a file (.html, .py, .js…) in the list above. Click a file to open it in the editor.</p>';
+  function openCC(id) { if (busy) return; curCC = id; cc = curChat()?.msgs || []; $('ccLog').innerHTML = TIP; drawLog(); drawList(); }
+  window.__newCodeChat = () => { if (busy) return; curCC = null; cc = []; $('ccLog').innerHTML = TIP; drawList(); $('ccQ').focus(); };
+  function drawList() {
+    const box = $('ccList'); box.innerHTML = '';
+    if (!cchats.length) { box.innerHTML = '<div class="label" style="font-weight:600">No code chats yet</div>'; return; }
+    for (const c of cchats.slice().reverse()) {
+      const row = document.createElement('div'); row.className = 'chat' + (c.id === curCC ? ' on' : '');
+      const open = document.createElement('button'); open.type = 'button'; open.textContent = c.title; open.onclick = () => openCC(c.id);
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Delete code chat: ' + c.title);
+      x.onclick = () => { if (busy && c.id === curCC) return; cchats = cchats.filter(k => k !== c); if (curCC === c.id) window.__newCodeChat(); store.set('nx-codechats', cchats); drawList(); };
+      row.append(open, x); box.append(row);
+    }
+  }
   const slug = q => (q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').split('-').filter(w => !['a','an','the','make','me','write','in','with','for','please','of','and','to','code','html','python','javascript','js','css','py'].includes(w)).slice(0, 3).join('-')) || 'code';
   function uniq(name) { const [b, e] = [name.replace(/\.[^.]+$/, ''), name.split('.').pop()]; let n = name, i = 2; while (files.some(f => f.name === n)) n = `${b}-${i++}.${e}`; return n; }
   function drawFiles() {
@@ -5168,8 +5195,8 @@ layoutCode();
     }
     busy = false; sel.disabled = false; $('ccAsk').querySelector('button').disabled = false;
   });
-  $('ccClear').onclick = () => { if (!confirm('Clear the code chat? Your saved files stay.')) return; cc = []; saveAll(); $('ccLog').innerHTML = '<p class="tip">Chat cleared. Your saved files are still above.</p>'; };
-  drawFiles(); drawLog();
+  $('ccClear').onclick = () => { if (!confirm('Clear this code chat? Your saved files stay.')) return; cc = []; const c = curChat(); if (c) c.msgs = []; saveAll(); $('ccLog').innerHTML = '<p class="tip">Chat cleared. Your saved files are still above.</p>'; };
+  drawFiles(); drawLog(); drawList();
 }
 
 /* ---------- Usage tracking + Profile window ---------- */
@@ -5273,7 +5300,7 @@ $('f').addEventListener('submit', e => {
 setInterval(() => { if (!busy && queue.length) { const m = queue.shift(); drawQueue(); send(m); } }, 400);
 t.addEventListener('input', () => { if (busy) { go.textContent = t.value.trim() ? '+' : '■'; go.setAttribute('aria-label', t.value.trim() ? 'Add to queue' : 'Stop'); } });
 for (const id of ['think', 'web']) $(id).addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
-$('newChat').addEventListener('click', () => { if (busy) return; cur = null; activeProject = null; view = 'chat'; render(); setMode(false); });
+$('newChat').addEventListener('click', () => { if (busy) return; if (document.body.classList.contains('codeMode')) { window.__newCodeChat?.(); return; } cur = null; activeProject = null; view = 'chat'; render(); setMode(false); });
 $('menu').addEventListener('click', () => document.body.classList.toggle('menu'));
 $('scroller').addEventListener('click', () => document.body.classList.remove('menu'));
 
