@@ -5241,7 +5241,7 @@ layoutCode();
   window.__newCodeChat = (orig => () => { orig?.(); newProj(); ed.value = STARTER[langSel.value] || ''; storeCode(); loadCode(); })(window.__newCodeChat);
   $('clearCode').addEventListener('click', () => { if (ed.value === (STARTER[langSel.value] || '')) newProj(); });
   drawP();
-  { const p0 = projs.find(x => x.id === curP); if (p0) { codeState = { lang: p0.lang, text: p0.text }; loadCode(); } }
+  $('modeCode').addEventListener('click', () => { const p0 = projs.find(x => x.id === curP); if (p0 && ed.value === (STARTER[langSel.value] || '') && p0.text !== ed.value) { codeState = { lang: p0.lang, text: p0.text }; loadCode(); } });
 }
 
 /* ---------- Usage tracking + Profile window ---------- */
