@@ -30,6 +30,9 @@
 .snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9;animation:snowfall linear infinite}
 @keyframes snowfall{to{transform:translate(var(--drift),110vh)}}
 aside,.main{position:relative;z-index:1}
+:root[data-bg=light]{color-scheme:light;--bg:#f6f4fb;--wall:linear-gradient(#f6f4fb,#f6f4fb)}
+:root[data-bg=light] aside{background:#eeeaf7}
+:root[data-bg=light] .grad{background:linear-gradient(90deg,#7c3aed,#6d28d9);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-bg=black]{color-scheme:dark;--bg:#181321;--wall:linear-gradient(#181321,#181321)}
 :root[data-bg=black] aside{background:#181321}
 :root[data-bg=christmas]{color-scheme:dark;--bg:#050a1c;--wall:radial-gradient(ellipse at 50% 0%,#1e3a8a55,transparent 60%),radial-gradient(circle at 85% 95%,#16653440,transparent 40%),linear-gradient(#050a1c,#0b1633)}
@@ -204,6 +207,16 @@ body.codeMode #chats,body.codeMode #chatsLabel,body.codeMode #projs,body.codeMod
 .chat.on{background:light-dark(#ffe79a,#2f2642)}
 #chats{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .chat{display:flex;align-items:center;border-radius:10px}
+#chatSearch{width:100%;box-sizing:border-box;min-height:36px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--ink);padding:0 10px;font:14px Nunito,sans-serif;margin-top:4px}
+.chat[hidden]{display:none}
+#ftabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 4px 4px}
+#ftabs .ftab{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px 9px 0 0;background:color-mix(in srgb,var(--card) 70%,transparent)}
+#ftabs .ftab.on{background:#2a2140;border-color:#8b5cf6}
+#ftabs button{background:none;border:none;min-height:0;padding:5px 10px;font:600 13px ui-monospace,monospace;color:var(--ink);cursor:pointer}
+#ftabs .fx{padding:5px 7px 5px 0;opacity:.6}
+#ftabs .fadd{color:#a78bfa;font-family:Nunito,sans-serif}
+#autoSaved{margin-left:auto;font-size:12.5px;color:#22c55e;font-weight:700}
+#tpl{width:auto;max-width:170px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;font:600 14px Nunito,sans-serif}
 .emptyChat{margin:12vh auto 0;text-align:center;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .emptyChat p{color:var(--muted)}
 .chat button{flex:1;text-align:left;font-weight:600;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px}
@@ -708,13 +721,14 @@ body:not(.codeMode) #code{display:none}
   <button id="newChat" class="btn" type="button"><span aria-hidden="true">＋</span> New chat</button>
   <div class="label lrow">Projects <button type="button" id="newProj" class="mini">＋ New project</button></div>
   <div id="projs"></div>
+  <input id="chatSearch" type="search" placeholder="🔍 Search chats and projects…" aria-label="Search chats and projects">
   <div class="label" id="chatsLabel">Recent chats</div>
   <div id="chats"></div>
   <div class="label" id="ccLabel">💻 Code chats</div>
   <div id="ccList"></div>
   <div class="label" id="cpLabel">💾 My code projects</div>
   <div id="cpList"></div>
-  <div class="set" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><button type="button" class="tog" id="santaBtn" style="margin-top:6px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎅 Santa: on</button></div>
+  <div class="set" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="themeBtn" style="margin-top:6px;--c:#a78bfa;min-height:30px;font-size:13px;padding:0 10px;width:auto">☀️ Light</button><button type="button" class="tog" id="backupBtn" title="Download a backup of your chats, code projects and settings" style="margin-top:6px;--c:#22c55e;min-height:30px;font-size:13px;padding:0 10px;width:auto">⬇ Backup</button><button type="button" class="tog" id="restoreBtn" title="Load a Nexus backup file" style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">⬆ Restore</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
   <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
@@ -739,6 +753,7 @@ body:not(.codeMode) #code{display:none}
         <button type="button" class="tog" id="think" aria-pressed="false" style="--c:var(--teal)">🧠 Think harder</button>
         <button type="button" class="tog" id="quickBtn" aria-pressed="false" style="--c:var(--y)">⚡ Quick replies</button>
         <button type="button" class="tog" id="attach" style="--c:var(--sky)">📎 Upload</button>
+        <button type="button" class="tog" id="micBtn" aria-pressed="false" style="--c:var(--coral)">🎤 Speak</button>
         <input type="file" id="file" multiple hidden>
         <span id="left" hidden></span>
       </div>
@@ -758,7 +773,10 @@ body:not(.codeMode) #code{display:none}
       <button type="button" class="run" id="saveProj" title="Save (Ctrl+S)" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">💾 Save</button>
       <button type="button" class="ghost" id="saveFile">⬇ Download</button>
       <button type="button" class="ghost" id="clearCode">New</button>
+      <select id="tpl" aria-label="Start from a template"><option value="">✨ Start from…</option></select>
+      <button type="button" class="ghost" id="shareCode">🔗 Share</button>
     </div>
+    <div id="ftabs" aria-label="Files in this project"></div>
     <div class="cbody" id="cbody">
       <div class="ed"><div class="gut" id="gut" aria-hidden="true">1</div><div class="edw"><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" aria-label="Your code" placeholder="Type or paste your code here…"></textarea></div></div>
       <div class="cside" id="cside">
@@ -844,6 +862,7 @@ let engine = null, forceSmall = store0('pika-small'), useF32 = store0('pika-f32'
 /* ---------- Background colors ---------- */
 const BGS = [
   ['black', 'Black', '#000'],
+  ['light', 'Light', '#f6f4fb'],
   ['sunshine', 'Sunshine', 'linear-gradient(135deg,#ffcf1f,#ff5fa2,#8b5cf6,#38bdf8)'],
   ['candy', 'Candy', 'linear-gradient(135deg,#ff9ccc,#c4b5fd,#86efac,#fde68a)'],
   ['ocean', 'Ocean', 'linear-gradient(135deg,#38bdf8,#14b8a6,#6366f1,#a5f3fc)'],
@@ -942,13 +961,6 @@ setInterval(() => {
 }, 300);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) document.title = baseTitle; });
 addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
-function drawSantaBtn() { const b = document.getElementById('santaBtn'); b.hidden = true; b.style.display = 'none'; b.textContent = santaOff ? '🎅 Santa: off' : '🎅 Santa: on'; b.setAttribute('aria-pressed', !santaOff); }
-document.getElementById('santaBtn').onclick = () => {
-  santaOff = !santaOff; try { localStorage.setItem('pika-santa', santaOff ? 'off' : 'on'); } catch {}
-  if (santaOff) document.querySelectorAll('.santa,.gift').forEach(x => x.remove());   // he leaves right away
-  drawSantaBtn();
-};
-drawSantaBtn();
 function flySanta() {
   if (santaOff || busy || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
   const host = document.getElementById('gate').classList.contains('on') ? document.getElementById('gate') : document.body;
@@ -1259,10 +1271,9 @@ function setReply(d, text, done = true) {
 function greeting() { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 function hello() {
   log.innerHTML = `<div class="hello"><button type="button" class="bolt" data-bolt aria-label="Nexus logo"><svg class="bob" width="100" height="100"><use href="#mascot"/></svg></button>
-    <h2 class="grad"></h2><p>I'm Nexus. Pick something to build, or ask me anything.</p><svg class="xrow" viewBox="0 0 640 120" aria-hidden="true">${xrow()}</svg>
+    <h2 class="grad"></h2><p>I'm Nexus. Ask me anything, or switch to Code to write and run code.</p>
 
-    <div class="sec"><h3>✨ Or ask me anything</h3><p>Questions, stories, code and ideas.</p><div class="chips"></div></div>
-    ${WINTER ? '' : '<div class="sec wbox"><h3>❄️ Winter games</h3><p>Christmas is over, but the winter fun is still here! Catch presents, match pairs, pop ornaments and more.</p><div class="wgames"><button type="button" data-game="catch">🎁 Catch presents</button><button type="button" data-game="mem">🧠 Memory</button><button type="button" data-game="pop">🎈 Ornament Pop</button><button type="button" data-game="whack">⛄ Whack-a-Snowman</button><button type="button" data-game="words">🔤 Word Scramble</button><button type="button" data-game="run">🦌 Reindeer Run</button><button type="button" data-game="ttt">❌ Santa vs Snowman</button><button type="button" data-game="jingle">🔔 Jingle Bells</button></div></div>'}
+    <div class="sec"><h3>✨ Ask me anything</h3><p>Questions, stories, code and ideas.</p><div class="chips"></div></div>
     <div class="hint"></div></div>`;
   { const gc = log.querySelector('#goCode'); if (gc) gc.onclick = () => setMode(true); }
   log.querySelector('h2').textContent = user?.guest ? `${greeting()}!` : `${greeting()}, ${user?.name || 'friend'}!`;
@@ -1935,7 +1946,7 @@ function refreshOutput(run = false) {
   const lang = langSel.value, out = $('out');
   if (!RUNNABLE.has(lang)) return;
   if (lang === 'python') { if (run) runPython(); return; }
-  if (lang === 'html') out.srcdoc = consoleShim + ed.value;
+  if (lang === 'html') out.srcdoc = consoleShim + (window.__inlineFiles ? window.__inlineFiles(ed.value) : ed.value);
   else if (lang === 'css') out.srcdoc = `<style>body{font-family:sans-serif;padding:16px}</style><style>${ed.value.replace(/<\/style/gi, '<\\/style')}</style>${CSS_DEMO}`;
   else if (run) { $('console').textContent = ''; out.srcdoc = consoleShim + '<body style="font-family:sans-serif"><script>' + ed.value.replace(/<\/script/gi, '<\\/script') + '<\/script></body>'; }
   else out.srcdoc = '<body style="font-family:sans-serif;color:#786c86;padding:12px">Press ▶ Run to run your JavaScript. What it prints with console.log shows below.</body>';
@@ -2209,31 +2220,66 @@ layoutCode();
   $('ccClear').onclick = () => { if (!confirm('Clear this code chat? Your saved files stay.')) return; cc = []; const c = curChat(); if (c) c.msgs = []; saveAll(); $('ccLog').innerHTML = '<p class="tip">Chat cleared. Your saved files are still above.</p>'; };
   drawFiles(); drawLog(); drawList();
 }
-/* ===== Code projects: Save button / Ctrl+S saves the editor into the sidebar ===== */
+/* ===== Code projects: Save / Ctrl+S, autosave, several files per project (tabs), templates and share links ===== */
 {
   let projs = store.get('nx-codeprojs', []), curP = store.get('nx-codeproj-cur', null);
   const extOf = id => LANGS.find(l => l[0] === id)?.[2] || 'txt';
+  const langOfName = n => { const e = (n.split('.').pop() || '').toLowerCase(); return LANGS.find(l => l[2] === e)?.[0] || EXT[e] || 'other'; };
+  const mainName = lang => ({ html: 'index.html', css: 'style.css', javascript: 'script.js', python: 'main.py' })[lang] || 'main.' + extOf(lang);
+  let files = [{ name: mainName(langSel.value), lang: langSel.value, text: ed.value }], act = 0;
   const keep = () => { store.set('nx-codeprojs', projs); store.set('nx-codeproj-cur', curP); };
   function toast(msg) { let t = $('saveToast'); if (!t) { t = document.createElement('div'); t.id = 'saveToast'; document.body.append(t); } t.textContent = msg; t.style.opacity = '1'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = '0', 1600); }
-  function saveProj() {
-    let p = projs.find(x => x.id === curP);
+  const sync = () => { if (files[act]) { files[act].text = ed.value; files[act].lang = langSel.value; } };
+  function showFile(i) { act = i; const f = files[i]; codeState = { lang: f.lang, text: f.text }; loadCode(); drawTabs(); }
+  function setFiles(list, i = 0) { files = list.map(f => ({ ...f })); showFile(Math.min(i, files.length - 1)); }
+  function drawTabs() {
+    const bar = $('ftabs'); bar.innerHTML = '';
+    files.forEach((f, i) => {
+      const tab = document.createElement('span'); tab.className = 'ftab' + (i === act ? ' on' : '');
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = f.name; b.title = 'Open ' + f.name; b.onclick = () => { sync(); showFile(i); };
+      b.ondblclick = () => { const n = prompt('Rename file:', f.name); if (n && n.trim()) { f.name = n.trim().slice(0, 40); f.lang = langOfName(f.name); if (i === act) { langSel.value = f.lang; drawGutter(); } drawTabs(); autoSave(); } };
+      tab.append(b);
+      if (files.length > 1) { const x = document.createElement('button'); x.type = 'button'; x.className = 'fx'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove ' + f.name);
+        x.onclick = () => { if (!confirm('Remove ' + f.name + ' from this project?')) return; sync(); files.splice(i, 1); showFile(Math.max(0, Math.min(act > i ? act - 1 : act, files.length - 1))); autoSave(); }; tab.append(x); }
+      bar.append(tab);
+    });
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'fadd'; add.textContent = '＋ File';
+    add.onclick = () => { const n = prompt('New file name (for example style.css, script.js, helpers.py):', ''); if (!n || !n.trim()) return; sync();
+      const name = n.trim().slice(0, 40); if (files.some(f => f.name === name)) { alert('There is already a file called ' + name); return; }
+      files.push({ name, lang: langOfName(name), text: '' }); showFile(files.length - 1); autoSave(); };
+    bar.append(add);
+    const st = document.createElement('span'); st.id = 'autoSaved'; bar.append(st);
+  }
+  // HTML pages can use the project's other files: <link href="style.css"> and <script src="script.js">
+  window.__inlineFiles = html => { sync(); const get = n => files.find(f => f.name === n.replace(/^\.\//, ''))?.text;
+    return html.replace(/<link\b[^>]*href=["']([^"']+\.css)["'][^>]*>/gi, (m, n) => get(n) != null ? '<style>' + get(n) + '</style>' : m)
+      .replace(/<script\b([^>]*)src=["']([^"']+\.js)["']([^>]*)><\/script>/gi, (m, a, n) => get(n) != null ? '<script>' + get(n).replace(/<\/script/gi, '<\\/script') + '<\/script>' : m); };
+  const projFiles = p => p.files?.length ? p.files : [{ name: mainName(p.lang), lang: p.lang, text: p.text || '' }];
+  function saveProj(quiet = false) {
+    sync(); let p = projs.find(x => x.id === curP);
     if (!p) {
-      const guess = (ed.value.match(/<title>([^<]{1,40})<\/title>/i)?.[1] || '').trim();
-      const name = prompt('Name your project:', guess || 'My ' + langName(langSel.value).replace(/ \(.*\)/, '') + ' project');
+      if (quiet) return;
+      const guess = (files[0].text.match(/<title>([^<]{1,40})<\/title>/i)?.[1] || '').trim();
+      const name = prompt('Name your project:', guess || 'My ' + langName(files[0].lang).replace(/ \(.*\)/, '') + ' project');
       if (name == null) return;
       p = { id: 'cp' + Date.now(), name: name.trim().slice(0, 50) || 'Untitled' }; projs.push(p); curP = p.id;
     }
-    Object.assign(p, { lang: langSel.value, text: ed.value, t: Date.now() });
-    keep(); drawP(); toast('💾 Saved "' + p.name + '"');
+    Object.assign(p, { files: files.map(f => ({ ...f })), act, lang: files[0].lang, text: files[0].text, t: Date.now() });
+    keep(); drawP();
+    if (quiet) { const s = $('autoSaved'); if (s) { s.textContent = '✓ Saved'; clearTimeout(saveProj.t); saveProj.t = setTimeout(() => s.textContent = '', 2000); } }
+    else toast('💾 Saved "' + p.name + '"');
   }
+  function autoSave() { clearTimeout(autoSave.t); autoSave.t = setTimeout(() => saveProj(true), 1500); }
+  ed.addEventListener('input', () => { sync(); if (curP) autoSave(); });
+  langSel.addEventListener('change', () => { sync(); if (curP) autoSave(); });
   function drawP() {
     const box = $('cpList'); box.innerHTML = '';
     if (!projs.length) { box.innerHTML = '<div class="label" style="font-weight:600">No saved projects yet. Write some code and press 💾 Save (or Ctrl+S).</div>'; return; }
     for (const p of projs.slice().sort((a, b) => b.t - a.t)) {
       const row = document.createElement('div'); row.className = 'chat' + (p.id === curP ? ' on' : '');
       const open = document.createElement('button'); open.type = 'button'; open.title = 'Open ' + p.name;
-      open.textContent = p.name; const ex = document.createElement('span'); ex.className = 'ext'; ex.textContent = '.' + extOf(p.lang); open.append(ex);
-      open.onclick = () => { curP = p.id; keep(); openInCode(p.text, p.lang); drawP(); };
+      const fl = projFiles(p); open.textContent = p.name; const ex = document.createElement('span'); ex.className = 'ext'; ex.textContent = fl.length > 1 ? fl.length + ' files' : '.' + extOf(fl[0].lang); open.append(ex);
+      open.onclick = () => { curP = p.id; keep(); setMode(true); setFiles(projFiles(p), p.act || 0); drawP(); };
       const rn = document.createElement('button'); rn.type = 'button'; rn.className = 'x'; rn.textContent = '✎'; rn.setAttribute('aria-label', 'Rename ' + p.name);
       rn.onclick = () => { const n = prompt('New name:', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 50); keep(); drawP(); } };
       const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Delete ' + p.name);
@@ -2241,14 +2287,119 @@ layoutCode();
       row.append(open, rn, x); box.append(row);
     }
   }
-  $('saveProj').onclick = saveProj;
+  $('saveProj').onclick = () => saveProj();
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && document.body.classList.contains('codeMode')) { e.preventDefault(); saveProj(); } });
   const newProj = () => { curP = null; keep(); drawP(); };
-  window.__newCodeChat = (orig => () => { orig?.(); newProj(); ed.value = STARTER[langSel.value] || ''; storeCode(); loadCode(); })(window.__newCodeChat);
-  $('clearCode').addEventListener('click', () => { if (ed.value === (STARTER[langSel.value] || '')) newProj(); });
-  drawP();
-  $('modeCode').addEventListener('click', () => { const p0 = projs.find(x => x.id === curP); if (p0 && ed.value === (STARTER[langSel.value] || '') && p0.text !== ed.value) { codeState = { lang: p0.lang, text: p0.text }; loadCode(); } });
+  const fresh = () => { newProj(); setFiles([{ name: mainName(langSel.value), lang: langSel.value, text: STARTER[langSel.value] || '' }]); };
+  window.__newCodeChat = (orig => () => { orig?.(); fresh(); })(window.__newCodeChat);
+  $('clearCode').addEventListener('click', () => { if (ed.value === (STARTER[langSel.value] || '')) { newProj(); files = [{ name: mainName(langSel.value), lang: langSel.value, text: ed.value }]; act = 0; drawTabs(); } });
+  // Templates
+  const TPL = {
+    game: ['Game loop (canvas)', [{ name: 'index.html', lang: 'html', text: '<!DOCTYPE html>\n<html>\n<head>\n  <title>My game</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <canvas id="c" width="480" height="320"></canvas>\n  <p>Use the arrow keys to move.</p>\n  <script src="game.js"><\/script>\n</body>\n</html>\n' },
+      { name: 'style.css', lang: 'css', text: 'body { background: #111827; color: #e5e7eb; font-family: sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; }\ncanvas { background: #1f2937; border-radius: 12px; }\n' },
+      { name: 'game.js', lang: 'javascript', text: 'const c = document.getElementById("c"), ctx = c.getContext("2d");\nconst keys = {};\naddEventListener("keydown", e => keys[e.key] = true);\naddEventListener("keyup", e => keys[e.key] = false);\nconst player = { x: 240, y: 160, size: 24, speed: 3 };\n\nfunction update() {\n  if (keys.ArrowLeft) player.x -= player.speed;\n  if (keys.ArrowRight) player.x += player.speed;\n  if (keys.ArrowUp) player.y -= player.speed;\n  if (keys.ArrowDown) player.y += player.speed;\n}\n\nfunction draw() {\n  ctx.clearRect(0, 0, c.width, c.height);\n  ctx.fillStyle = "#a78bfa";\n  ctx.fillRect(player.x - player.size / 2, player.y - player.size / 2, player.size, player.size);\n}\n\nfunction loop() { update(); draw(); requestAnimationFrame(loop); }\nloop();\n' }]],
+    quiz: ['Quiz (Python)', [{ name: 'quiz.py', lang: 'python', text: 'questions = [\n    ("What is 7 x 8?", "56"),\n    ("What planet is known as the Red Planet?", "mars"),\n    ("How many sides does a hexagon have?", "6"),\n]\n\nscore = 0\nfor question, answer in questions:\n    reply = input(question + " ")\n    if reply.strip().lower() == answer:\n        print("Correct! ✅")\n        score += 1\n    else:\n        print("Not quite. The answer is", answer)\n\nprint(f"You scored {score} out of {len(questions)}")\n' }]],
+    calc: ['Calculator (web page)', [{ name: 'index.html', lang: 'html', text: '<!DOCTYPE html>\n<html>\n<head>\n  <title>Calculator</title>\n  <style>\n    body { font-family: sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #ede9fe; }\n    .calc { background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 8px 30px #0002; }\n    input, button { font-size: 20px; padding: 10px; margin: 4px; border-radius: 10px; border: 1px solid #c4b5fd; }\n    button { background: #8b5cf6; color: #fff; border: none; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class="calc">\n    <input id="a" type="number" value="6"> <input id="b" type="number" value="7"><br>\n    <button onclick="calc(\'+\')">+</button><button onclick="calc(\'-\')">−</button><button onclick="calc(\'*\')">×</button><button onclick="calc(\'/\')">÷</button>\n    <h2 id="out">Answer: ?</h2>\n  </div>\n  <script>\n    function calc(op) {\n      const a = +document.getElementById("a").value, b = +document.getElementById("b").value;\n      const r = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : a / b;\n      document.getElementById("out").textContent = "Answer: " + r;\n    }\n  <\/script>\n</body>\n</html>\n' }]],
+    todo: ['To-do list (web page)', [{ name: 'index.html', lang: 'html', text: '<!DOCTYPE html>\n<html>\n<head>\n  <title>To-do list</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>📝 My to-do list</h1>\n  <form id="f"><input id="task" placeholder="Add a task…"><button>Add</button></form>\n  <ul id="list"></ul>\n  <script src="script.js"><\/script>\n</body>\n</html>\n' },
+      { name: 'style.css', lang: 'css', text: 'body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }\ninput { padding: 8px; width: 70%; }\nbutton { padding: 8px 14px; }\nli { padding: 6px 0; cursor: pointer; }\nli.done { text-decoration: line-through; color: #999; }\n' },
+      { name: 'script.js', lang: 'javascript', text: 'const list = document.getElementById("list");\ndocument.getElementById("f").onsubmit = e => {\n  e.preventDefault();\n  const input = document.getElementById("task");\n  if (!input.value.trim()) return;\n  const li = document.createElement("li");\n  li.textContent = input.value;\n  li.onclick = () => li.classList.toggle("done");\n  list.append(li);\n  input.value = "";\n};\n' }]],
+    draw: ['Drawing canvas (web page)', [{ name: 'index.html', lang: 'html', text: '<!DOCTYPE html>\n<html>\n<head>\n  <title>Draw</title>\n  <style>body { margin: 0; font-family: sans-serif; } canvas { display: block; cursor: crosshair; } .bar { padding: 8px; background: #ede9fe; }</style>\n</head>\n<body>\n  <div class="bar">Color: <input type="color" id="col" value="#8b5cf6"> Size: <input type="range" id="size" min="2" max="30" value="6"> <button id="clear">Clear</button></div>\n  <canvas id="c"></canvas>\n  <script>\n    const c = document.getElementById("c"), ctx = c.getContext("2d");\n    c.width = innerWidth; c.height = innerHeight - 50;\n    let down = false;\n    c.onpointerdown = e => { down = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };\n    c.onpointerup = () => down = false;\n    c.onpointermove = e => {\n      if (!down) return;\n      ctx.lineWidth = document.getElementById("size").value; ctx.lineCap = "round";\n      ctx.strokeStyle = document.getElementById("col").value;\n      ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke();\n    };\n    document.getElementById("clear").onclick = () => ctx.clearRect(0, 0, c.width, c.height);\n  <\/script>\n</body>\n</html>\n' }]],
+  };
+  for (const [k, [label]] of Object.entries(TPL)) $('tpl').add(new Option(label, k));
+  $('tpl').onchange = () => { const k = $('tpl').value; $('tpl').value = ''; if (!TPL[k]) return; sync();
+    const changed = files.some(f => f.text.trim() && f.text !== STARTER[f.lang]);
+    if (changed && !confirm('Start from the "' + TPL[k][0] + '" template? Your current code will be replaced (saved projects are not changed).')) return;
+    newProj(); setFiles(TPL[k][1]); toast('✨ Template: ' + TPL[k][0]); };
+  // Share links: the project's files packed into the link itself (no server)
+  const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+  async function pack(obj) { const data = new TextEncoder().encode(JSON.stringify(obj));
+    if (!self.CompressionStream) return 'j' + b64u(data);
+    const buf = await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'z' + b64u(new Uint8Array(buf)); }
+  async function unpack(s) { const bytes = unb64u(s.slice(1));
+    const data = s[0] === 'z' ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : bytes;
+    return JSON.parse(new TextDecoder().decode(data)); }
+  $('shareCode').onclick = async () => { sync();
+    const name = projs.find(x => x.id === curP)?.name || 'Shared project';
+    const link = location.origin + location.pathname + '#share=' + await pack({ n: name, f: files.map(f => [f.name, f.lang, f.text]) });
+    if (link.length > 16000) { alert('This project is too big to fit in a link. Use ⬇ Download instead.'); return; }
+    try { await navigator.clipboard.writeText(link); toast('🔗 Link copied! Paste it to a friend.'); } catch { prompt('Copy this link:', link); } };
+  async function openShared() {
+    const m = location.hash.match(/^#share=([\w-]+)$/); if (!m) return;
+    try { const o = await unpack(m[1]); window.history.replaceState(null, '', location.pathname);
+      newProj(); setMode(true); setFiles(o.f.map(([name, lang, text]) => ({ name, lang, text }))); toast('🔗 Opened "' + o.n + '". Press 💾 Save to keep it.');
+    } catch { toast('That share link is broken or incomplete.'); }
+  }
+  window.__openShared = openShared;
+  drawP(); drawTabs();
+  $('modeCode').addEventListener('click', () => { const p0 = projs.find(x => x.id === curP); if (p0 && ed.value === (STARTER[langSel.value] || '') && p0.text !== ed.value) setFiles(projFiles(p0), p0.act || 0); });
 }
+
+/* ===== Backup and restore: everything Nexus keeps in this browser, in one file ===== */
+{
+  const mine = k => /^(pika|nx)-/.test(k);
+  $('backupBtn').onclick = () => {
+    const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (mine(k)) data[k] = localStorage.getItem(k); }
+    const blob = new Blob([JSON.stringify({ app: 'Nexus', version: 1, saved: new Date().toISOString(), data }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nexus-backup-' + new Date().toLocaleDateString('en-CA') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $('restoreBtn').onclick = () => $('restoreFile').click();
+  $('restoreFile').onchange = async () => {
+    const f = $('restoreFile').files[0]; $('restoreFile').value = ''; if (!f) return;
+    try { const o = JSON.parse(await f.text()); if (o.app !== 'Nexus' || !o.data) throw 0;
+      if (!confirm('Restore this backup from ' + (o.saved || '').slice(0, 10) + '? It replaces the chats, code projects and settings in this browser.')) return;
+      for (const k of Object.keys(localStorage)) if (mine(k)) localStorage.removeItem(k);
+      for (const [k, v] of Object.entries(o.data)) if (mine(k)) localStorage.setItem(k, v);
+      location.reload();
+    } catch { alert("That file isn't a Nexus backup."); }
+  };
+}
+
+/* ===== Voice input: speak your message (where the browser supports it) ===== */
+{
+  const SR = self.SpeechRecognition || self.webkitSpeechRecognition, mic = $('micBtn');
+  if (!SR) mic.remove();
+  else {
+    let rec = null;
+    mic.onclick = () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = navigator.language || 'en-US'; rec.interimResults = true;
+      const start = t.value ? t.value.replace(/\s*$/, ' ') : '';
+      rec.onresult = e => { t.value = start + [...e.results].map(r => r[0].transcript).join(''); fit(); };
+      rec.onend = () => { rec = null; mic.setAttribute('aria-pressed', 'false'); mic.textContent = '🎤 Speak'; t.focus(); };
+      rec.onerror = e => { if (e.error === 'not-allowed') alert('Nexus needs permission to use the microphone. Allow it in your browser and try again.'); };
+      rec.start(); mic.setAttribute('aria-pressed', 'true'); mic.textContent = '⏹ Stop listening';
+    };
+  }
+}
+
+/* ===== Search chats and code projects ===== */
+{
+  const q = $('chatSearch');
+  const apply = () => { const s = q.value.trim().toLowerCase();
+    for (const box of [$('chats'), $('projs'), $('cpList')]) for (const row of box.querySelectorAll('.chat')) row.hidden = !!s && !row.textContent.toLowerCase().includes(s); };
+  q.addEventListener('input', apply);
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; apply(); q.blur(); } });
+  for (const box of [$('chats'), $('projs'), $('cpList')]) new MutationObserver(() => q.value && apply()).observe(box, { childList: true });
+}
+
+/* ===== Light / dark switch ===== */
+{
+  const b = $('themeBtn');
+  const draw = () => { const light = document.documentElement.dataset.bg === 'light'; b.textContent = light ? '🌙 Dark' : '☀️ Light'; b.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode'); };
+  b.onclick = () => { setBg(document.documentElement.dataset.bg === 'light' ? 'black' : 'light'); draw(); };
+  draw();
+}
+
+/* ===== Keyboard shortcuts ===== */
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); $('newChat').click(); }
+  else if (mod && e.key === '/') { e.preventDefault(); setMode(!document.body.classList.contains('codeMode')); }
+  else if (e.key === 'Escape' && busy && !document.querySelector('[role=dialog].on')) stopFlag = true;
+});
+
+{ const go = setInterval(() => { if (user) { clearInterval(go); window.__openShared?.(); } }, 300); }
 
 /* ---------- Usage tracking + Profile window ---------- */
 const dayKey = d => d.toLocaleDateString('en-CA');   // local date, like 2026-12-21

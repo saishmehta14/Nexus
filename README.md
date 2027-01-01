@@ -7,7 +7,7 @@ computer's graphics card, so chats stay private.
 
 ## Use it
 
-**Open Nexus: https://saishmehta14.github.io/Nexus/**
+**Open Nexus: https://sm-labs-ai.github.io/Nexus/**
 
 Open the GitHub Pages site for this repository in **Chrome or Edge on a computer**,
 or download `index.html` and double-click it.
@@ -22,13 +22,21 @@ After that it starts in seconds and works offline.
 - **Profile & usage:** click your name at the bottom of the sidebar to see a chart of messages per day (last 14 days) and totals, and to tell Nexus what you **like** and **don't like** (plus an optional "about me"). Nexus uses them in every chat. To use your profile on another computer, copy your **profile code** and paste it there (Nexus has no server, so it can't sync by itself).
 - **Projects:** click **＋ New project** in the sidebar to make a workspace with its own name and icon, **instructions** and **files**. Every chat in a project uses them automatically. Projects are saved (encrypted) in your account.
 - **Uploads:** attach text, code, CSV, JSON or PDF files with 📎 (or drag them in) and ask Nexus about them. Nexus can't see pictures. Long files are cut to what fits in Nexus's memory.
-- **Code mode:** switch to 💻 Code in the sidebar, pick your type of code (HTML, CSS, JavaScript, Python, Java, C++ and more) and write in the editor. Nexus helps with **Explain**, **Find bugs**, **Improve**, **Finish my code**, or your own question, and checks your code when you pause typing. Turn **Nexus help** off for a plain editor. HTML and CSS show live as you type; **JavaScript and Python** run with ▶ Run (Python is real Python 3 running in your browser via Pyodide, with an Input box for `input()` and a Stop button; standard library only). Open and download code files.
-- **Builds web pages:** pick an idea (game, birthday card, calculator, quiz, personal site, timer) or switch on "Make a web page". Nexus writes a complete HTML file you can **Preview**, open in a new tab, **Download**, or **Edit code** in the live editor.
+- **Code mode:** switch to 💻 Code in the sidebar, pick your type of code (HTML, CSS, JavaScript, Python, Java, C++ and more) and write in the editor, with **colored code**. HTML and CSS show live as you type; **JavaScript and Python** run with ▶ Run. Python is real Python 3 in your browser (via Pyodide): `import math` and the rest of the standard library work, packages like numpy and pandas download when you import them, and **matplotlib charts** show in the Output.
+- **Code projects:** press **💾 Save** (or **Ctrl+S**) to keep your code in the sidebar under *My code projects*. Saved projects **autosave** while you type. A project can have **several files** (tabs like `index.html`, `style.css`, `script.js`), and HTML pages use the project's CSS and JS files when they run.
+- **Templates:** *✨ Start from…* gives ready starters: a game loop, a Python quiz, a calculator, a to-do list and a drawing canvas.
+- **Share a project:** *🔗 Share* copies a link with the whole project packed inside it. Whoever opens it sees your code in Nexus (small projects only; no server needed).
+- **Code chat:** ask Nexus for code in its own chat; every answer is saved as a file (`.html`, `.py`, `.js`…).
+- **Nexus help:** **Explain**, **Find bugs**, **Improve**, **Finish my code**, or your own question about the code in the editor.
 - **Nothing downloads until you chat:** Nexus only fetches its brain when you send your first message, with a progress bar. After the first time it starts in seconds.
-- **Colorful backgrounds:** choose Sunshine, Candy, Ocean, Sunset, Rainbow or Galaxy in the sidebar. Nexus remembers your choice.
-- **Think harder** mode, long chat memory, plain-English math (x², π, ÷ instead of dollar signs), light and dark mode, Copy and Stop buttons.
+- **Light and dark:** switch with **☀️ Light / 🌙 Dark** in the sidebar, or pick a colorful background in your profile. Snow falls in winter (turn it off with ❄️).
+- **Backup and restore:** **⬇ Backup** downloads all your chats, code projects and settings as one file; **⬆ Restore** loads it on any computer.
+- **Voice:** press **🎤 Speak** and say your question (in browsers that support it, like Chrome and Edge).
+- **Search:** find old chats and code projects with the search box in the sidebar.
+- **Keyboard shortcuts:** **Ctrl+K** new chat · **Ctrl+/** switch between Chat and Code · **Ctrl+S** save code · **Esc** stop an answer.
+- **Think harder** and **Quick replies** modes, long chat memory, plain-English math (x², π, ÷ instead of dollar signs), Copy and Stop buttons.
 
-**Limits:** accounts and chats live only in the browser where you made them. They don't sync between devices, and a forgotten passcode can't be reset.
+**Limits:** accounts and chats live only in the browser where you made them. They don't sync between devices (use ⬇ Backup / ⬆ Restore to move them), and a forgotten passcode can't be reset.
 
 ## Models: Nyx, from Low to Max
 
@@ -36,7 +44,7 @@ Nexus runs on the Nyx family of models. Open **🔍 Compare models** in the side
 
 | Model | Based on | Best for | Needs |
 | --- | --- | --- | --- |
-| Nyx Max (smartest) | Qwen 3.5, 9B | Big projects, full websites and games, tricky code. Locked with a special code (🔒) until unlocked. Comes with its own black starry background | ≈ 7 GB graphics memory |
+| Nyx Max (smartest) | Qwen 3.5, 9B | Big projects, full websites and games, tricky code. Locked with a special code (🔒) until unlocked | ≈ 7 GB graphics memory |
 | Nyx 5.5 | Qwen 3, 8B, always reasons | Hard problems; thinks step by step every time (same download as Nyx Very High) |
 | Nyx Very High | Qwen 3, 8B | Big projects and hard questions | ≈ 6 GB |
 | Nyx High (recommended) | Qwen 3.5, 4B | Everyday use | ≈ 4 GB |
