@@ -365,6 +365,17 @@ body.drag .main::after{content:"Drop files for Nexus to read";position:absolute;
 #helpOut .tip{color:var(--muted)}
 #helpOut pre{position:relative}
 .use{display:block;margin:-2px 0 8px auto;min-height:32px;font-size:13px;padding:0 10px;background:var(--violet);color:#fff;border-radius:8px}
+.cchat{display:flex;flex-direction:column;min-height:260px}
+#ccFiles{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+#ccFiles:empty{display:none}
+#ccFiles .cf{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--violet) 16%,var(--card));border:1px solid color-mix(in srgb,var(--violet) 40%,transparent);border-radius:9px;padding:3px 4px 3px 9px;font:600 12.5px ui-monospace,monospace;color:var(--ink)}
+#ccFiles .cf button{background:none;border:none;min-height:0;padding:2px 5px;cursor:pointer;color:var(--ink);font-size:13px;border-radius:6px}
+#ccFiles .cf button:hover{background:#ffffff18}
+#ccFiles .cf .nm{font:inherit;padding:0}
+#ccLog{flex:1;overflow:auto;max-height:340px;padding:10px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+#ccLog .me{align-self:flex-end;background:color-mix(in srgb,var(--violet) 25%,var(--card));padding:6px 11px;border-radius:12px;max-width:85%}
+#ccLog .ai pre{max-height:180px;overflow:auto}
+#ccLog .saved{font-size:12px;color:var(--teal);font-weight:700}
 .helpAsk{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
 .helpAsk input{flex:1;font:15px Nunito,sans-serif;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .helpAsk button{background:var(--violet);color:#fff;padding:0 12px;min-height:40px}
@@ -986,6 +997,12 @@ body:not(.codeMode) #code{display:none}
           <div id="pyIn" hidden data-unused><label for="stdin">Input for <code>input()</code>: one line per call</label><textarea id="stdin" rows="2" spellcheck="false" placeholder="For example:&#10;Sam&#10;12"></textarea></div>
           <pre id="console" aria-live="polite"></pre>
           <div id="noRun" hidden></div>
+        </div>
+        <div class="panel cchat" id="cchatPanel">
+          <h4>💬 Code chat <small>Ask for code · every answer is saved as a file</small> <button type="button" class="mini" id="ccClear" style="margin-left:auto">Clear chat</button></h4>
+          <div id="ccFiles" aria-label="Saved files"></div>
+          <div id="ccLog" aria-live="polite"><p class="tip">Ask for something like "a snake game in HTML" or "a Python quiz". Nexus writes it and saves it as a file (.html, .py, .js…) in the list above. Click a file to open it in the editor.</p></div>
+          <form class="helpAsk" id="ccAsk"><input id="ccQ" placeholder="Ask Nexus to write code…" aria-label="Ask Nexus to write code"><button type="submit">Send</button></form>
         </div>
         <div class="panel help" id="helpPanel">
           <h4>🤖 Nexus's help <small id="autoNote">Checks your code when you pause typing</small></h4>
@@ -5087,6 +5104,73 @@ function autoCheck() {
 document.querySelectorAll('[data-help]').forEach(b => b.onclick = () => askHelp(HELP[b.dataset.help]));
 $('helpAsk').addEventListener('submit', e => { e.preventDefault(); const q = $('helpQ').value.trim(); if (!q) return; $('helpQ').value = ''; askHelp(q); });
 layoutCode();
+/* ===== Code chat: its own chat, saves each code answer as a file ===== */
+{
+  const LS = 'nx-codechat', LF = 'nx-codefiles';
+  let cc = store.get(LS, []), files = store.get(LF, []);
+  const FENCE = { html: 'html', htm: 'html', css: 'css', js: 'javascript', javascript: 'javascript', ts: 'typescript', typescript: 'typescript', py: 'python', python: 'python', java: 'java', c: 'c', cpp: 'cpp', 'c++': 'cpp', cs: 'csharp', csharp: 'csharp', go: 'go', rust: 'rust', rs: 'rust', php: 'php', ruby: 'ruby', rb: 'ruby', swift: 'swift', kotlin: 'kotlin', kt: 'kotlin', sql: 'sql', bash: 'bash', sh: 'bash', shell: 'bash' };
+  const extOf = id => LANGS.find(l => l[0] === id)?.[2] || 'txt';
+  const guess = code => /<html|<!doctype|<body|<div/i.test(code) ? 'html' : /^\s*(def |import |print\(|for .* in )/m.test(code) ? 'python' : /function |const |let |console\./.test(code) ? 'javascript' : 'other';
+  const saveAll = () => { store.set(LS, cc.slice(-40)); store.set(LF, files.slice(-60)); };
+  const slug = q => (q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').split('-').filter(w => !['a','an','the','make','me','write','in','with','for','please','of','and','to','code','html','python','javascript','js','css','py'].includes(w)).slice(0, 3).join('-')) || 'code';
+  function uniq(name) { const [b, e] = [name.replace(/\.[^.]+$/, ''), name.split('.').pop()]; let n = name, i = 2; while (files.some(f => f.name === n)) n = `${b}-${i++}.${e}`; return n; }
+  function drawFiles() {
+    const box = $('ccFiles'); box.innerHTML = '';
+    for (const f of files.slice().reverse()) {
+      const el = document.createElement('span'); el.className = 'cf';
+      const nm = document.createElement('button'); nm.type = 'button'; nm.className = 'nm'; nm.textContent = f.name; nm.title = 'Open in the editor'; nm.onclick = () => openInCode(f.text, f.lang);
+      const dl = document.createElement('button'); dl.type = 'button'; dl.textContent = '⬇'; dl.title = 'Download ' + f.name; dl.setAttribute('aria-label', 'Download ' + f.name);
+      dl.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.text], { type: 'text/plain' })); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+      const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '✕'; rm.title = 'Delete ' + f.name; rm.setAttribute('aria-label', 'Delete ' + f.name);
+      rm.onclick = () => { if (!confirm('Delete ' + f.name + '?')) return; files = files.filter(x => x !== f); saveAll(); drawFiles(); };
+      el.append(nm, dl, rm); box.append(el);
+    }
+  }
+  function drawLog() {
+    const log = $('ccLog'); if (!cc.length) return;
+    log.innerHTML = '';
+    for (const m of cc) {
+      const d = document.createElement('div'); d.className = m.role === 'user' ? 'me' : 'ai';
+      if (m.role === 'user') d.textContent = m.content; else { d.innerHTML = md(m.content); if (m.saved?.length) { const sv = document.createElement('div'); sv.className = 'saved'; sv.textContent = '💾 Saved: ' + m.saved.join(', '); d.append(sv); } }
+      log.append(d);
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  function saveCode(text, q) {
+    const out = [];
+    for (const m of text.matchAll(/```([\w+#-]*)[^\n]*\n([\s\S]*?)```/g)) {
+      const code = m[2].replace(/\s+$/, '') + '\n'; if (code.trim().length < 8) continue;
+      const lang = FENCE[(m[1] || '').toLowerCase()] || guess(code);
+      const name = uniq(slug(q) + '.' + extOf(lang));
+      files.push({ name, lang, text: code, t: Date.now() }); out.push(name);
+    }
+    return out;
+  }
+  $('ccAsk').addEventListener('submit', async e => {
+    e.preventDefault(); const q = $('ccQ').value.trim(); if (!q || busy || !user) return;
+    if (user.guest && guestUsed() >= GUEST_LIMIT) { showGate('up', `You've used your ${GUEST_LIMIT} free questions. Create a free account to keep using Code chat.`); return; }
+    if (user.guest) { store.set('pika-guest-used', guestUsed() + 1); updateLeft(); }
+    $('ccQ').value = ''; cc.push({ role: 'user', content: q }); drawLog();
+    busy = true; stopFlag = false; sel.disabled = true; $('ccAsk').querySelector('button').disabled = true;
+    const log = $('ccLog'), live = document.createElement('div'); live.className = 'ai'; live.innerHTML = '<p class="thinking"><span class="zap">⚡</span> Nexus is writing code…</p>'; log.append(live); log.scrollTop = log.scrollHeight;
+    const msgs = [{ role: 'system', content: 'You are Nexus, a friendly coding helper. When asked for code, reply with ONE short sentence and then the complete code in a single fenced code block with the language name (for example ```html or ```python). For web pages, put all CSS and JavaScript inside one self-contained HTML file. Keep explanations short.' },
+      ...cc.slice(-8).map(m => ({ role: m.role, content: m.content }))];
+    try {
+      const answer = await runModel(msgs, 3000, txt => { if (txt) { live.innerHTML = md(txt); log.scrollTop = log.scrollHeight; } },
+        r => { live.innerHTML = `<div class="wake"><span class="zap">⚡</span> NexusLink is connecting…<div class="prog"><div style="width:${Math.round((r?.progress || 0) * 100)}%"></div></div></div>`; });
+      const saved = saveCode(answer || '', q);
+      cc.push({ role: 'assistant', content: answer || 'Nexus had nothing to add.', saved });
+      saveAll(); drawFiles(); drawLog();
+      if (saved.length) { const f = files[files.length - 1]; openInCode(f.text, f.lang); }
+    } catch (err) {
+      if (user?.guest) { store.set('pika-guest-used', Math.max(0, guestUsed() - 1)); updateLeft(); }
+      cc.pop(); live.textContent = "Nexus couldn't answer: " + (err?.message || err);
+    }
+    busy = false; sel.disabled = false; $('ccAsk').querySelector('button').disabled = false;
+  });
+  $('ccClear').onclick = () => { if (!confirm('Clear the code chat? Your saved files stay.')) return; cc = []; saveAll(); $('ccLog').innerHTML = '<p class="tip">Chat cleared. Your saved files are still above.</p>'; };
+  drawFiles(); drawLog();
+}
 
 /* ---------- Usage tracking + Profile window ---------- */
 const dayKey = d => d.toLocaleDateString('en-CA');   // local date, like 2026-12-21
