@@ -64,6 +64,7 @@ body:not(:has(#gate.on)) #xsign{display:none}
 .xtree,.xforest,.xrow{display:none!important}
 .xcount,.giftBtn,[data-game],.wbox,#gameBtn{display:none!important}
 .hello .bolt svg,.brand .bolt svg{filter:none}
+.bolt{cursor:default!important}
 .xcount{background:linear-gradient(90deg,#7c3aed,#2563eb,#db2777,#7c3aed)!important;background-size:300% 100%!important;color:#fff!important;border:none!important;box-shadow:0 0 18px #a855f7aa,0 0 4px #fff4 inset!important;font-weight:900!important;animation:nyShift 6s linear infinite}
 @keyframes nyShift{to{background-position:300% 0}}
 @media (prefers-reduced-motion:reduce){.xcount{animation:none}}
@@ -1442,7 +1443,7 @@ function openLock(mode = 'max') {
   $('lockErr').textContent = ''; $('lockCode').value = ''; $('lockDlg').classList.add('on'); $('lockCode').focus();
 }
 // Clicking a lightning-bolt logo opens the secret box (the welcome logo is redrawn, so listen on the page).
-document.addEventListener('click', e => { if (e.target.closest('[data-bolt]') && !busy) openLock('secret'); });
+/* (Clicking the logo no longer opens the secret code box.) */
 function closeLock() { $('lockDlg').classList.remove('on'); }
 // Chromebooks and low-memory computers: big models can use up all memory and freeze the whole machine.
 const LOW_END = /CrOS/.test(navigator.userAgent) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
