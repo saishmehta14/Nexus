@@ -621,3 +621,4 @@ body:not(.codeMode) #code{display:none}
 }
 /* sidebar buttons two per row */
 #themeBtn,#backupBtn,#restoreBtn,#reportBtn,#installBtn{flex:1 1 auto!important;width:auto!important;min-width:0}
+#profSettings .tog{margin-top:0!important;min-height:34px!important;font-size:14px!important;flex:0 1 auto!important}

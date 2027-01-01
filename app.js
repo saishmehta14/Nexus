@@ -1878,6 +1878,9 @@ const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write ev
   { const go = setInterval(() => { if (user && !$('gate').classList.contains('on')) { clearInterval(go); if (!store.get('nx-tour-done', false) && !location.hash) setTimeout(() => { if (!document.body.classList.contains('codeMode')) { step = 0; show(); } }, 900); } }, 400); }
 }
 
+/* Snow, Light/Dark and Restore live in the profile window; Backup and Report stay in the sidebar */
+$('profSettings').append($('snowBtn'), $('themeBtn'), $('restoreBtn'), $('restoreFile'));
+
 /* ---------- Usage tracking + Profile window ---------- */
 const dayKey = d => d.toLocaleDateString('en-CA');   // local date, like 2026-12-21
 function track(kind, n = 1) {
