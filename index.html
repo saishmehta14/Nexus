@@ -401,10 +401,6 @@ body:not(.codeMode) #code{display:none}
 .speed{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
 #quickBtn[aria-pressed=true]{color:#2a2233}
 
-/* Umbra mode (secret) */
-.tog.umbra{border-color:#8b5cf6;color:#c4b5fd;background:#1a1230}
-.tog.umbra[aria-pressed=true]{background:linear-gradient(135deg,#1a1230,#6d28d9);color:#fff;box-shadow:0 0 14px #8b5cf6aa}
-:root[data-umbra] .box{border-color:#8b5cf6;box-shadow:0 0 28px #8b5cf666}
 .secret{border:2px solid #8b5cf6;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#1a1230,#2a1650);color:#f5efff;box-shadow:0 0 24px #8b5cf655}
 
 /* Projects */
@@ -741,7 +737,6 @@ body:not(.codeMode) #code{display:none}
         <button type="button" class="tog" id="web" aria-pressed="false" style="--c:var(--violet)">🌐 Make a web page</button>
         <button type="button" class="tog" id="think" aria-pressed="false" style="--c:var(--teal)">🧠 Think harder</button>
         <button type="button" class="tog" id="quickBtn" aria-pressed="false" style="--c:var(--y)">⚡ Quick replies</button>
-        <button type="button" class="tog umbra" id="umbraBtn" aria-pressed="false" hidden>🌙 Umbra mode</button>
         <button type="button" class="tog" id="attach" style="--c:var(--sky)">📎 Upload</button>
         <input type="file" id="file" multiple hidden>
         <span id="left" hidden></span>
@@ -1482,10 +1477,6 @@ $('lockForm').addEventListener('submit', async e => {
   const code = $('lockCode').value.trim();
   if (!code) { $('lockErr').textContent = 'Type the special code.'; return; }
   const isMaxCode = await sha256(code) === MAX_CODE_HASH;
-  if (lockMode === 'secret' && !isMaxCode && /^umbreon\s*v\s*star$/i.test(code)) {
-    if (!maxUnlocked) { $('lockErr').textContent = 'Umbra needs Nyx Max. Enter the Nyx Max code here first.'; $('lockCode').select(); return; }
-    closeLock(); closeModels(); chooseModel(MAX_ID); setMode(false); secretUnlocked(); return;
-  }
   if (!isMaxCode) {
     $('lockErr').textContent = "That code isn't right."; $('lockCode').select();
     const c = $('lockForm'); c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad'); return;
@@ -1696,27 +1687,10 @@ $('file').addEventListener('change', e => { addUploads([...e.target.files]); e.t
     if (document.body.classList.contains('codeMode')) openCodeFile(fs[0]); else addUploads(fs); });
 }
 
-/* ---------- Umbra mode: secret Max-speed mode for Nyx Max ----------
-   Typing "Umbreon Vstar" while Nyx Max is in use reveals the 🌙 button. Umbra uses the same Nyx Max brain,
-   tuned for speed: no hidden thinking, short direct answers, and less chat history to read each time. */
-let umbraUnlocked = store.get('pika-umbra-unlocked', false), umbraOn = store.get('pika-umbra-on', false);
-const umbraActive = () => umbraUnlocked && umbraOn && sel.value === MAX_ID;
-function drawUmbra() {
-  $('umbraBtn').hidden = !(umbraUnlocked && sel.value === MAX_ID);
-  $('umbraBtn').setAttribute('aria-pressed', umbraOn);
-  $('umbraBtn').textContent = umbraOn ? '🌙 Umbra mode: on' : '🌙 Umbra mode';
-  if (umbraActive()) document.documentElement.dataset.umbra = ''; else delete document.documentElement.dataset.umbra;
-}
-$('umbraBtn').onclick = () => { umbraOn = !umbraOn; store.set('pika-umbra-on', umbraOn); drawUmbra(); t.focus(); };
-sel.addEventListener('change', drawUmbra);
-drawUmbra();
-function secretUnlocked() {
-  umbraUnlocked = true; umbraOn = true; store.set('pika-umbra-unlocked', true); store.set('pika-umbra-on', true); drawUmbra();
-  t.value = ''; fit();
-  if (!chat()?.msgs.length) log.innerHTML = '';
-  const d = bubble('assistant', ''); const body = d.querySelector('.body');
-  body.innerHTML = '<div class="secret"><b>🌙 Secret unlocked: Umbra mode</b><br>Nyx Max now answers at top speed: no extra thinking, short and direct. Switch it on or off with the 🌙 button under the message box.</div>';
-}
+/* (Umbra mode was removed.) */
+const umbraActive = () => false;
+function drawUmbra() {}
+try { localStorage.removeItem('pika-umbra-unlocked'); localStorage.removeItem('pika-umbra-on'); } catch {}
 
 /* ---------- Quick replies: less to read and write, so slow computers answer sooner ---------- */
 let quickOn = store.get('pika-quick', LOW_END);
@@ -1726,7 +1700,6 @@ $('quickBtn').onclick = () => { quickOn = !quickOn; store.set('pika-quick', quic
 drawQuick();
 
 async function send(text, webPage = $('web').getAttribute('aria-pressed') === 'true') {
-  if (/^\s*umbreon\s*v\s*star\s*$/i.test(text) && sel.value === MAX_ID && !busy && user) return secretUnlocked();
   text = text.trim();
   if (busy || !user) return;
   if (pending.some(f => f.loading)) return status2('Wait a moment, Nexus is still reading your file.');
