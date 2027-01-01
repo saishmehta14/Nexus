@@ -194,9 +194,11 @@ aside{width:270px;flex:none;background:color-mix(in srgb,var(--side) 72%,transpa
 .brand b{font:600 26px/1 Fredoka,sans-serif}
 #newChat{display:flex;align-items:center;gap:8px}
 .label{font-size:13px;color:var(--muted);font-weight:700;margin:8px 6px 0}
-#ccLabel,#ccList{display:none}
-body.codeMode #ccLabel{display:block}
-body.codeMode #ccList{display:flex;flex:1;overflow-y:auto;flex-direction:column;gap:2px}
+#ccLabel,#ccList,#cpLabel,#cpList{display:none!important}
+body.codeMode #cpLabel{display:block!important}
+body.codeMode #cpList{display:flex!important;flex:1;overflow-y:auto;flex-direction:column;gap:2px}
+#cpList .ext{font:700 10.5px ui-monospace,monospace;color:#a78bfa;margin-left:6px}
+#saveToast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;font-weight:800;padding:8px 18px;border-radius:999px;z-index:99;box-shadow:0 6px 24px #0006;pointer-events:none;transition:opacity .3s}
 body.codeMode #chats,body.codeMode #chatsLabel,body.codeMode #projs,body.codeMode .lrow{display:none!important}
 .chat.on{background:light-dark(#ffe79a,#2f2642)}
 #chats{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
@@ -950,6 +952,8 @@ body:not(.codeMode) #code{display:none}
   <div id="chats"></div>
   <div class="label" id="ccLabel">💻 Code chats</div>
   <div id="ccList"></div>
+  <div class="label" id="cpLabel">💾 My code projects</div>
+  <div id="cpList"></div>
   <div class="set" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="gameBtn" style="margin-top:6px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎄 Christmas games</button><button type="button" class="tog" id="santaBtn" style="margin-top:6px;--c:#dc2626;min-height:30px;font-size:13px;padding:0 10px;width:auto">🎅 Santa: on</button></div>
   <label class="set">Model
     <select id="model"></select>
@@ -992,6 +996,7 @@ body:not(.codeMode) #code{display:none}
       <button type="button" class="run" id="runBtn">▶ Run</button>
       <button type="button" class="ghost" id="openFile">📂 Open file</button>
       <input type="file" id="codeFile" hidden>
+      <button type="button" class="run" id="saveProj" title="Save (Ctrl+S)" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">💾 Save</button>
       <button type="button" class="ghost" id="saveFile">⬇ Download</button>
       <button type="button" class="ghost" id="clearCode">New</button>
     </div>
@@ -5197,6 +5202,46 @@ layoutCode();
   });
   $('ccClear').onclick = () => { if (!confirm('Clear this code chat? Your saved files stay.')) return; cc = []; const c = curChat(); if (c) c.msgs = []; saveAll(); $('ccLog').innerHTML = '<p class="tip">Chat cleared. Your saved files are still above.</p>'; };
   drawFiles(); drawLog(); drawList();
+}
+/* ===== Code projects: Save button / Ctrl+S saves the editor into the sidebar ===== */
+{
+  let projs = store.get('nx-codeprojs', []), curP = store.get('nx-codeproj-cur', null);
+  const extOf = id => LANGS.find(l => l[0] === id)?.[2] || 'txt';
+  const keep = () => { store.set('nx-codeprojs', projs); store.set('nx-codeproj-cur', curP); };
+  function toast(msg) { let t = $('saveToast'); if (!t) { t = document.createElement('div'); t.id = 'saveToast'; document.body.append(t); } t.textContent = msg; t.style.opacity = '1'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = '0', 1600); }
+  function saveProj() {
+    let p = projs.find(x => x.id === curP);
+    if (!p) {
+      const guess = (ed.value.match(/<title>([^<]{1,40})<\/title>/i)?.[1] || '').trim();
+      const name = prompt('Name your project:', guess || 'My ' + langName(langSel.value).replace(/ \(.*\)/, '') + ' project');
+      if (name == null) return;
+      p = { id: 'cp' + Date.now(), name: name.trim().slice(0, 50) || 'Untitled' }; projs.push(p); curP = p.id;
+    }
+    Object.assign(p, { lang: langSel.value, text: ed.value, t: Date.now() });
+    keep(); drawP(); toast('💾 Saved "' + p.name + '"');
+  }
+  function drawP() {
+    const box = $('cpList'); box.innerHTML = '';
+    if (!projs.length) { box.innerHTML = '<div class="label" style="font-weight:600">No saved projects yet. Write some code and press 💾 Save (or Ctrl+S).</div>'; return; }
+    for (const p of projs.slice().sort((a, b) => b.t - a.t)) {
+      const row = document.createElement('div'); row.className = 'chat' + (p.id === curP ? ' on' : '');
+      const open = document.createElement('button'); open.type = 'button'; open.title = 'Open ' + p.name;
+      open.textContent = p.name; const ex = document.createElement('span'); ex.className = 'ext'; ex.textContent = '.' + extOf(p.lang); open.append(ex);
+      open.onclick = () => { curP = p.id; keep(); openInCode(p.text, p.lang); drawP(); };
+      const rn = document.createElement('button'); rn.type = 'button'; rn.className = 'x'; rn.textContent = '✎'; rn.setAttribute('aria-label', 'Rename ' + p.name);
+      rn.onclick = () => { const n = prompt('New name:', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 50); keep(); drawP(); } };
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Delete ' + p.name);
+      x.onclick = () => { if (!confirm('Delete "' + p.name + '"?')) return; projs = projs.filter(k => k !== p); if (curP === p.id) curP = null; keep(); drawP(); };
+      row.append(open, rn, x); box.append(row);
+    }
+  }
+  $('saveProj').onclick = saveProj;
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && document.body.classList.contains('codeMode')) { e.preventDefault(); saveProj(); } });
+  const newProj = () => { curP = null; keep(); drawP(); };
+  window.__newCodeChat = (orig => () => { orig?.(); newProj(); ed.value = STARTER[langSel.value] || ''; storeCode(); loadCode(); })(window.__newCodeChat);
+  $('clearCode').addEventListener('click', () => { if (ed.value === (STARTER[langSel.value] || '')) newProj(); });
+  drawP();
+  { const p0 = projs.find(x => x.id === curP); if (p0) { codeState = { lang: p0.lang, text: p0.text }; loadCode(); } }
 }
 
 /* ---------- Usage tracking + Profile window ---------- */
