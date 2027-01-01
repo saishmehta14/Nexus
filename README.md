@@ -59,6 +59,7 @@ WebGPU) it switches to the "Any computer" brain and remembers that for next time
 ## Customise
 
 Edit the `PERSONA` text near the top of the script in `index.html` to change Nexus's personality.
+
 ## 👥 Team
 - [@saishmehta14](https://github.com/saishmehta14): Founder & Owner
-- [@smehta67](https://github.com/smehta67): Helper
+- [@smehta67](https://github.com/smehta67): Associate Coworker
