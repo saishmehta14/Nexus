@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#181321">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='3' y='3' width='94' height='94' rx='26' fill='%23262338'/%3E%3Crect x='31' y='31' width='38' height='38' rx='9' transform='rotate(45 50 50)' fill='%23c4b5fd'/%3E%3Crect x='42' y='42' width='16' height='16' rx='4' transform='rotate(45 50 50)' fill='%231e1b2e'/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -187,7 +190,7 @@ html,body{height:100%}
 body{margin:0;background:var(--wall),var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow:hidden;display:flex}
 button{font:700 15px Nunito,sans-serif;cursor:pointer;border:0;border-radius:12px;min-height:44px;color:inherit;background:none}
 button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-.grad{background:linear-gradient(90deg,#ddd6fe,#c4b5fd,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad{background:linear-gradient(90deg,color-mix(in srgb,var(--acc-l,#c4b5fd) 60%,#fff),var(--acc-l,#c4b5fd),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{background:linear-gradient(90deg,#3b82f6,#7c3aed);color:#fff;padding:0 16px;box-shadow:0 3px 0 #4c1d95}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #e19a00}
 .ghost{border:1px solid var(--line);background:var(--card);padding:0 12px;font-weight:600}
@@ -207,6 +210,24 @@ body.codeMode #chats,body.codeMode #chatsLabel,body.codeMode #projs,body.codeMod
 .chat.on{background:light-dark(#ffe79a,#2f2642)}
 #chats{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .chat{display:flex;align-items:center;border-radius:10px}
+#chats .chat .x{width:28px;min-height:30px;font-size:13px;padding:0}
+#chats .chat:not(:hover):not(:focus-within) .x{display:none}
+.u{position:relative}
+.u .ued{position:absolute;left:-34px;top:50%;transform:translateY(-50%);background:none;border:none;opacity:0;cursor:pointer;min-height:0;padding:4px;font-size:14px}
+.u:hover .ued,.u .ued:focus-visible{opacity:.8}
+.copy.regen,.copy.speak{margin-left:6px}
+#frBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 4px;background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:10px;margin:0 4px 6px}
+#frBar[hidden]{display:none}
+#frBar input{min-height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font:14px ui-monospace,monospace;width:170px}
+#frBar button{min-height:32px;padding:0 10px;border-radius:8px;font-size:13px}
+#frCount{font-size:12.5px;color:var(--muted)}
+#fullOut{margin-left:auto;font-size:12px}
+.accs{display:flex;gap:8px;margin:0 0 14px}
+.accs button{width:32px;height:32px;min-height:0;border-radius:50%;border:3px solid transparent;padding:0;cursor:pointer}
+.accs button[aria-pressed=true]{border-color:var(--ink)}
+.sizes{display:flex;gap:6px;margin:0 0 14px}
+.sizes button{padding:0 14px;min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.sizes button[aria-pressed=true]{border-color:var(--violet);background:color-mix(in srgb,var(--violet) 25%,var(--card))}
 #chatSearch{width:100%;box-sizing:border-box;min-height:36px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--ink);padding:0 10px;font:14px Nunito,sans-serif;margin-top:4px}
 .chat[hidden]{display:none}
 #ftabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 4px 4px}
@@ -564,6 +585,16 @@ body:not(.codeMode) #code{display:none}
 .card>small{display:block;color:var(--muted);margin-top:14px;font-size:12.5px;line-height:1.45}
 
 @media(max-width:820px){
+  .ctool{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+  .ctool>*{flex:none}
+  .ctool button,.ctool select{min-height:36px!important;font-size:14px!important;padding:0 10px!important}
+  .ctool h2{font-size:22px!important}
+  .tools{gap:6px;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+  .tools>*{flex:none}
+  .tools .tog{font-size:13px;padding:0 10px}
+  .note{font-size:11px!important}
+  #outPanel{min-height:340px;display:flex;flex-direction:column}
+  #out{min-height:260px;flex:1}
   aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 30px #0004}
   body.menu aside{transform:none}
   .top{display:flex}
@@ -589,7 +620,7 @@ body:not(.codeMode) #code{display:none}
   <symbol id="mascot" viewBox="0 0 100 100">
     <defs><linearGradient id="nxTile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2a45"/><stop offset="1" stop-color="#1c1a2b"/></linearGradient></defs>
     <rect x="3" y="3" width="94" height="94" rx="26" fill="url(#nxTile)" stroke="#ffffff30" stroke-width="2"/>
-    <rect x="31" y="31" width="38" height="38" rx="9" transform="rotate(45 50 50)" fill="#c4b5fd"/>
+    <rect x="31" y="31" width="38" height="38" rx="9" transform="rotate(45 50 50)" fill="var(--acc-l, #c4b5fd)"/>
     <rect x="42" y="42" width="16" height="16" rx="4" transform="rotate(45 50 50)" fill="#1e1b2e"/>
   </symbol>
 </svg>
@@ -656,6 +687,8 @@ body:not(.codeMode) #code{display:none}
     <div class="mhead"><span class="av-me big" id="profAv"></span><div style="flex:1;min-width:0"><h2 id="profTitle" class="grad"></h2><div class="msub" id="profSub" style="margin:0"></div></div><button type="button" id="profClose" class="ghost">✕ Close</button></div>
 
     <h3 class="psec" id="bgLabel">🎨 Background</h3><div class="set" style="margin:0 0 14px"><div class="bgs" role="group" aria-labelledby="bgLabel"></div><span class="maxnote" id="maxNote" hidden>✨ Nyx Max uses its own starry sky</span></div>
+    <h3 class="psec">🖌️ Accent color</h3><div class="accs" id="accs" role="group" aria-label="Accent color"></div>
+    <h3 class="psec">🔠 Text size</h3><div class="sizes" id="sizes" role="group" aria-label="Text size"></div>
     <h3 class="psec">📊 Your usage</h3>
     <div class="tiles4" id="uTiles"></div>
     <div class="uchart">
@@ -728,7 +761,7 @@ body:not(.codeMode) #code{display:none}
   <div id="ccList"></div>
   <div class="label" id="cpLabel">💾 My code projects</div>
   <div id="cpList"></div>
-  <div class="set" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="themeBtn" style="margin-top:6px;--c:#a78bfa;min-height:30px;font-size:13px;padding:0 10px;width:auto">☀️ Light</button><button type="button" class="tog" id="backupBtn" title="Download a backup of your chats, code projects and settings" style="margin-top:6px;--c:#22c55e;min-height:30px;font-size:13px;padding:0 10px;width:auto">⬇ Backup</button><button type="button" class="tog" id="restoreBtn" title="Load a Nexus backup file" style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">⬆ Restore</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+  <div class="set" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="tog" id="snowBtn" aria-pressed="false" hidden style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">❄️ Snow: on</button><button type="button" class="tog" id="themeBtn" style="margin-top:6px;--c:#a78bfa;min-height:30px;font-size:13px;padding:0 10px;width:auto">☀️ Light</button><button type="button" class="tog" id="backupBtn" title="Download a backup of your chats, code projects and settings" style="margin-top:6px;--c:#22c55e;min-height:30px;font-size:13px;padding:0 10px;width:auto">⬇ Backup</button><button type="button" class="tog" id="restoreBtn" title="Load a Nexus backup file" style="margin-top:6px;--c:#38bdf8;min-height:30px;font-size:13px;padding:0 10px;width:auto">⬆ Restore</button><input type="file" id="restoreFile" accept=".json,application/json" hidden><button type="button" class="tog" id="installBtn" hidden style="margin-top:6px;--c:#a78bfa;min-height:30px;font-size:13px;padding:0 10px;width:auto">📲 Install app</button></div>
   <label class="set">Model
     <select id="model"></select>
     <button type="button" class="ghost" id="cmpBtn" style="min-height:38px;font-size:14px">🔍 Compare models</button>
@@ -772,16 +805,18 @@ body:not(.codeMode) #code{display:none}
       <input type="file" id="codeFile" hidden>
       <button type="button" class="run" id="saveProj" title="Save (Ctrl+S)" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">💾 Save</button>
       <button type="button" class="ghost" id="saveFile">⬇ Download</button>
+      <button type="button" class="ghost" id="zipBtn" title="Download all the project's files as one ZIP">🗜 ZIP</button>
       <button type="button" class="ghost" id="clearCode">New</button>
       <select id="tpl" aria-label="Start from a template"><option value="">✨ Start from…</option></select>
       <button type="button" class="ghost" id="shareCode">🔗 Share</button>
     </div>
     <div id="ftabs" aria-label="Files in this project"></div>
+    <div id="frBar" hidden><input id="frFind" placeholder="Find…" aria-label="Find"><input id="frRep" placeholder="Replace with…" aria-label="Replace with"><button type="button" id="frNext">↓ Next</button><button type="button" id="frOne">Replace</button><button type="button" id="frAll">Replace all</button><span id="frCount"></span><button type="button" id="frClose" aria-label="Close find and replace">✕</button></div>
     <div class="cbody" id="cbody">
       <div class="ed"><div class="gut" id="gut" aria-hidden="true">1</div><div class="edw"><pre id="hl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" autocapitalize="off" aria-label="Your code" placeholder="Type or paste your code here…"></textarea></div></div>
       <div class="cside" id="cside">
         <div class="panel" id="outPanel">
-          <h4>▶ Output <small id="outNote"></small></h4>
+          <h4>▶ Output <small id="outNote"></small> <button type="button" id="fullOut" class="mini" title="Full screen">⛶ Full screen</button></h4>
           <iframe id="out" title="Output of your code" sandbox="allow-scripts allow-modals allow-forms"></iframe>
           <div id="pyIn" hidden data-unused><label for="stdin">Input for <code>input()</code>: one line per call</label><textarea id="stdin" rows="2" spellcheck="false" placeholder="For example:&#10;Sam&#10;12"></textarea></div>
           <pre id="console" aria-live="polite"></pre>
@@ -800,6 +835,7 @@ body:not(.codeMode) #code{display:none}
             <button type="button" data-help="bugs">🐞 Find bugs</button>
             <button type="button" data-help="improve">✨ Improve</button>
             <button type="button" data-help="finish">🧩 Finish my code</button>
+            <button type="button" id="explainSel">💡 Explain selection</button>
           </div>
           <div id="helpOut" aria-live="polite"><p class="tip">Write some code, then pick a button above or ask a question below. Turn help off any time with the "Nexus help" switch.</p></div>
           <form class="helpAsk" id="helpAsk"><input id="helpQ" placeholder="Ask about your code…" aria-label="Ask Nexus about your code"><button type="submit">Ask</button></form>
@@ -1260,11 +1296,15 @@ function setReply(d, text, done = true) {
     ({ preview: openPreview, tab: h => openTab(polish(h)), dl: h => download(polish(h)), edit: h => openInCode(h, 'html') })[b.dataset.act](all[+b.dataset.i]);
   };
   body.querySelectorAll('iframe.live').forEach(f => { f.srcdoc = polish(all[+f.dataset.i]); });
-  d.querySelector('.copy')?.remove();
+  d.querySelectorAll('.copy').forEach(x => x.remove());
   if (done) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
     b.onclick = async () => { try { await navigator.clipboard.writeText(text); b.textContent = 'Copied!'; } catch { b.textContent = 'Copy failed'; } setTimeout(() => b.textContent = 'Copy', 1500); };
     body.after(b);
+    const sp = document.createElement('button'); sp.type = 'button'; sp.className = 'copy speak'; sp.textContent = '🔊 Read aloud';
+    sp.onclick = () => { if (speechSynthesis.speaking) { speechSynthesis.cancel(); sp.textContent = '🔊 Read aloud'; return; }
+      const u = new SpeechSynthesisUtterance(body.innerText.slice(0, 6000)); u.onend = () => sp.textContent = '🔊 Read aloud'; speechSynthesis.speak(u); sp.textContent = '⏹ Stop reading'; };
+    if ('speechSynthesis' in self) b.after(sp);
   }
 }
 
@@ -1321,9 +1361,9 @@ function renderList() {
   const box = $('chats'); box.innerHTML = '';
   const loose = chats.filter(c => !project(c.projectId));
   if (!loose.length) { box.innerHTML = '<div class="label" style="font-weight:600">No chats yet</div>'; return; }
-  for (const c of loose) {
-    const row = document.createElement('div'); row.className = 'chat' + (c.id === cur ? ' on' : '');
-    const open = document.createElement('button'); open.type = 'button'; open.textContent = c.title;
+  for (const c of loose.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0))) {
+    const row = document.createElement('div'); row.className = 'chat' + (c.id === cur ? ' on' : '') + (c.pinned ? ' pinned' : '');
+    const open = document.createElement('button'); open.type = 'button'; open.textContent = (c.pinned ? '📌 ' : '') + c.title;
     open.onclick = () => { if (busy) return; cur = c.id; activeProject = null; view = 'chat'; render(); setMode(false);
       if (!c.msgs.length) {   // the answer failed, so nothing was kept: say so instead of an empty screen
         log.innerHTML = ''; const n = document.createElement('div'); n.className = 'emptyChat';
@@ -1332,7 +1372,12 @@ function renderList() {
       } };
     const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Delete chat: ' + c.title);
     x.onclick = () => { if (busy && c.id === cur) return; chats = chats.filter(k => k.id !== c.id); if (cur === c.id) cur = null; save(); render(); };
-    row.append(open, x); box.append(row);
+    const mk = (txt, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'x'; b.textContent = txt; b.title = label; b.setAttribute('aria-label', label + ': ' + c.title); b.onclick = fn; return b; };
+    const pin = mk('📌', c.pinned ? 'Unpin' : 'Pin to top', () => { c.pinned = !c.pinned; save(); renderList(); });
+    const rn = mk('✎', 'Rename', () => { const n = prompt('Rename chat:', c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 60); save(); renderList(); } });
+    const ex = mk('⬇', 'Export as text', () => { if (!c.msgs.length) return; window.__exportChat(c, false); });
+    const pdf = mk('🖨', 'Save as PDF', () => { if (!c.msgs.length) return; window.__exportChat(c, true); });
+    row.append(open, pin, rn, ex, pdf, x); box.append(row);
   }
 }
 
@@ -1726,7 +1771,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
   let c = chat();
   if (view === 'project') { view = 'chat'; cur = null; }
   if (!c || view !== 'chat') { c = { id: Date.now().toString(36), title: text.slice(0, 40), msgs: [], ...(activeProject ? { projectId: activeProject } : {}) }; chats.unshift(c); cur = c.id; render(); log.querySelectorAll(':scope > :not(.projbar)').forEach(n => n.remove()); }
-  else { chats = [c, ...chats.filter(k => k !== c)]; }
+  else { chats = [c, ...chats.filter(k => k !== c)]; log.querySelector('.hello')?.remove(); log.querySelector('.emptyChat')?.remove(); }
   const files = pending; pending = []; drawFiles();
   c.msgs.push({ role: 'user', content: withFiles(text, files), shown: text, files: files.map(f => f.name) }); save(); renderList();
   if (user.guest) { store.set('pika-guest-used', guestUsed() + 1); updateLeft(); }
@@ -2251,6 +2296,8 @@ layoutCode();
     const st = document.createElement('span'); st.id = 'autoSaved'; bar.append(st);
   }
   // HTML pages can use the project's other files: <link href="style.css"> and <script src="script.js">
+  window.__projFiles = () => { sync(); return files; };
+  window.__projName = () => projs.find(x => x.id === curP)?.name;
   window.__inlineFiles = html => { sync(); const get = n => files.find(f => f.name === n.replace(/^\.\//, ''))?.text;
     return html.replace(/<link\b[^>]*href=["']([^"']+\.css)["'][^>]*>/gi, (m, n) => get(n) != null ? '<style>' + get(n) + '</style>' : m)
       .replace(/<script\b([^>]*)src=["']([^"']+\.js)["']([^>]*)><\/script>/gi, (m, a, n) => get(n) != null ? '<script>' + get(n).replace(/<\/script/gi, '<\\/script') + '<\/script>' : m); };
@@ -2400,6 +2447,133 @@ document.addEventListener('keydown', e => {
 });
 
 { const go = setInterval(() => { if (user) { clearInterval(go); window.__openShared?.(); } }, 300); }
+
+/* ===== Chat extras: edit and resend, regenerate ===== */
+{
+  function decorate() {
+    const c = chat(); if (!c || view !== 'chat') return;
+    const userIdx = c.msgs.map((m, i) => m.role === 'user' ? i : -1).filter(i => i >= 0);
+    [...log.querySelectorAll(':scope > .u')].forEach((el, k) => {
+      if (el.querySelector('.ued')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ued'; b.textContent = '✏️'; b.title = 'Edit and send again'; b.setAttribute('aria-label', 'Edit this message and send it again');
+      b.onclick = () => { if (busy) return; const i = userIdx[k]; const m = c.msgs[i]; if (!m) return;
+        c.msgs = c.msgs.slice(0, i); save(); render(); t.value = m.shown ?? m.content; fit(); t.focus(); };
+      el.append(b);
+    });
+    log.querySelectorAll('.regen').forEach(x => x.remove());
+    const last = c.msgs[c.msgs.length - 1], ps = log.querySelectorAll(':scope > .p'), lastP = ps[ps.length - 1];
+    if (!busy && last?.role === 'assistant' && lastP?.querySelector('.copy')) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'copy regen'; b.textContent = '↻ Try again'; b.title = 'Get a different answer';
+      b.onclick = () => { if (busy) return; let i = c.msgs.length - 1; while (i >= 0 && c.msgs[i].role !== 'user') i--; if (i < 0) return;
+        const m = c.msgs[i]; c.msgs = c.msgs.slice(0, i); save(); render(); send(m.shown ?? m.content); };
+      lastP.querySelector('.copy').after(b);
+    }
+  }
+  let tm = null; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(decorate, 150); }).observe(log, { childList: true, subtree: true });
+  setInterval(() => { if (!busy && chat() && !log.querySelector('.regen') && chat().msgs.at(-1)?.role === 'assistant') decorate(); }, 1500);
+}
+
+/* ===== Chat export (text or PDF) ===== */
+window.__exportChat = (c, pdf) => {
+  const lines = c.msgs.map(m => (m.role === 'user' ? '🧑 You' : '🤖 Nexus') + ':\n' + (m.shown ?? m.content));
+  if (!pdf) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['# ' + c.title + '\n\n' + lines.join('\n\n---\n\n') + '\n'], { type: 'text/plain' }));
+    a.download = (c.title.replace(/[^\w -]+/g, '').trim().slice(0, 40) || 'chat') + '.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
+  }
+  const w = open('', '_blank'); if (!w) { alert('Allow pop-ups for Nexus to save a PDF.'); return; }
+  w.document.write('<!DOCTYPE html><title></title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:30px auto;line-height:1.55;color:#111}h1{font-size:22px}.m{margin:14px 0;padding:10px 14px;border-radius:10px;background:#f3f0fb}.m.you{background:#e8f0fe}.who{font-weight:700;margin-bottom:4px}pre{white-space:pre-wrap;font-family:inherit;margin:0}</style><h1></h1>');
+  w.document.title = c.title; w.document.querySelector('h1').textContent = c.title;
+  for (const m of c.msgs) { const d = w.document.createElement('div'); d.className = 'm' + (m.role === 'user' ? ' you' : ''); d.innerHTML = '<div class="who"></div><pre></pre>';
+    d.firstChild.textContent = m.role === 'user' ? 'You' : 'Nexus'; d.lastChild.textContent = m.shown ?? m.content; w.document.body.append(d); }
+  w.document.close(); setTimeout(() => w.print(), 300);
+};
+
+/* ===== Code editor extras: find & replace, auto-indent, brackets, full screen, ZIP, explain selection ===== */
+{
+  const bar = $('frBar'), fq = $('frFind'), rq = $('frRep');
+  const openBar = rep => { bar.hidden = false; const s = ed.value.slice(ed.selectionStart, ed.selectionEnd); if (s && !s.includes('\n')) fq.value = s; (rep ? rq : fq).focus(); (rep ? rq : fq).select(); count(); };
+  const count = () => { const q = fq.value; $('frCount').textContent = q ? ed.value.split(q).length - 1 + ' found' : ''; };
+  function next() { const q = fq.value; if (!q) return false; let i = ed.value.indexOf(q, ed.selectionEnd); if (i < 0) i = ed.value.indexOf(q); if (i < 0) { $('frCount').textContent = 'Not found'; return false; }
+    ed.focus(); ed.setSelectionRange(i, i + q.length); const line = ed.value.slice(0, i).split('\n').length; ed.scrollTop = Math.max(0, (line - 5) * 21); return true; }
+  function replaceOne() { const q = fq.value; if (!q) return; if (ed.value.slice(ed.selectionStart, ed.selectionEnd) !== q && !next()) return;
+    ed.setRangeText(rq.value, ed.selectionStart, ed.selectionEnd, 'end'); ed.dispatchEvent(new Event('input')); count(); next(); }
+  function replaceAll() { const q = fq.value; if (!q) return; const n = ed.value.split(q).length - 1; if (!n) return;
+    ed.focus(); ed.select(); document.execCommand('insertText', false, ed.value.split(q).join(rq.value)) || (ed.value = ed.value.split(q).join(rq.value)); ed.dispatchEvent(new Event('input')); $('frCount').textContent = 'Replaced ' + n; }
+  $('frNext').onclick = next; $('frOne').onclick = replaceOne; $('frAll').onclick = replaceAll; $('frClose').onclick = () => { bar.hidden = true; ed.focus(); };
+  fq.addEventListener('input', count);
+  fq.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); next(); } if (e.key === 'Escape') $('frClose').click(); });
+  rq.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); replaceOne(); } if (e.key === 'Escape') $('frClose').click(); });
+  document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || !document.body.classList.contains('codeMode')) return;
+    const k = e.key.toLowerCase(); if (k === 'f' || k === 'h') { e.preventDefault(); openBar(k === 'h'); } });
+  // auto-indent and matching brackets
+  const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' };
+  ed.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const s = ed.selectionStart, en = ed.selectionEnd, v = ed.value, before = v[s - 1], after = v[s];
+    if (e.key === 'Enter') {
+      const lineStart = v.lastIndexOf('\n', s - 1) + 1, indent = v.slice(lineStart, s).match(/^[ \t]*/)[0];
+      const opens = /[{[(:]\s*$/.test(v.slice(lineStart, s)) || (langSel.value === 'html' && /<(?!\/)[\w-]+[^>]*>\s*$/.test(v.slice(lineStart, s)) && !/<\/[\w-]+>\s*$/.test(v.slice(lineStart, s)));
+      e.preventDefault();
+      if (opens && after && '}])<'.includes(after) && s === en) ed.setRangeText('\n' + indent + '  \n' + indent, s, en, 'start'), ed.setSelectionRange(s + indent.length + 3, s + indent.length + 3);
+      else ed.setRangeText('\n' + indent + (opens ? '  ' : ''), s, en, 'end');
+      ed.dispatchEvent(new Event('input')); return;
+    }
+    if (s !== en) return;
+    if (e.key === 'Backspace' && before && PAIRS[before] === after) { e.preventDefault(); ed.setRangeText('', s - 1, s + 1, 'end'); ed.dispatchEvent(new Event('input')); return; }
+    if ((e.key === ')' || e.key === ']' || e.key === '}' || ((e.key === '"' || e.key === "'" || e.key === '`') && after === e.key)) && after === e.key) { e.preventDefault(); ed.setSelectionRange(s + 1, s + 1); return; }
+    if (PAIRS[e.key] && (!after || /[\s)\]};,]/.test(after))) {
+      if ((e.key === "'" || e.key === '`') && /\w/.test(before || '')) return;   // don't pair apostrophes in words like don't
+      e.preventDefault(); ed.setRangeText(e.key + PAIRS[e.key], s, en, 'start'); ed.setSelectionRange(s + 1, s + 1); ed.dispatchEvent(new Event('input'));
+    }
+  });
+  // full-screen preview
+  $('fullOut').onclick = () => { const o = $('out'); (o.requestFullscreen || o.webkitRequestFullscreen)?.call(o); };
+  // explain only the selected code
+  $('explainSel').onclick = () => { const sel = ed.value.slice(ed.selectionStart, ed.selectionEnd).trim();
+    if (!sel) { showHelp('Select some code in the editor first (drag over it), then press 💡 Explain selection.', true); return; }
+    askHelp('Explain ONLY this part of my code, step by step, simply, for a beginner:\n```\n' + sel.slice(0, 3000) + '\n```'); };
+  // ZIP download of all the project's files
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zip(list) {
+    const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+    for (const f of list) {
+      const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      parts.push(h, name, data);
+      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      central.push(c, name); off += 30 + name.length + data.length;
+    }
+    const size = central.reduce((n, x) => n + x.byteLength, 0);
+    const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, list.length, true); e.setUint16(10, list.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, e], { type: 'application/zip' });
+  }
+  $('zipBtn').onclick = () => { const fl = window.__projFiles?.() || []; const name = (window.__projName?.() || 'nexus-project').replace(/[^\w -]+/g, '').trim().replace(/\s+/g, '-') || 'nexus-project';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(zip(fl)); a.download = name + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+}
+
+/* ===== Accent color and text size (profile window) ===== */
+{
+  const ACC = [['Purple', '#8b5cf6', '#c4b5fd'], ['Blue', '#3b82f6', '#93c5fd'], ['Green', '#22c55e', '#86efac'], ['Pink', '#ec4899', '#f9a8d4'], ['Orange', '#f97316', '#fdba74'], ['Teal', '#14b8a6', '#5eead4']];
+  const setAcc = n => { const a = ACC.find(x => x[0] === n) || ACC[0]; const r = document.documentElement.style; r.setProperty('--violet', a[1]); r.setProperty('--acc-l', a[2]);
+    document.querySelectorAll('.accs button').forEach(b => b.setAttribute('aria-pressed', b.title === a[0])); store.set('nx-accent', a[0]); };
+  for (const [n, c] of ACC) { const b = document.createElement('button'); b.type = 'button'; b.title = n; b.setAttribute('aria-label', n + ' accent'); b.style.background = c; b.onclick = () => setAcc(n); $('accs').append(b); }
+  setAcc(store.get('nx-accent', 'Purple'));
+  const SIZES = [['Small', .9], ['Medium', 1], ['Large', 1.15]];
+  const setSize = n => { const z = (SIZES.find(x => x[0] === n) || SIZES[1])[1]; document.body.style.zoom = z === 1 ? '' : z;
+    document.querySelectorAll('#sizes button').forEach(b => b.setAttribute('aria-pressed', b.textContent === n)); store.set('nx-size', n); };
+  for (const [n] of SIZES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => setSize(n); $('sizes').append(b); }
+  setSize(store.get('nx-size', 'Medium'));
+}
+
+/* ===== Install as an app (works offline after the first visit) ===== */
+{
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  let ask = null; const b = $('installBtn');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; b.hidden = false; });
+  addEventListener('appinstalled', () => { b.hidden = true; ask = null; });
+  b.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; b.hidden = true; };
+}
 
 /* ---------- Usage tracking + Profile window ---------- */
 const dayKey = d => d.toLocaleDateString('en-CA');   // local date, like 2026-12-21

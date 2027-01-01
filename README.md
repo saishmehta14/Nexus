@@ -23,6 +23,7 @@ After that it starts in seconds and works offline.
 - **Projects:** click **＋ New project** in the sidebar to make a workspace with its own name and icon, **instructions** and **files**. Every chat in a project uses them automatically. Projects are saved (encrypted) in your account.
 - **Uploads:** attach text, code, CSV, JSON or PDF files with 📎 (or drag them in) and ask Nexus about them. Nexus can't see pictures. Long files are cut to what fits in Nexus's memory.
 - **Code mode:** switch to 💻 Code in the sidebar, pick your type of code (HTML, CSS, JavaScript, Python, Java, C++ and more) and write in the editor, with **colored code**. HTML and CSS show live as you type; **JavaScript and Python** run with ▶ Run. Python is real Python 3 in your browser (via Pyodide): `import math` and the rest of the standard library work, packages like numpy and pandas download when you import them, and **matplotlib charts** show in the Output.
+- **Editor helpers:** auto-indent, matching brackets, find & replace, ⛶ full-screen Output, 🗜 ZIP download, and 💡 Explain selection.
 - **Code projects:** press **💾 Save** (or **Ctrl+S**) to keep your code in the sidebar under *My code projects*. Saved projects **autosave** while you type. A project can have **several files** (tabs like `index.html`, `style.css`, `script.js`), and HTML pages use the project's CSS and JS files when they run.
 - **Templates:** *✨ Start from…* gives ready starters: a game loop, a Python quiz, a calculator, a to-do list and a drawing canvas.
 - **Share a project:** *🔗 Share* copies a link with the whole project packed inside it. Whoever opens it sees your code in Nexus (small projects only; no server needed).
@@ -33,10 +34,15 @@ After that it starts in seconds and works offline.
 - **Backup and restore:** **⬇ Backup** downloads all your chats, code projects and settings as one file; **⬆ Restore** loads it on any computer.
 - **Voice:** press **🎤 Speak** and say your question (in browsers that support it, like Chrome and Edge).
 - **Search:** find old chats and code projects with the search box in the sidebar.
-- **Keyboard shortcuts:** **Ctrl+K** new chat · **Ctrl+/** switch between Chat and Code · **Ctrl+S** save code · **Esc** stop an answer.
+- **Keyboard shortcuts:** **Ctrl+K** new chat · **Ctrl+/** switch between Chat and Code · **Ctrl+S** save code · **Ctrl+F / Ctrl+H** find and replace in code · **Esc** stop an answer.
+- **Chat tools:** ✏️ edit and resend, ↻ try again, 🔊 read aloud, 📌 pin, ✎ rename, ⬇ export or 🖨 save a chat as PDF.
+- **Make it yours:** accent color and text size in your profile.
+- **Install as an app:** 📲 in the sidebar (when your browser offers it). Nexus then opens from your desktop or home screen, even offline.
 - **Think harder** and **Quick replies** modes, long chat memory, plain-English math (x², π, ÷ instead of dollar signs), Copy and Stop buttons.
 
 **Limits:** accounts and chats live only in the browser where you made them. They don't sync between devices (use ⬇ Backup / ⬆ Restore to move them), and a forgotten passcode can't be reset.
+
+See **[CHANGELOG.md](CHANGELOG.md)** for what's new in each update.
 
 ## Models: Nyx, from Low to Max
 
