@@ -978,7 +978,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     }
     body.innerHTML = `<span class="zap">${umbraActive() ? '🌙' : '⚡'}</span> ${umbraActive() ? 'Umbra mode…' : thinkHard ? 'Nexus is thinking hard…' : webPage ? 'Nexus is building your page…' : 'Nexus is thinking…'}`;
     let msgs = history(c.msgs, project(c.projectId));
-    const fast = umbraActive(), quick = !fast && quickOn;
+    const fast = umbraActive(), quick = !fast && (quickOn || !!engine?.cpu);   // Nyx Anywhere (processor) always uses the short, fast setup
     if (quick) {   // Quick replies: short instructions, last few messages, short answers
       const pj = project(c.projectId);
       msgs = [{ role: 'system', content: COMPACT(user?.guest ? 'a guest' : user?.name || 'the user') + (pj ? projectContext(pj).slice(0, 1800) : '') }, ...msgs.slice(1).slice(-4)];
@@ -1751,7 +1751,13 @@ window.__exportChat = (c, pdf) => {
 
 /* ===== Install as an app (works offline after the first visit) ===== */
 {
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+      // the first visit isn't using the helper yet: reload once so Nyx Anywhere can use every processor core
+      if (!self.crossOriginIsolated && !hadSW && !sessionStorage.getItem('nx-coi-reload') && !busy) { sessionStorage.setItem('nx-coi-reload', '1'); location.reload(); }
+    }).catch(() => {});
+  }
   let ask = null; const b = $('installBtn');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; b.hidden = false; });
   addEventListener('appinstalled', () => { b.hidden = true; ask = null; });
