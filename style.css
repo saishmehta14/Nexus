@@ -630,3 +630,8 @@ body:not(.codeMode) #code{display:none}
 @media(max-width:820px){#outPanel{min-height:480px!important}#out{min-height:420px!important}}
 #gpuHint{display:block;font-size:12px;line-height:1.35;color:#fbbf24;margin:4px 2px 0;font-weight:600}
 #gpuHint[hidden]{display:none}
+/* Chromebook mode (slower computers): no see-through blur, lighter snow that disappears while the AI answers */
+.lowend aside{backdrop-filter:none!important;background:var(--side)!important}
+.lowend .snow i{box-shadow:none!important}
+.lowend.ai-busy .snow,.lowend.ai-busy .stars{display:none!important}
+.lowend *{transition-duration:0s!important}

@@ -38,6 +38,9 @@ const store0 = k => { try { return JSON.parse(localStorage.getItem(k)) === true;
 const $ = id => document.getElementById(id);
 const log = $('log'), t = $('t'), go = $('go'), scroller = $('scroller'), sel = $('model');
 let codeState = null, user = null, key = null, chats = [], cur = null, busy = false, stopFlag = false;
+// Chromebook mode: lighter look and smaller memory use, so the AI has the computer to itself
+const SLOW_PC = /CrOS/.test(navigator.userAgent) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
+if (SLOW_PC) { document.documentElement.classList.add('lowend'); }
 // One-time reset (v10): older versions saved automatic fallbacks forever, leaving good computers stuck
 // in slow modes. Clear them once on computers with a graphics card.
 if (!store0('pika-v10-reset')) {
@@ -48,7 +51,7 @@ if (!store0('pika-v10-reset')) {
     localStorage.setItem('pika-v10-reset', 'true');
   } catch {}
 }
-let engine = null, forceSmall = store0('pika-small'), useF32 = store0('pika-f32'), gpuRetries = 0, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, fromCache = null, previewHtml = '';
+let engine = null, forceSmall = store0('pika-small') || SLOW_PC, useF32 = store0('pika-f32'), gpuRetries = 0, webllm = null, loadedModel = null, ctxSize = SMALL_CONTEXT, loading = null, onProgress = null, fromCache = null, previewHtml = '';
 
 /* ---------- Background colors ---------- */
 const BGS = [
@@ -82,6 +85,7 @@ for (const [id, label, sw] of BGS) {
 try { if (!localStorage.getItem('pika-black-v1')) { localStorage.setItem('pika-bg', JSON.stringify('black')); localStorage.setItem('pika-snow', 'on'); localStorage.setItem('pika-black-v1', '1'); } } catch {}
 try { if (JSON.parse(localStorage.getItem('pika-bg')) === 'light') localStorage.setItem('pika-bg', JSON.stringify('black')); } catch {}   // the white background was removed
 try { setBg(JSON.parse(localStorage.getItem('pika-bg')) || 'black'); } catch { setBg('black'); }
+try { if (SLOW_PC && !localStorage.getItem('nx-lowend-v1')) { localStorage.setItem('pika-snow', 'off'); localStorage.setItem('nx-lowend-v1', '1'); } } catch {}   // Chromebook mode: snow off once (turn it back on in your profile)
 
 /* ---------- Winter snow (December to February; turn off with the ❄️ button) ---------- */
 const WINTER = [11, 0, 1].includes(new Date().getMonth());
@@ -1025,7 +1029,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
           if (tw && performance.now() - lastDraw > 250) { lastDraw = performance.now(); out.querySelector('.body').innerHTML = `<span class="zap">💭</span> Nexus is thinking… ${tw} words <small style="opacity:.7">(press ■ to stop)</small>`; }
           if (!thinkOn && !attempt && tw > 250 && !engine?.cpu) { runaway = true; engine.interruptGenerate(); break; }   // thinking too long when it shouldn't: ask again, straight to the answer
         }
-        else if (window.__typeOn?.() !== false) { if (performance.now() - lastDraw > 70) { lastDraw = performance.now(); out.classList.remove('thinking'); setReply(out, shown, false); scroller.scrollTop = scroller.scrollHeight; } }
+        else if (window.__typeOn?.() !== false) { if (performance.now() - lastDraw > (SLOW_PC ? 300 : 70)) { lastDraw = performance.now(); out.classList.remove('thinking'); setReply(out, shown, false); scroller.scrollTop = scroller.scrollHeight; } }
         else if (performance.now() - lastDraw > 250) { lastDraw = performance.now(); out.querySelector('.body').innerHTML = `<span class="zap">⚡</span> Nexus is writing… ${shown.split(/\s+/).length} words`; }
         if (stopFlag) { engine.interruptGenerate(); break; }
       }
