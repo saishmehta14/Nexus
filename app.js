@@ -725,6 +725,8 @@ $('lockForm').addEventListener('submit', async e => {
 });
 const isQwen = () => sel.value === 'cpu' || /^Qwen/.test(sel.value);   // only Qwen models understand the thinking switch
 for (const m of MODELS) sel.add(new Option(m.name + (m.id === 'Qwen3.5-4B-q4f16_1-MLC' ? ' (recommended)' : ''), m.id));
+// One-time move (v11): computers with a graphics card that were left on Nyx Anywhere (slow, processor only) go to the fast Nyx Flash.
+try { if (navigator.gpu && !store.get('nx-v11-gpu', false) && JSON.parse(localStorage.getItem('pika-model')) === 'cpu') localStorage.setItem('pika-model', JSON.stringify(SAFE_ID)); store.set('nx-v11-gpu', true); } catch {}
 const savedModel = (() => { try { return JSON.parse(localStorage.getItem('pika-model')); } catch { return null; } })();
 const DEFAULT_ID = LOW_END ? SAFE_ID : 'Qwen3.5-4B-q4f16_1-MLC';
 sel.value = modelInfo(savedModel) && !(savedModel === MAX_ID && !maxUnlocked) && !(LOW_END && !SMALL_IDS.includes(savedModel) && !okBig(savedModel)) ? savedModel : DEFAULT_ID;
@@ -1801,23 +1803,6 @@ let mathOn = store.get('nx-math', false);
 }
 const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write every formula in LaTeX: $...$ inside a sentence, and $$...$$ on its own line for bigger formulas (fractions, roots, equations). Show the steps.';
 
-/* ===== Saved prompts ===== */
-{
-  let list = store.get('nx-prompts', ['Explain this like I am 12:', 'Check my spelling and grammar:', 'Give me 5 ideas for', 'Summarize this in 3 bullet points:', 'Quiz me with 5 questions about']);
-  const box = $('promptMenu');
-  const draw = () => { box.innerHTML = '';
-    if (!list.length) box.innerHTML = '<div class="pm-empty">No saved prompts yet.</div>';
-    list.forEach((p, i) => { const row = document.createElement('div'); row.className = 'pm-row';
-      const use = document.createElement('button'); use.type = 'button'; use.textContent = p; use.onclick = () => { t.value = p + (t.value ? ' ' + t.value : ' '); fit(); t.focus(); box.hidden = true; };
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'pm-x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Delete prompt: ' + p); x.onclick = () => { list.splice(i, 1); store.set('nx-prompts', list); draw(); };
-      row.append(use, x); box.append(row); });
-    const add = document.createElement('button'); add.type = 'button'; add.className = 'pm-add'; add.textContent = '＋ Save what\u2019s in the box as a prompt';
-    add.onclick = () => { const v = t.value.trim() || prompt('Type the prompt to save:'); if (!v || !v.trim()) return; if (!list.includes(v.trim())) list.push(v.trim().slice(0, 300)); store.set('nx-prompts', list); draw(); };
-    box.append(add); };
-  $('promptBtn').onclick = e => { e.stopPropagation(); box.hidden = !box.hidden; if (!box.hidden) draw(); };
-  document.addEventListener('click', e => { if (!box.hidden && !box.contains(e.target)) box.hidden = true; });
-}
-
 /* ===== Resizable editor / side panel (drag the bar between them) ===== */
 {
   const cb = $('cbody'), grip = $('cgrip');
@@ -1847,7 +1832,7 @@ const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write ev
   };
   // welcome tour
   const STEPS = [
-    ['#t', '💬 Ask anything', 'Type a question here and press Enter. Nexus runs on your own computer, free and private. Try 🎤 Speak, ⭐ Prompts and ∑ Math under the box.'],
+    ['#t', '💬 Ask anything', 'Type a question here and press Enter. Nexus runs on your own computer, free and private. Try 🎤 Speak and ∑ Math under the box. Ask for a web page or game and Nexus builds it.'],
     ['#modeCode', '💻 Code mode', 'Switch to Code to write HTML, Python, JavaScript and more, run it, and get help. Start from a template with ✨ Start from…'],
     ['#newChat', '💾 Keep your work', 'Chats are listed in the sidebar (pin 📌, rename ✎, folders 🗂). In Code mode, press 💾 Save or Ctrl+S: projects autosave after that.'],
     ['#backupBtn', '⬇ Backup and more', 'Back up everything, and click your name at the bottom for themes, accent color and text size. Install Nexus as an app with 📲 when your browser offers it.'],

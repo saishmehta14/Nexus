@@ -37,7 +37,7 @@ After that it starts in seconds and works offline.
 - **Chat tools:** ✏️ edit and resend, ↻ try again, 🔊 read aloud, 📌 pin, ✎ rename, ⬇ export or 🖨 save a chat as PDF.
 - **Make it yours:** themes (Classic, Ocean, Forest, Sunset, Aurora), accent color, text size, and whether answers appear word by word or all at once, in your profile.
 - **∑ Math mode:** formulas show like real math (fractions, roots, powers). **Tables** in answers show neatly, and number tables have a **📊 Show as chart** button.
-- **🗂 Folders** for chats, **⭐ saved prompts** under the message box, and a **🧭 welcome tour** for first-time visitors.
+- **🗂 Folders** for chats and a **🧭 welcome tour** for first-time visitors.
 - **🐞 Report a problem** in the sidebar opens a GitHub issue with the basic details filled in.
 - **Install as an app:** 📲 in the sidebar (when your browser offers it). Nexus then opens from your desktop or home screen, even offline.
 - **Think harder** and **Quick replies** modes, long chat memory, plain-English math (x², π, ÷ instead of dollar signs), Copy and Stop buttons.
