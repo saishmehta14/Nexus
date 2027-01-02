@@ -2,6 +2,11 @@
 
 Newest updates first. Open Nexus at **https://sm-labs-ai.github.io/Nexus/**.
 
+## January 2027 · Update 5
+- **Faster answers:** the Qwen-based models (like Nyx High) no longer sit silently "thinking" before they answer, unless you turn on 🧠 Think harder. If a model still starts thinking for too long, Nexus stops it and asks again for a direct answer.
+- While Nexus does think, it shows **💭 Nexus is thinking… N words** so you can see it working (press ■ to stop).
+- Long answers appear more smoothly on slower computers.
+
 ## January 2027 · Update 4
 
 ### 💬 Chat

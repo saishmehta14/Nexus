@@ -991,20 +991,32 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
     }
     if (mathOn) msgs[0] = { role: 'system', content: msgs[0].content + MATH_HINT };
     if (webPage) msgs[msgs.length - 1] = { role: 'user', content: msgs[msgs.length - 1].content + WEB_HINT };
-    const chunks = await engine.chat.completions.create({
-      messages: msgs, stream: true,
-      max_tokens: Math.min(quick ? (webPage ? 2500 : 450) : fast ? (webPage ? 3500 : 700) : webPage || thinkHard || sel.value === NYX55 ? 4000 : 2000, ctxSize - 1000),
-      temperature: fast || quick ? 0.5 : thinkHard ? 0.6 : 0.7,
-      ...(isQwen() ? { extra_body: { enable_thinking: (thinkHard || sel.value === NYX55) && !fast && !quick } } : {}),
-    });
-    const t0 = performance.now(); let tFirst = 0;
-    for await (const ch of chunks) {
-      full += ch.choices[0]?.delta?.content || '';
-      const shown = clean(full);
-      if (shown && !tFirst) tFirst = performance.now();
-      if (shown && window.__typeOn?.() !== false) { out.classList.remove('thinking'); setReply(out, shown, false); scroller.scrollTop = scroller.scrollHeight; }
-      else if (shown) { const w = shown.split(/\s+/).length; if (!(w % 15)) out.querySelector('.body').innerHTML = `<span class="zap">⚡</span> Nexus is writing… ${w} words`; }
-      if (stopFlag) { engine.interruptGenerate(); break; }
+    const thinkOn = (thinkHard || sel.value === NYX55) && !fast && !quick;
+    if (isQwen() && !thinkOn) msgs[msgs.length - 1] = { ...msgs[msgs.length - 1], content: msgs[msgs.length - 1].content + ' /no_think' };   // skip slow hidden thinking
+    const maxTok = Math.min(quick ? (webPage ? 2500 : 450) : fast ? (webPage ? 3500 : 700) : webPage || thinkHard || sel.value === NYX55 ? 4000 : 2000, ctxSize - 1000);
+    const t0 = performance.now(); let tFirst = 0, lastDraw = 0;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const chunks = await engine.chat.completions.create({
+        messages: attempt ? [{ role: 'system', content: msgs[0].content + '\n- Answer RIGHT AWAY. Do not think out loud or plan first.' }, ...msgs.slice(1)] : msgs, stream: true,
+        max_tokens: maxTok,
+        temperature: attempt ? 0.5 : fast || quick ? 0.5 : thinkHard ? 0.6 : 0.7,
+        ...(isQwen() ? { extra_body: { enable_thinking: thinkOn && !attempt } } : {}),
+      });
+      let runaway = false; full = '';
+      for await (const ch of chunks) {
+        full += ch.choices[0]?.delta?.content || '';
+        const shown = clean(full);
+        if (shown && !tFirst) tFirst = performance.now();
+        if (!shown) {   // still in hidden thinking: show that Nexus is working, with a count
+          const tw = (full.match(/<think>([\s\S]*)/)?.[1] || '').split(/\s+/).filter(Boolean).length;
+          if (tw && performance.now() - lastDraw > 250) { lastDraw = performance.now(); out.querySelector('.body').innerHTML = `<span class="zap">💭</span> Nexus is thinking… ${tw} words <small style="opacity:.7">(press ■ to stop)</small>`; }
+          if (!thinkOn && !attempt && tw > 250) { runaway = true; engine.interruptGenerate(); break; }   // thinking too long when it shouldn't: ask again, straight to the answer
+        }
+        else if (window.__typeOn?.() !== false) { if (performance.now() - lastDraw > 70) { lastDraw = performance.now(); out.classList.remove('thinking'); setReply(out, shown, false); scroller.scrollTop = scroller.scrollHeight; } }
+        else if (performance.now() - lastDraw > 250) { lastDraw = performance.now(); out.querySelector('.body').innerHTML = `<span class="zap">⚡</span> Nexus is writing… ${shown.split(/\s+/).length} words`; }
+        if (stopFlag) { engine.interruptGenerate(); break; }
+      }
+      if (!runaway || stopFlag) break;
     }
     const answer = (clean(full) || '(Nexus had nothing to say. Try asking another way.)') + (stopFlag ? '\n\n*(Stopped.)*' : '');
     c.msgs.push({ role: 'assistant', content: answer }); save(); gpuRetries = 0; send.restarted = 0;
@@ -1313,7 +1325,8 @@ async function runModel(msgs, max_tokens, onText, onWake) {
   for (let attempt = 0; ; attempt++) {
     try {
       if (loadedModel !== realId()) { onWake?.(); onProgress = r => onWake?.(r); await ensureModel(); onProgress = null; }
-      const chunks = await engine.chat.completions.create({ messages: msgs, stream: true, max_tokens: Math.min(max_tokens, ctxSize - 1000), temperature: 0.4, ...(isQwen() ? { extra_body: { enable_thinking: false } } : {}) });
+      const m2 = isQwen() ? msgs.map((m, i) => i === msgs.length - 1 && m.role === 'user' ? { ...m, content: m.content + ' /no_think' } : m) : msgs;   // skip slow hidden thinking
+      const chunks = await engine.chat.completions.create({ messages: m2, stream: true, max_tokens: Math.min(max_tokens, ctxSize - 1000), temperature: 0.4, ...(isQwen() ? { extra_body: { enable_thinking: false } } : {}) });
       let full = '';
       for await (const ch of chunks) {
         full += ch.choices[0]?.delta?.content || ''; onText(clean(full));
