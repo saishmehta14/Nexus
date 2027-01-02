@@ -34,7 +34,7 @@ After that it starts in seconds and works offline.
 - **Voice:** press **🎤 Speak** and say your question (in browsers that support it, like Chrome and Edge).
 - **Search:** find old chats and code projects with the search box in the sidebar.
 - **Keyboard shortcuts:** **Ctrl+K** new chat · **Ctrl+/** switch between Chat and Code · **Ctrl+S** save code · **Ctrl+F / Ctrl+H** find and replace in code · **Esc** stop an answer.
-- **Chat tools:** ✏️ edit and resend, ↻ try again, 🔊 read aloud, 📌 pin, ✎ rename, ⬇ export or 🖨 save a chat as PDF.
+- **Chat tools:** ✏️ edit and resend, ↻ try again, 🔊 read aloud, 📌 pin and ✎ rename chats.
 - **Make it yours:** themes (Classic, Ocean, Forest, Sunset, Aurora), accent color, text size, and whether answers appear word by word or all at once, in your profile.
 - **∑ Math mode:** formulas show like real math (fractions, roots, powers). **Tables** in answers show neatly, and number tables have a **📊 Show as chart** button.
 - **🗂 Folders** for chats and a **🧭 welcome tour** for first-time visitors.

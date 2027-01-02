@@ -559,7 +559,7 @@ function renderList() {
       const n = prompt('Folder name (for example School, Coding, Fun). Leave empty to take it out of its folder.' + (names.length ? '\nYour folders: ' + names.join(', ') : ''), c.folder || '');
       if (n == null) return; c.folder = n.trim().slice(0, 30) || undefined; save(); renderList(); });
     if (c.folder) row.classList.add('infold');
-    row.append(open, pin, rn, fd, ex, pdf, x); box.append(row);
+    row.append(open, pin, rn, x); box.append(row);
   }
 }
 
@@ -799,7 +799,18 @@ async function makeCpuEngine(report) {
       ctrl = new AbortController();
       const msgs = o.messages.map(m => ({ ...m }));
       if (!o.extra_body?.enable_thinking) msgs[msgs.length - 1].content += ' /no_think';   // Qwen: skip slow hidden reasoning
-      return wl.createChatCompletion({ messages: msgs, stream: true, max_tokens: o.max_tokens, temperature: o.temperature, abortSignal: ctrl.signal });
+      const think = !!o.extra_body?.enable_thinking;
+      const it = await wl.createChatCompletion({ messages: msgs, stream: true, max_tokens: o.max_tokens, temperature: o.temperature, abortSignal: ctrl.signal,
+        chat_template_kwargs: { enable_thinking: think }, cache_prompt: true, ...(think ? {} : { reasoning_budget_tokens: 0 }) });
+      return (async function* () {   // hidden thinking arrives separately: pass it on inside <think>…</think> so Nexus can show progress
+        let open = false;
+        for await (const ch of it) {
+          const d = ch.choices?.[0]?.delta || {}; let out = '';
+          if (d.reasoning_content) { out += (open ? '' : '<think>') + d.reasoning_content; open = true; }
+          if (d.content) { out += (open ? '</think>' : '') + d.content; open = false; }
+          if (out) yield { choices: [{ delta: { content: out } }] };
+        }
+      })();
     } } },
     interruptGenerate() { ctrl?.abort(); },
     async unload() { await wl.exit(); },
@@ -1012,7 +1023,7 @@ async function send(text, webPage = $('web').getAttribute('aria-pressed') === 't
         if (!shown) {   // still in hidden thinking: show that Nexus is working, with a count
           const tw = (full.match(/<think>([\s\S]*)/)?.[1] || '').split(/\s+/).filter(Boolean).length;
           if (tw && performance.now() - lastDraw > 250) { lastDraw = performance.now(); out.querySelector('.body').innerHTML = `<span class="zap">💭</span> Nexus is thinking… ${tw} words <small style="opacity:.7">(press ■ to stop)</small>`; }
-          if (!thinkOn && !attempt && tw > 250) { runaway = true; engine.interruptGenerate(); break; }   // thinking too long when it shouldn't: ask again, straight to the answer
+          if (!thinkOn && !attempt && tw > 250 && !engine?.cpu) { runaway = true; engine.interruptGenerate(); break; }   // thinking too long when it shouldn't: ask again, straight to the answer
         }
         else if (window.__typeOn?.() !== false) { if (performance.now() - lastDraw > 70) { lastDraw = performance.now(); out.classList.remove('thinking'); setReply(out, shown, false); scroller.scrollTop = scroller.scrollHeight; } }
         else if (performance.now() - lastDraw > 250) { lastDraw = performance.now(); out.querySelector('.body').innerHTML = `<span class="zap">⚡</span> Nexus is writing… ${shown.split(/\s+/).length} words`; }
@@ -1859,6 +1870,8 @@ const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write ev
 /* Snow, Light/Dark and Restore live in the profile window; Backup and Report stay in the sidebar */
 $('themeBtn').remove();
 $('profSettings').append($('snowBtn'), $('restoreBtn'), $('restoreFile'));
+
+if (!navigator.gpu) $('gpuHint').hidden = false;   // Safari and older browsers: explain why it's slow
 
 /* ---------- Usage tracking + Profile window ---------- */
 const dayKey = d => d.toLocaleDateString('en-CA');   // local date, like 2026-12-21

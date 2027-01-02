@@ -3,6 +3,9 @@
 Newest updates first. Open Nexus at **https://sm-labs-ai.github.io/Nexus/**.
 
 ## January 2027 · Update 5
+- **Fixed empty answers on Nyx Anywhere** ("Nexus had nothing to say"): its hidden thinking is now switched off properly, and it reuses work from earlier messages so replies start sooner.
+- Browsers that can't use the graphics chip (like Safari) now show a tip under **Model** to open Nexus in Chrome or Edge for much faster answers.
+- Hovering over a chat now shows just 📌 pin, ✎ rename and ✕ delete.
 - Computers with a graphics card that were stuck on slow **Nyx Anywhere** now start on the fast **Nyx Flash**.
 - Removed the **🌐 Make a web page** and **⭐ Prompts** buttons to keep the message box simple (just ask for a web page and Nexus still builds it).
 - **Much faster Nyx Anywhere:** it can now use **all of your computer's processor cores** instead of just one (in Chrome, Edge and Firefox), and it always uses the short, fast setup (shorter instructions, recent messages only, shorter answers).

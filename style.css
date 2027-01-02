@@ -628,3 +628,5 @@ body:not(.codeMode) #code{display:none}
 #console{max-height:220px}
 .py #console{min-height:380px!important}
 @media(max-width:820px){#outPanel{min-height:480px!important}#out{min-height:420px!important}}
+#gpuHint{display:block;font-size:12px;line-height:1.35;color:#fbbf24;margin:4px 2px 0;font-weight:600}
+#gpuHint[hidden]{display:none}
