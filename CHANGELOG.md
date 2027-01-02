@@ -3,6 +3,7 @@
 Newest updates first. Open Nexus at **https://sm-labs-ai.github.io/Nexus/**.
 
 ## January 2027 · Update 5
+- Code mode toolbar is simpler: removed **✨ Start from…**, **🔗 Share** and **⬇ Download**.
 - **Chromebook mode:** on Chromebooks and computers with 4 GB of memory or less, Nexus turns off the see-through blur and snow (you can turn snow back on in your profile), hides decorations while the AI answers, uses less graphics memory, and redraws answers less often, so the computer stays responsive.
 - **Fixed empty answers on Nyx Anywhere** ("Nexus had nothing to say"): its hidden thinking is now switched off properly, and it reuses work from earlier messages so replies start sooner.
 - Hovering over a chat now shows just 📌 pin, ✎ rename and ✕ delete.

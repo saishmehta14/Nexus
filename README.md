@@ -24,8 +24,6 @@ After that it starts in seconds and works offline.
 - **Code mode:** switch to 💻 Code in the sidebar, pick your type of code (HTML, CSS, JavaScript, Python, Java, C++ and more) and write in the editor, with **colored code**. HTML and CSS show live as you type; **JavaScript and Python** run with ▶ Run. Python is real Python 3 in your browser (via Pyodide): `import math` and the rest of the standard library work, packages like numpy and pandas download when you import them, and **matplotlib charts** show in the Output.
 - **Editor helpers:** drag the bar between the editor and the panels to resize them, 🕘 History to go back to an earlier saved version, auto-indent, matching brackets, find & replace, ⛶ full-screen Output, and 💡 Explain selection.
 - **Code projects:** press **💾 Save** (or **Ctrl+S**) to keep your code in the sidebar under *My code projects*. Saved projects **autosave** while you type. A project can have **several files** (tabs like `index.html`, `style.css`, `script.js`), and HTML pages use the project's CSS and JS files when they run.
-- **Templates:** *✨ Start from…* gives ready starters: a game loop, a Python quiz, a calculator, a to-do list and a drawing canvas.
-- **Share a project:** *🔗 Share* copies a link with the whole project packed inside it. Whoever opens it sees your code in Nexus (small projects only; no server needed).
 - **Code chat:** ask Nexus for code in its own chat; every answer is saved as a file (`.html`, `.py`, `.js`…).
 - **Nexus help:** **Explain**, **Find bugs**, **Improve**, **Finish my code**, or your own question about the code in the editor.
 - **Nothing downloads until you chat:** Nexus only fetches its brain when you send your first message, with a progress bar. After the first time it starts in seconds.

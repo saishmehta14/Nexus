@@ -212,10 +212,10 @@
       <button type="button" class="ghost" id="openFile">📂 Open file</button>
       <input type="file" id="codeFile" hidden>
       <button type="button" class="run" id="saveProj" title="Save (Ctrl+S)" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">💾 Save</button>
-      <button type="button" class="ghost" id="saveFile">⬇ Download</button>
+      <button type="button" class="ghost" id="saveFile" hidden style="display:none">⬇ Download</button>
       <button type="button" class="ghost" id="clearCode">New</button>
-      <select id="tpl" aria-label="Start from a template"><option value="">✨ Start from…</option></select>
-      <button type="button" class="ghost" id="shareCode">🔗 Share</button>
+      <select id="tpl" aria-label="Start from a template" hidden style="display:none"><option value="">✨ Start from…</option></select>
+      <button type="button" class="ghost" id="shareCode" hidden style="display:none">🔗 Share</button>
       <span class="pmWrap"><button type="button" class="ghost" id="histBtn" title="Go back to an earlier saved version">🕘 History</button><div id="verMenu" hidden></div></span>
     </div>
     <div id="ftabs" aria-label="Files in this project"></div>

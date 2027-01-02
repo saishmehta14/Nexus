@@ -1848,7 +1848,7 @@ const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write ev
   // welcome tour
   const STEPS = [
     ['#t', '💬 Ask anything', 'Type a question here and press Enter. Nexus runs on your own computer, free and private. Try 🎤 Speak and ∑ Math under the box. Ask for a web page or game and Nexus builds it.'],
-    ['#modeCode', '💻 Code mode', 'Switch to Code to write HTML, Python, JavaScript and more, run it, and get help. Start from a template with ✨ Start from…'],
+    ['#modeCode', '💻 Code mode', 'Switch to Code to write HTML, Python, JavaScript and more, run it, and get help.'],
     ['#newChat', '💾 Keep your work', 'Chats are listed in the sidebar (pin 📌, rename ✎, folders 🗂). In Code mode, press 💾 Save or Ctrl+S: projects autosave after that.'],
     ['#backupBtn', '⬇ Backup and more', 'Back up everything, and click your name at the bottom for themes, accent color and text size. Install Nexus as an app with 📲 when your browser offers it.'],
   ];
