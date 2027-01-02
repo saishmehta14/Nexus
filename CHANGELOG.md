@@ -5,7 +5,6 @@ Newest updates first. Open Nexus at **https://sm-labs-ai.github.io/Nexus/**.
 ## January 2027 · Update 5
 - **Chromebook mode:** on Chromebooks and computers with 4 GB of memory or less, Nexus turns off the see-through blur and snow (you can turn snow back on in your profile), hides decorations while the AI answers, uses less graphics memory, and redraws answers less often, so the computer stays responsive.
 - **Fixed empty answers on Nyx Anywhere** ("Nexus had nothing to say"): its hidden thinking is now switched off properly, and it reuses work from earlier messages so replies start sooner.
-- Browsers that can't use the graphics chip (like Safari) now show a tip under **Model** to open Nexus in Chrome or Edge for much faster answers.
 - Hovering over a chat now shows just 📌 pin, ✎ rename and ✕ delete.
 - Computers with a graphics card that were stuck on slow **Nyx Anywhere** now start on the fast **Nyx Flash**.
 - Removed the **🌐 Make a web page** and **⭐ Prompts** buttons to keep the message box simple (just ask for a web page and Nexus still builds it).

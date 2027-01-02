@@ -1875,8 +1875,6 @@ const MATH_HINT = '\n- MATH MODE IS ON: ignore the rule about no LaTeX. Write ev
 $('themeBtn').remove();
 $('profSettings').append($('snowBtn'), $('restoreBtn'), $('restoreFile'));
 
-if (!navigator.gpu) $('gpuHint').hidden = false;   // Safari and older browsers: explain why it's slow
-
 /* ---------- Usage tracking + Profile window ---------- */
 const dayKey = d => d.toLocaleDateString('en-CA');   // local date, like 2026-12-21
 function track(kind, n = 1) {
